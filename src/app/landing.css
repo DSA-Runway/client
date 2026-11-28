@@ -8,14 +8,10 @@
 .pg-landing .ghost { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .pg-landing .btn:hover { background: #ffb938; }
 
-/* Section rhythm: one vertical scale for every section (96px desktop, 64px mobile) */
-.pg-landing .sec { padding-top: 96px; }
-.pg-landing .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+/* .sec / .sec-head come from globals.css; the landing only adds the right-hand meta. */
+.pg-landing .sec-head { margin-bottom: 0; }
 .pg-landing .sec-meta { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); padding-bottom: 6px; white-space: nowrap; }
-@media (max-width: 760px) {
-  .pg-landing .sec { padding-top: 64px; }
-  .pg-landing .sec-meta { display: none; }
-}
+@media (max-width: 760px) { .pg-landing .sec-meta { display: none; } }
 
 /* Stats strip: hairline grid, numbers share one baseline */
 .pg-landing .stats {
@@ -165,3 +161,11 @@
   80% { transform: translateX(312px); }
 }
 @keyframes lp-marq { to { transform: translateX(-50%); } }
+
+/* Reduced motion: loops that start hidden must rest in their visible state. */
+@media (prefers-reduced-motion: reduce) {
+  .pg-landing .type { width: 32ch; }
+  .pg-landing .scrub { transform: none; }
+  .pg-landing .bar { transform: scaleY(1); background: #34c98a; }
+  .pg-landing .node { fill: #34c98a; }
+}

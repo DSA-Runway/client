@@ -59,7 +59,8 @@ export type SessionInfo = {
   last_accessed: string;
   expires_at: string;
   topic: string | null;
-  status: "created" | "generating" | "ready" | string;
+  /** "created" | "generating" | "ready" (open-ended on purpose: the backend may add states) */
+  status: string;
   user_id: string;
   has_director: boolean;
 };
@@ -100,7 +101,7 @@ export type ExplainResult = { explanation: string; frame: LessonFrame | Record<s
 
 export type ResumeResult =
   | { needs_regenerate: true; session_id: string; topic: string | null }
-  | { needs_regenerate: false; session_id: string; status: string; topic: string; total_frames: number; overview: LessonOverview };
+  | { needs_regenerate: false; session_id: string; status: string; topic: string | null; total_frames: number; overview: LessonOverview };
 
 export type BackendConfig = { auth_enabled: boolean; supabase_url: string; supabase_anon_key: string };
 
@@ -120,9 +121,24 @@ export function getStoredSessionId(): string | null {
   try {
     const id = localStorage.getItem(SESSION_KEY);
     const exp = localStorage.getItem(SESSION_EXP_KEY);
-    if (id && exp && new Date(exp) < new Date()) { clearStoredSession(); return null; }
+    if (id && exp && parseBackendDate(exp) < new Date()) { clearStoredSession(); return null; }
     return id;
   } catch { return null; }
+}
+
+/** The backend serialises naive `datetime.now()` (no offset); read it as UTC, not browser-local. */
+function parseBackendDate(iso: string): Date {
+  return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z");
+}
+
+/** Backend session ids are UUIDs; anything else never reaches a URL path. */
+const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isSessionId(v: unknown): v is string {
+  return typeof v === "string" && SESSION_ID_RE.test(v);
+}
+function sessionPath(sessionId: string, suffix: string) {
+  if (!isSessionId(sessionId)) throw new ApiError(400, "Invalid session id.");
+  return `/session/${encodeURIComponent(sessionId)}${suffix}`;
 }
 
 export function clearStoredSession() {
@@ -136,7 +152,6 @@ function storeSession(id: string, expiresAt: string) {
 /** Optional bearer token (Supabase access token) attached to every request. */
 let authToken: string | null = null;
 export function setAuthToken(token: string | null) { authToken = token; }
-export function getAuthToken() { return authToken; }
 
 // ─── Low-level fetch ────────────────────────────────────────────────────────
 
@@ -170,9 +185,13 @@ export async function createSession(): Promise<string> {
   return d.session_id;
 }
 
-/** The current session id, creating one when none is stored. */
+/** The current session id, creating one when none is stored (one creation at a time, even under concurrent calls). */
+let creating: Promise<string> | null = null;
 export async function ensureSession(): Promise<string> {
-  return getStoredSessionId() ?? (await createSession());
+  const stored = getStoredSessionId();
+  if (stored) return stored;
+  if (!creating) creating = createSession().finally(() => { creating = null; });
+  return creating;
 }
 
 /**
@@ -209,11 +228,11 @@ export const backend = {
     return r;
   },
   listSavedLessons: () => api<{ sessions: SavedSession[] }>("/user/sessions", { session: false }),
-  claimSession: (sessionId: string) => api<{ status: string; session_id: string }>(`/session/${sessionId}/claim`, { method: "POST", session: false }),
+  claimSession: (sessionId: string) => api<{ status: string; session_id: string }>(sessionPath(sessionId, "/claim"), { method: "POST", session: false }),
 
   /** Adopt a saved session as the current one and load its lesson (or learn it needs regenerating). */
   resumeSession: async (sessionId: string): Promise<ResumeResult> => {
-    const r = await api<ResumeResult>(`/session/${sessionId}/resume`, { method: "POST", session: false });
+    const r = await api<ResumeResult>(sessionPath(sessionId, "/resume"), { method: "POST", session: false });
     // The backend adopts the row into memory with a fresh 24h TTL; make it ours.
     storeSession(sessionId, new Date(Date.now() + 24 * 3600 * 1000).toISOString());
     return r;
@@ -221,7 +240,7 @@ export const backend = {
 
   /** Kick off generation; returns the job to poll. */
   generate: (topic: string) => api<{ job_id: string; status: string; message: string }>("/generate", { method: "POST", body: { topic } }),
-  job: (jobId: string) => api<Job>(`/job/${jobId}`, { session: false }),
+  job: (jobId: string, signal?: AbortSignal) => api<Job>(`/job/${encodeURIComponent(jobId)}`, { session: false, signal }),
   /** Rebuild the director from a manifest already on disk for this session. */
   init: () => api<{ status: string; total_frames: number; overview: LessonOverview }>("/init", { method: "POST" }),
 
@@ -230,13 +249,12 @@ export const backend = {
   currentFrame: () => api<FramePayload>("/frame/current"),
   nextFrame: () => api<FramePayload>("/frame/next", { method: "POST" }),
   prevFrame: () => api<FramePayload>("/frame/prev", { method: "POST" }),
-  gotoFrame: (frameId: number) => api<FramePayload>(`/frame/${frameId}`),
+  gotoFrame: (frameId: number) => api<FramePayload>(`/frame/${Math.max(0, Math.trunc(frameId))}`),
   jumpToConcept: (concept: string) => api<FramePayload>(`/jump/${encodeURIComponent(concept)}`, { method: "POST" }),
 
   explainCurrent: () => api<ExplainResult>("/explain/current", { method: "POST" }),
   ask: (question: string) => api<AskResult>("/ask", { method: "POST", body: { question } }),
 
-  frameToken: (sessionId: string) => api<{ exp: number; sig: string }>(`/session/${sessionId}/frame-token`, { session: false }),
 };
 
 /**
@@ -246,13 +264,18 @@ export const backend = {
  */
 export async function waitForJob(jobId: string, onProgress?: (job: Job) => void, opts: { intervalMs?: number; signal?: AbortSignal } = {}): Promise<Job> {
   const interval = opts.intervalMs ?? 2000;
+  const { signal } = opts;
+  const aborted = () => new DOMException("Aborted", "AbortError");
   for (;;) {
-    const job = await backend.job(jobId);
+    if (signal?.aborted) throw aborted();
+    const job = await backend.job(jobId, signal);
+    if (signal?.aborted) throw aborted();
     onProgress?.(job);
     if (job.status === "completed" || job.status === "failed") return job;
     await new Promise<void>((resolve, reject) => {
-      const t = setTimeout(resolve, interval);
-      opts.signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Aborted", "AbortError")); }, { once: true });
+      const onAbort = () => { clearTimeout(t); reject(aborted()); };
+      const t = setTimeout(() => { signal?.removeEventListener("abort", onAbort); resolve(); }, interval);
+      signal?.addEventListener("abort", onAbort, { once: true });
     });
   }
 }
@@ -263,14 +286,13 @@ export function frameUrl(sessionId: string, imagePath: string, cacheKey?: number
   if (cacheKey !== undefined) q.set("v", String(cacheKey));
   if (token) { q.set("exp", String(token.exp)); q.set("sig", token.sig); }
   const qs = q.toString();
-  return `${API_BASE}/frames/${sessionId}/${imagePath}${qs ? `?${qs}` : ""}`;
+  return `${API_BASE}/frames/${encodeURIComponent(sessionId)}/${encodeURIComponent(imagePath)}${qs ? `?${qs}` : ""}`;
 }
 
 /** ws(s):// URL for the text-based voice teacher. */
 export function voiceSocketUrl(sessionId: string) {
-  const u = new URL(API_BASE);
+  const u = new URL(API_BASE.replace(/\/$/, "") + "/voice/session");
   u.protocol = u.protocol === "https:" ? "wss:" : "ws:";
-  u.pathname = "/voice/session";
   u.search = `?session_id=${encodeURIComponent(sessionId)}${authToken ? `&token=${encodeURIComponent(authToken)}` : ""}`;
   return u.toString();
 }

@@ -85,7 +85,9 @@ function parseFrontmatter(text: string): { fm: Record<string, string | string[]>
     if (!raw.trim()) continue;
     const item = raw.match(/^\s*-\s+(.*)$/);
     if (item && key) {
-      (fm[key] as string[]).push(item[1].trim());
+      const cur = fm[key];
+      if (!Array.isArray(cur)) throw new Error(`frontmatter '${key}' is a scalar but is followed by a list item`);
+      cur.push(item[1].trim());
       continue;
     }
     const kv = raw.match(/^([a-zA-Z]+):\s*(.*)$/);

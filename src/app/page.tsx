@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import PageShell, { type Blob } from "@/components/layout/PageShell";
-import Counter from "./Counter";
+import Counter from "@/components/Counter";
+import { AUTHORED_TOPIC_COUNT, LESSON_COUNT, SUBTOPIC_COUNT, TOPIC_COUNT, TOPIC_NAMES } from "@/lib/curriculum";
 import "./landing.css";
 
 /* ─── Static design data (Main.dc.html) ─────────────────────────────────── */
@@ -27,8 +28,9 @@ const BARS = [22, 34, 45, 52, 64, 75, 88, 100].map((h, i) => ({
   dl: +(i * 0.18).toFixed(2),
 }));
 
-const PILLS_A = ["Basics", "Pattern Printing", "Arrays", "Basic Sorting", "Strings", "Recursion", "Binary Search", "Bit Manipulation", "Linked Lists", "Stacks", "Queues", "Deque", "Binary Trees", "Binary Search Tree", "AVL Trees"];
-const PILLS_B = ["Heaps", "Tries", "BFS / DFS", "Shortest Path", "Topological Sort", "MST", "Sorting", "Searching", "Sliding Window & Two Pointer", "Divide & Conquer", "Greedy", "Dynamic Programming", "Backtracking", "Segment Trees", "Hashing"];
+/* Curriculum marquee: the real topic list, split into two rows. */
+const PILLS_A = TOPIC_NAMES.slice(0, Math.ceil(TOPIC_NAMES.length / 2));
+const PILLS_B = TOPIC_NAMES.slice(PILLS_A.length);
 
 const FEATURES = [
   { t: "Multi-Agent AI Architecture", p: "5 specialized agents — Teacher, Assessment, Feedback, Learning Path & Orchestrator — collaborate to deliver structured DSA tutoring.", c: "#f59e0b", bg: "var(--tgold)", d: "M12 3a4 4 0 0 0-4 4v1a4 4 0 0 0-2 7 4 4 0 0 0 6 4 4 4 0 0 0 6-4 4 4 0 0 0-2-7V7a4 4 0 0 0-4-4zM12 3v16" },
@@ -54,11 +56,11 @@ const ORBIT = [
   { label: "Path", bg: "var(--tpk)", c: "var(--pk)", pos: { top: "50%", left: -34, marginTop: -34 } },
 ] satisfies { label: string; bg: string; c: string; pos: CSSProperties }[];
 
-/* Real platform counts: 13 topics / 261 subtopics / 249 lessons / 4 visualizers / 4 languages. */
+/* Platform counts come from the curriculum (src/lib/curriculum.ts), never from literals. */
 const STATS: { n: number; label: string; sub: string }[] = [
   { n: 5, label: "Specialized AI Agents", sub: "Teacher · Assess · Feedback · Path · Orchestrator" },
-  { n: 13, label: "DSA Topics", sub: "261 subtopics" },
-  { n: 249, label: "Authored Lessons", sub: "RAG-grounded" },
+  { n: TOPIC_COUNT, label: "DSA Topics", sub: `${SUBTOPIC_COUNT} subtopics across ${AUTHORED_TOPIC_COUNT} authored topics` },
+  { n: LESSON_COUNT, label: "Authored Lessons", sub: "RAG-grounded" },
   { n: 4, label: "Visualizers", sub: "Lists · Trees · Graphs · Sorting" },
   { n: 4, label: "Compiler Languages", sub: "C++ · Python · Java · JS" },
 ];
@@ -72,9 +74,9 @@ const LANGS = [
 
 /* Numbered "what you get" index shown beside the curriculum. */
 const INDEX = [
-  { k: "Topics", v: "13", d: "Basics through Dynamic Programming, in syllabus order" },
-  { k: "Subtopics", v: "261", d: "Each with a lesson, examples and checks" },
-  { k: "Authored lessons", v: "249", d: "Written for the syllabus, cited by the tutor" },
+  { k: "Topics", v: String(TOPIC_COUNT), d: "Basics through Dynamic Programming, in syllabus order" },
+  { k: "Subtopics", v: String(SUBTOPIC_COUNT), d: `Graded Easy / Medium / Hard across ${AUTHORED_TOPIC_COUNT} authored topics` },
+  { k: "Authored lessons", v: String(LESSON_COUNT), d: "Written for the syllabus, cited by the tutor" },
   { k: "Visualizers", v: "4", d: "Linked lists, trees, graphs, sorting" },
   { k: "Compiler languages", v: "4", d: "C++, Python, Java, JavaScript on cloud VMs" },
 ];
@@ -402,9 +404,9 @@ export default function LandingPage() {
               The syllabus, in order. Every pill below is a topic you can open today.
             </p>
             <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
-              <span className="badge" style={{ background: "var(--tgold)", color: "var(--gt)" }}>13 topics</span>
-              <span className="badge" style={{ background: "var(--tvi)", color: "var(--vi)" }}>261 subtopics</span>
-              <span className="badge" style={{ background: "var(--tgr)", color: "var(--gr)" }}>249 lessons</span>
+              <span className="badge count" style={{ background: "var(--tgold)", color: "var(--gt)" }}>{TOPIC_COUNT} topics</span>
+              <span className="badge count" style={{ background: "var(--tvi)", color: "var(--vi)" }}>{SUBTOPIC_COUNT} subtopics</span>
+              <span className="badge count" style={{ background: "var(--tgr)", color: "var(--gr)" }}>{LESSON_COUNT} lessons</span>
             </div>
           </div>
           <div data-reveal="right" className="card" style={{ flex: "1 1 380px", minWidth: 0, overflow: "hidden" }}>
@@ -484,13 +486,6 @@ export default function LandingPage() {
             <Link className="nav" href="/login">Learner Login</Link>
             <Link className="nav" href="/signup">Create Account</Link>
             <Link className="nav" href="/profile">My Profile</Link>
-          </div>
-          <div data-reveal className="foot-col">
-            <div className="eyebrow">Follow</div>
-            <a className="nav" href="#">YouTube</a>
-            <a className="nav" href="#">Twitter</a>
-            <a className="nav" href="#">Instagram</a>
-            <a className="nav" href="#">LinkedIn</a>
           </div>
         </div>
         <div className="wrap mut" style={{ display: "flex", flexWrap: "wrap", gap: "8px 24px", justifyContent: "space-between", fontSize: 13, paddingBottom: 10, borderTop: "1px solid var(--line)", paddingTop: 16 }}>

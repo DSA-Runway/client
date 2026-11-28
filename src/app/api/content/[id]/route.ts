@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSubtopicContent } from "@/content/registry";
+import { getTeachableContent } from "@/content/registry";
 import { buildTutorSystemPrompt } from "@/content/grounding";
 import { LANGUAGES, type CodeLanguage } from "@/content/types";
 
@@ -19,11 +19,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const content = await getSubtopicContent(id);
+  // Teachable only: a draft or half-written container grounds the tutor worse than none.
+  const content = await getTeachableContent(id);
 
   if (!content) {
     return NextResponse.json(
-      { error: "No content authored for this subtopic yet.", id },
+      { error: "No teachable content for this subtopic yet.", id },
       { status: 404 },
     );
   }

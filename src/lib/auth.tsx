@@ -1,40 +1,44 @@
 "use client";
 
 /**
- * Auth provider (Supabase, configured by the backend's /config).
- * File name kept for compatibility: pages import useSession/signOut/signIn from here.
+ * Auth provider: Supabase, configured at runtime by the backend's public /config.
  *
- * - Supabase available + signed in → the real user; the access token is sent as
+ * - Supabase reachable + signed in → the real user; the access token goes out as
  *   `Authorization: Bearer` via setAuthToken, and on a fresh sign-in the current
- *   anonymous lesson session is claimed.
- * - Otherwise → guest: an "authenticated" demo user with isGuest = true, so every
- *   page keeps working (the backend treats everyone as a guest anyway).
+ *   anonymous lesson session is claimed for the user.
+ * - Supabase disabled, or no session → guest: an "authenticated" demo user with
+ *   isGuest = true, so every page keeps working (the backend treats everyone as
+ *   a guest anyway).
+ * - Backend unreachable (asleep) → stays `available: null` and retries with
+ *   backoff, so an OAuth return (`?code=`) is still exchanged once it wakes.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { backend, getStoredSessionId, setAuthToken } from "@/lib/api";
-import { getSupabase } from "@/lib/supabase";
+import { backend, clearStoredSession, getStoredSessionId, setAuthToken } from "@/lib/api";
+import { getSupabase, lookupSupabase, withTimeout } from "@/lib/supabase";
 
 export type AuthUser = { id: string; name: string; email: string };
-export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
+export type AuthStatus = "loading" | "authenticated";
 export type AuthResult = { error: string | null };
 
 type AuthState = {
   data: { user: AuthUser } | null;
   status: AuthStatus;
   isGuest: boolean;
-  /** null while the backend config is still loading. */
+  /** null while the backend config is loading or unreachable; false = sign-in not configured. */
   available: boolean | null;
 };
 
 const GUEST_ID = "guest-user";
 const GUEST_EMAIL = "guest@dsarunway.com";
 const CLAIM_KEY = "dsa-claimed-session";
+const DISPLAY_NAME_KEY = "user_display_name";
+const RETRY_DELAYS_MS = [0, 4_000, 10_000, 20_000, 40_000];
 
 function guestUser(): AuthUser {
   let name = "";
-  try { name = localStorage.getItem("user_display_name") || ""; } catch {}
+  try { name = localStorage.getItem(DISPLAY_NAME_KEY) || ""; } catch {}
   return { id: GUEST_ID, name: name || "DSA Learner", email: GUEST_EMAIL };
 }
 
@@ -63,22 +67,23 @@ async function claimCurrentSession(userId: string) {
 const INITIAL: AuthState = { data: null, status: "loading", isGuest: false, available: null };
 const AuthContext = createContext<AuthState>(INITIAL);
 
-export function FakeAuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>(INITIAL);
 
   useEffect(() => {
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let currentUserId: string | null = null;
 
-    const apply = (session: Session | null, available: boolean) => {
+    const apply = (session: Session | null, available: boolean | null) => {
       if (cancelled) return;
       if (session) {
         const user = userFromSession(session);
         const fresh = currentUserId !== user.id;
         currentUserId = user.id;
         setAuthToken(session.access_token);
-        setState({ data: { user }, status: "authenticated", isGuest: false, available });
+        setState({ data: { user }, status: "authenticated", isGuest: false, available: true });
         if (fresh) void claimCurrentSession(user.id);
       } else {
         currentUserId = null;
@@ -87,27 +92,34 @@ export function FakeAuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    (async () => {
-      const client = await getSupabase();
-      if (cancelled) return;
-      if (!client) return apply(null, false);
+    const attach = async (client: SupabaseClient) => {
       let session: Session | null = null;
       try {
-        const res = await Promise.race([
-          client.auth.getSession(),
-          new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000)),
-        ]);
-        session = res.data.session;
+        session = (await withTimeout(client.auth.getSession(), 8_000)).data.session;
       } catch {
         session = null;
       }
       apply(session, true);
       const { data } = client.auth.onAuthStateChange((_event, s) => apply(s, true));
       unsubscribe = () => data.subscription.unsubscribe();
-    })();
+    };
+
+    const attempt = async (n: number) => {
+      const res = await lookupSupabase();
+      if (cancelled) return;
+      if (res.state === "ready") return attach(res.client);
+      if (res.state === "disabled") return apply(null, false);
+      // unreachable: usable as a guest right away, keep trying in the background
+      apply(null, null);
+      const delay = RETRY_DELAYS_MS[n + 1];
+      if (delay !== undefined) retryTimer = setTimeout(() => void attempt(n + 1), delay);
+      else apply(null, false);
+    };
+    void attempt(0);
 
     return () => {
       cancelled = true;
+      clearTimeout(retryTimer);
       unsubscribe?.();
     };
   }, []);
@@ -121,7 +133,7 @@ export function useSession() {
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
-const UNAVAILABLE = "Sign-in isn't configured on this server — continue as guest.";
+const UNAVAILABLE = "Sign-in isn't available right now — continue as guest or try again shortly.";
 
 async function withClient(fn: (c: SupabaseClient) => Promise<AuthResult>): Promise<AuthResult> {
   const client = await getSupabase();
@@ -166,22 +178,21 @@ export function resetPassword(email: string, opts?: { redirectTo?: string }): Pr
   });
 }
 
-/** Sign out of Supabase (no-op for guests). The provider falls back to guest mode. */
-export async function signOut(): Promise<void> {
-  setAuthToken(null);
+/**
+ * Sign out of Supabase on this device and forget everything personal kept in
+ * the browser (display name, the lesson session, the claim marker), so the next
+ * person on a shared machine starts clean. Guests: just clears the local state.
+ */
+export async function signOut(): Promise<AuthResult> {
   const client = await getSupabase();
   if (client) {
-    try { await client.auth.signOut(); } catch {}
+    const { error } = await client.auth.signOut({ scope: "local" });
+    if (error) return { error: error.message };
   }
-}
-
-/** Back-compat shim for the old next-auth style call: signIn("google", { callbackUrl }). */
-export async function signIn(provider?: string, opts?: Record<string, unknown>): Promise<AuthResult> {
-  if (provider === "google") {
-    const cb = typeof opts?.callbackUrl === "string" ? opts.callbackUrl : "/dashboard";
-    const redirectTo = typeof window !== "undefined" ? new URL(cb, window.location.origin).toString() : undefined;
-    return signInWithGoogle(redirectTo);
-  }
+  setAuthToken(null);
+  clearStoredSession();
+  try { localStorage.removeItem(DISPLAY_NAME_KEY); } catch {}
+  try { sessionStorage.removeItem(CLAIM_KEY); } catch {}
   return { error: null };
 }
 

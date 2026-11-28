@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    DSARunway design tokens (from the "DSARunway Redesign" canvas).
@@ -126,16 +125,20 @@ button { cursor: pointer; }
 /* ─── Scroll reveal (RevealObserver sets data-in when an element enters the viewport) ──
    data-reveal="up" (default) | "fade" | "scale" | "wipe" | "img" | "left" | "right"
    style="--d: .12s" delays a single element; .stagger > * get an automatic cascade. */
-[data-reveal] { opacity: 0; transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), clip-path .8s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), filter .8s ease var(--d, 0s); will-change: opacity, transform; }
-[data-reveal], [data-reveal="up"] { transform: translateY(14px); }
-[data-reveal="fade"] { transform: none; }
-[data-reveal="left"] { transform: translateX(-18px); }
-[data-reveal="right"] { transform: translateX(18px); }
-[data-reveal="scale"] { transform: scale(.96); }
-[data-reveal="wipe"] { transform: none; clip-path: inset(0 100% 0 0); }
-[data-reveal="img"] { transform: scale(1.04); clip-path: inset(8% 6% 8% 6% round 14px); filter: blur(8px); }
-[data-reveal][data-in] { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 0); filter: none; }
-.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
+/* Hidden only when scripts run (html[data-js] is set by the inline script in layout.tsx), so
+   server-rendered content is visible without JavaScript and for crawlers. */
+html[data-js] [data-reveal]:not([data-in]) { opacity: 0; }
+html[data-js] [data-reveal]:not([data-in]), html[data-js] [data-reveal="up"]:not([data-in]) { transform: translateY(14px); }
+html[data-js] [data-reveal="fade"]:not([data-in]) { transform: none; }
+html[data-js] [data-reveal="left"]:not([data-in]) { transform: translateX(-18px); }
+html[data-js] [data-reveal="right"]:not([data-in]) { transform: translateX(18px); }
+html[data-js] [data-reveal="scale"]:not([data-in]) { transform: scale(.96); }
+html[data-js] [data-reveal="wipe"]:not([data-in]) { transform: none; clip-path: inset(0 100% 0 0); }
+html[data-js] [data-reveal="img"]:not([data-in]) { transform: scale(1.04); clip-path: inset(8% 6% 8% 6% round 14px); filter: blur(8px); }
+[data-reveal] { transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), clip-path .8s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), filter .8s ease var(--d, 0s); }
+html[data-js] [data-reveal]:not([data-in]) { will-change: opacity, transform; }
+[data-reveal][data-in] { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 0); filter: none; will-change: auto; }
+.lift[data-reveal][data-in]:hover { transform: translateY(-3px); transition-duration: .3s; }
 .stagger-fast > [data-reveal] { --d: calc(var(--i, 0) * .03s); }
 .stagger > [data-reveal]:nth-child(1) { --d: 0s; } .stagger > [data-reveal]:nth-child(2) { --d: .06s; } .stagger > [data-reveal]:nth-child(3) { --d: .12s; } .stagger > [data-reveal]:nth-child(4) { --d: .18s; } .stagger > [data-reveal]:nth-child(5) { --d: .24s; } .stagger > [data-reveal]:nth-child(6) { --d: .3s; } .stagger > [data-reveal]:nth-child(7) { --d: .36s; } .stagger > [data-reveal]:nth-child(8) { --d: .42s; } .stagger > [data-reveal]:nth-child(n+9) { --d: .48s; }
 
@@ -153,6 +156,16 @@ button { cursor: pointer; }
 .sec { padding-top: 96px; padding-bottom: 0; }
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
 .badge-lg { height: 32px; padding: 0 14px; font-size: 12px; border-radius: 10px; }
+/* Mono micro-label and the 44px hairline control used by the studio, lessons and sheets */
+.lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.ctl { min-height: 44px; height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--bd2); background: transparent; color: var(--tx); font-size: 13px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s, color .2s; }
+.ctl:hover:not(:disabled):not([aria-disabled="true"]) { border-color: #f59e0b; }
+.ctl:disabled, .ctl[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ctl.on { background: #f59e0b; color: #060913; border-color: #f59e0b; }
+.ctl.sm { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; }
+/* Per-route entrance (template.tsx): plain CSS so SSR HTML is visible before hydration */
+.page-enter { animation: page-enter .35s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes page-enter { from { opacity: .01; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .sec { padding-top: 64px; } }
 .count { font-variant-numeric: tabular-nums; }
 
@@ -169,4 +182,9 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Resting states for everything an animation would otherwise reveal */
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  .img-load { opacity: 1; transform: none; filter: none; }
+  .draw, .check-draw { stroke-dashoffset: 0 !important; }
+  .page-enter { opacity: 1; transform: none; }
 }

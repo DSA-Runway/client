@@ -1,5 +1,5 @@
 /* Visual Lesson Studio styles. Every selector is scoped under .pg-studio. */
-.pg-studio main:focus { outline: none; }
+.pg-studio main:focus:not(:focus-visible) { outline: none; }
 
 /* Formal scale: hairlines, 10px radii, 44px controls */
 .pg-studio .pill { border-radius: 10px; }

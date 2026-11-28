@@ -38,6 +38,8 @@
 .pg-learn .tab:hover { color: var(--tx); }
 .pg-learn .tab-x { color: var(--mut); width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }
 .pg-learn .tab-x:hover { color: var(--tx); background: var(--well); }
+.pg-learn .tab-wrap { padding: 0 8px 0 0; gap: 2px; }
+.pg-learn .tab-main { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 6px 0 16px; color: inherit; }
 .pg-learn .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mut); animation: learn-bounce 1.2s infinite; }
 .pg-learn .in { animation: learn-in .4s cubic-bezier(.2, .7, .2, 1) both; }
 .pg-learn .code-in { animation: learn-fade .45s ease both; animation-delay: .12s; }
@@ -129,3 +131,6 @@
 .pg-learn a.chip:hover { color: var(--tx); border-color: #f59e0b; }
 .pg-learn .ico-btn:disabled { cursor: not-allowed; }
 .pg-learn .ico-btn:disabled:hover { background: none; color: var(--mut); }
+.pg-learn .row.row-file { padding: 0 8px 0 0; gap: 0; }
+.pg-learn .row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; align-self: stretch; padding: 4px 6px 4px 14px; text-align: left; color: inherit; }
+.pg-learn .resize-handle:focus-visible { outline: none; background: var(--cy); opacity: .6; }

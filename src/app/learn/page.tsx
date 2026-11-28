@@ -9,8 +9,8 @@ import {
   langById, langForFilename, loadPlayground, savePlayground, toSlug,
   type AgentId, type LastRun, type PlayFile, type TermLine,
 } from "./lib/data";
-import { computeEditorKey } from "./lib/editorKeys";
-import { runOnWandbox } from "./lib/wandbox";
+import { applyKeyEdit, computeEditorKey } from "./lib/editorKeys";
+import { RunTimeoutError, runOnWandbox } from "./lib/wandbox";
 import { useTutor } from "./lib/useTutor";
 import { Icon, ICONS, LangBadge } from "./components/Icons";
 import { ChatMain, OutlinePanel } from "./components/ChatPane";
@@ -129,6 +129,10 @@ export default function LearnPage() {
       }
       setTermLines(prev => [...prev, ...lines]);
     } catch (err) {
+      if (err instanceof RunTimeoutError) {
+        setTermLines(prev => [...prev, { type: "err", text: `✗ ${file.name}: timed out after 60s — the runner didn't respond; try again` }]);
+        return;
+      }
       setTermLines(prev => [...prev, { type: "err", text: `network error: ${err instanceof Error ? err.message : "could not reach the runner"} — check your connection and retry` }]);
     } finally {
       setRunning(false);
@@ -255,8 +259,8 @@ export default function LearnPage() {
     e.preventDefault();
     if (res === "noop") return;
     if (res === "run") { runCode(); return; }
-    setFileContent(activeFile.id, res.value);
-    requestAnimationFrame(() => { t.selectionStart = res.start; t.selectionEnd = res.end; });
+    // goes through the browser's editing pipeline (keeps native undo); onChange syncs state
+    applyKeyEdit(t, res);
   };
 
   // ── Chat (backend tutor, grounded in the session's visual lesson) ──
@@ -298,7 +302,7 @@ export default function LearnPage() {
             <span style={{ color: accent }}>{fileName}</span> — {modeTitle} — DSARunway
           </div>
           <div style={{ display: "flex", gap: "16px", fontSize: "12px", alignItems: "center" }}>
-            <button className="theme-btn" onClick={toggleTheme} aria-label="Switch between dark and light theme" title="Switch theme">
+            <button className="theme-btn" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
               <Icon d={isDark ? ICONS.sun : ICONS.moon} size={18} stroke={2} />
             </button>
             <Link href="/dashboard" style={{ padding: "8px 0" }}>Dashboard</Link>
@@ -379,14 +383,13 @@ export default function LearnPage() {
                   if (!f) return null;
                   const on = activeId === id;
                   return (
-                    <div key={id} role="tab" aria-selected={on} tabIndex={0} className="tab"
-                      onClick={() => setActiveId(id)}
-                      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveId(id); } }}
-                      style={{ cursor: "pointer", borderTopColor: on ? langById(f.lang).color : "transparent", color: on ? "var(--tx)" : undefined, background: on ? "var(--pan)" : "transparent" }}>
-                      <LangBadge langId={f.lang} />
-                      {f.name}
-                      <button className="tab-x" aria-label={`Close ${f.name}`} title="Close"
-                        onClick={e => { e.stopPropagation(); closeTab(id); }}>×</button>
+                    <div key={id} role="presentation" className="tab tab-wrap"
+                      style={{ borderTopColor: on ? langById(f.lang).color : "transparent", color: on ? "var(--tx)" : undefined, background: on ? "var(--pan)" : "transparent" }}>
+                      <button role="tab" aria-selected={on} className="tab-main" onClick={() => setActiveId(id)}>
+                        <LangBadge langId={f.lang} />
+                        {f.name}
+                      </button>
+                      <button className="tab-x" aria-label={`Close ${f.name}`} title="Close" onClick={() => closeTab(id)}>×</button>
                     </div>
                   );
                 })}
@@ -434,7 +437,7 @@ export default function LearnPage() {
             )}
           </div>
           <div style={{ display: "flex", gap: "16px" }}>
-            <span>{mode === "code" ? currentLang.label : "Python"}</span>
+            <span>{activeFile ? currentLang.label : "Plain Text"}</span>
             <span>UTF-8</span>
             <span style={{ color: "var(--gt)" }}>DSARunway</span>
           </div>

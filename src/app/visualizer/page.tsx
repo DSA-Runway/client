@@ -75,17 +75,18 @@ const T_SEQ = [[20, 30, 40, 50, 60, 70, 80], [50, 30, 20, 40, 70, 60, 80], [20, 
 const T_RULE = ["Left → Root → Right", "Root → Left → Right", "Left → Right → Root"];
 
 // ─── Sorting ──────────────────────────────────────────────────────────────────
-type SFrame = { a: number[]; x: number; y: number; d: number[] };
+/** `cmp` marks a comparison frame; swap/placement frames are excluded from the comparison count. */
+type SFrame = { a: number[]; x: number; y: number; d: number[]; cmp: boolean };
 
 function sortFrames(a0: number[], mode: number): SFrame[] {
   const a = a0.slice(), f: SFrame[] = [], n = a.length, done: number[] = [];
-  const push = (x: number, y: number) => f.push({ a: a.slice(), x, y, d: done.slice() });
+  const push = (x: number, y: number, cmp = true) => f.push({ a: a.slice(), x, y, d: done.slice(), cmp });
   const swap = (i: number, j: number) => { const t = a[i]; a[i] = a[j]; a[j] = t; };
   if (mode === 0) {
     for (let i = 0; i < n - 1; i++) {
       for (let j = 0; j < n - 1 - i; j++) {
         push(j, j + 1);
-        if (a[j] > a[j + 1]) { swap(j, j + 1); push(j, j + 1); }
+        if (a[j] > a[j + 1]) { swap(j, j + 1); push(j, j + 1, false); }
       }
       done.push(n - 1 - i);
     }
@@ -93,19 +94,19 @@ function sortFrames(a0: number[], mode: number): SFrame[] {
     for (let i = 0; i < n - 1; i++) {
       let m = i;
       for (let j = i + 1; j < n; j++) { push(m, j); if (a[j] < a[m]) m = j; }
-      swap(i, m); done.push(i); push(i, m);
+      swap(i, m); done.push(i); push(i, m, false);
     }
   } else {
     for (let i = 1; i < n; i++) {
       let j = i;
       while (j > 0) {
         push(j - 1, j);
-        if (a[j - 1] > a[j]) { swap(j, j - 1); j--; } else break;
+        if (a[j - 1] > a[j]) { swap(j, j - 1); push(j - 1, j, false); j--; } else break;
       }
     }
   }
   for (let i = 0; i < n; i++) done.push(i);
-  push(-1, -1);
+  push(-1, -1, false);
   return f;
 }
 
@@ -232,12 +233,16 @@ export default function VisualizerPage() {
 
   let bars: { k: number; v: number; h: number; cmp: boolean; dn: boolean }[] = [];
   if (tab === "sort") {
-    const fr: SFrame = frames && step >= 0 ? frames[Math.min(step, frames.length - 1)] : { a: arr, x: -1, y: -1, d: [] };
+    const fr: SFrame = frames && step >= 0 ? frames[Math.min(step, frames.length - 1)] : { a: arr, x: -1, y: -1, d: [], cmp: false };
     const mx = Math.max(...fr.a);
     bars = fr.a.map((v, i) => ({ k: i, v, h: Math.round((v / mx) * 88), cmp: i === fr.x || i === fr.y, dn: fr.d.includes(i) }));
-    status = "Comparisons: " + (frames && step >= 0 ? Math.min(step + 1, frames.length - 1) : 0);
+    const comparisons = frames && step >= 0 ? frames.slice(0, step + 1).filter(f => f.cmp).length : 0;
+    status = "Comparisons: " + comparisons;
     note = mode === 2 ? "O(n²) worst · O(n) best" : "O(n²) time · O(1) space";
   }
+
+  /** Coarse state for screen readers — changes only at Ready → Running → Done, never per frame. */
+  const phase = running ? "Running" : step >= 0 ? "Done" : "Ready";
 
   const runLabel = tab === "sort" ? "Sort" : tab === "graph" ? "Run " + MODES.graph[mode] : "Traverse";
 
@@ -277,14 +282,13 @@ export default function VisualizerPage() {
           <span className="mono" style={{ fontSize: 12, color: "var(--faint)", letterSpacing: ".1em", textTransform: "uppercase" }}>{TABS.length} structures · {Object.values(MODES).flat().length} algorithms</span>
         </div>
 
-        <div className="grid-cards stagger" role="tablist" aria-label="Visualization" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
+        <div className="grid-cards stagger" aria-label="Visualization" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
           {TABS.map(([k, n, p], i) => {
             const on = k === tab;
             return (
               <button
                 key={k}
-                role="tab"
-                aria-selected={on}
+                aria-pressed={on}
                 data-reveal
                 className="card card-col lift tab-card"
                 onClick={() => pickTab(k)}
@@ -302,8 +306,8 @@ export default function VisualizerPage() {
         </div>
 
         <section className="card" data-reveal style={{ padding: 0, overflow: "hidden" }}>
-          <div className="ctl">
-            <div className="ctl-group">
+          <div className="vctl">
+            <div className="vctl-group">
               {MODES[tab].map((n, i) => {
                 const on = i === mode;
                 return (
@@ -335,8 +339,9 @@ export default function VisualizerPage() {
                 </>
               )}
             </div>
-            <div className="ctl-group">
-              <span className="mono status" aria-live="polite">{status}</span>
+            <div className="vctl-group">
+              <span className="mono status">{status}</span>
+              <span className="sr-only" aria-live="polite">{phase}</span>
               {tab === "sort" && <button className="pill" onClick={shuffle}>Randomize</button>}
               <button className="pill" onClick={reset} aria-label="Reset">Reset</button>
               <button className="go" onClick={run} disabled={running || (tab === "list" && nodes.length === 0)}>▶ {runLabel}</button>
@@ -398,7 +403,7 @@ export default function VisualizerPage() {
                             filter: n.cur ? "drop-shadow(0 0 18px #f59e0b)" : "none",
                           }}
                         />
-                        <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="JetBrains Mono, monospace" style={{ fill: n.cur || (n.seen && !n.inq) ? "#060913" : "var(--tx)" }}>{n.l}</text>
+                        <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-mono), monospace" style={{ fill: n.cur || (n.seen && !n.inq) ? "#060913" : "var(--tx)" }}>{n.l}</text>
                       </g>
                     ))}
                   </svg>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
-import { useSession } from "@/lib/fakeAuth";
+import { useSession } from "@/lib/auth";
 import { useProfileName } from "@/lib/useProfileName";
 
 export const NAV_ITEMS = [
@@ -93,7 +93,7 @@ export default function Navbar() {
           type="button"
           className="nb-btn"
           onClick={toggleTheme}
-          aria-label="Switch between dark and light theme"
+          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           title="Switch theme"
         >
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>

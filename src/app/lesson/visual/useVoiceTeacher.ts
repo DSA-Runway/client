@@ -57,6 +57,7 @@ export function useVoiceTeacher(handlers: Handlers) {
   // Late-bound so recognition callbacks always call the latest versions.
   const sendRef = useRef<(e: ClientEvent) => Promise<void>>(async () => {});
   const startRecognitionRef = useRef<() => void>(() => {});
+  const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [status, setStatus] = useState("Voice teacher idle");
   const [micOn, setMicOn] = useState(false);
@@ -85,13 +86,30 @@ export function useVoiceTeacher(handlers: Handlers) {
     };
     r.onend = () => {
       rec.current = null;
-      if (micWanted.current && !window.speechSynthesis?.speaking) startRecognitionRef.current();
+      if (!micWanted.current) return;
+      // Small backoff so a recognizer that ends immediately can't spin in a tight loop.
+      if (restartTimer.current) clearTimeout(restartTimer.current);
+      restartTimer.current = setTimeout(() => {
+        restartTimer.current = null;
+        if (micWanted.current && !rec.current && !window.speechSynthesis?.speaking) startRecognitionRef.current();
+      }, 800);
     };
-    r.onerror = e => { if (e.error === "not-allowed") { micWanted.current = false; setMicOn(false); setStatus("Microphone permission denied"); } };
+    r.onerror = e => {
+      // "no-speech" and "aborted" are routine (silence, or we stopped it); anything else ends the voice session.
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      micWanted.current = false;
+      setMicOn(false);
+      const msg = e.error === "not-allowed" || e.error === "service-not-allowed"
+        ? "Microphone permission denied"
+        : `Voice input stopped (${e.error})`;
+      setStatus(msg);
+      h.current.onError(msg);
+    };
     try { r.start(); rec.current = r; } catch { rec.current = null; }
   }, []);
 
   const stopRecognition = useCallback(() => {
+    if (restartTimer.current) { clearTimeout(restartTimer.current); restartTimer.current = null; }
     const r = rec.current;
     if (!r) return;
     r.onend = null;
@@ -113,7 +131,14 @@ export function useVoiceTeacher(handlers: Handlers) {
   }, [stopRecognition]);
 
   const close = useCallback(() => {
-    ws.current?.close();
+    const sock = ws.current;
+    if (sock) {
+      // Detach first so a closing socket can't update state for the next one.
+      sock.onmessage = null;
+      sock.onerror = null;
+      sock.onclose = null;
+      sock.close();
+    }
     ws.current = null;
     wsSid.current = null;
     ready.current = null;
@@ -153,19 +178,43 @@ export function useVoiceTeacher(handlers: Handlers) {
     if (!sid) return;
     try {
       await connect(sid);
+      let sock = ws.current;
+      if (!sock || sock.readyState !== WebSocket.OPEN) {
+        // The socket dropped between connect and send: reconnect once.
+        close();
+        await connect(sid);
+        sock = ws.current;
+        if (!sock || sock.readyState !== WebSocket.OPEN) throw new Error("The voice teacher isn't connected. Try again.");
+      }
       setBusy(true);
-      ws.current?.send(JSON.stringify(event));
+      sock.send(JSON.stringify(event));
     } catch (e) {
       setBusy(false);
       h.current.onError(e instanceof Error ? e.message : String(e));
     }
-  }, [connect]);
+  }, [connect, close]);
   useEffect(() => { sendRef.current = send; startRecognitionRef.current = startRecognition; });
 
   /** Point the teacher at the current backend session (reconnects lazily on next use). */
   const setSession = useCallback((sid: string | null) => {
     if (sessionRef.current !== sid) { sessionRef.current = sid; close(); }
   }, [close]);
+
+  /**
+   * Drop the socket and any listening/speaking state. The backend binds the
+   * lesson to the socket at connect time, so call this whenever a different
+   * lesson is loaded (even within the same session); the next use reconnects.
+   */
+  const reset = useCallback(() => {
+    micWanted.current = false;
+    stopRecognition();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    close();
+    setMicOn(false);
+    setBusy(false);
+    setSpeaking(false);
+    setStatus("Voice teacher idle");
+  }, [stopRecognition, close]);
 
   const startMic = useCallback(async () => {
     const sid = sessionRef.current;
@@ -189,9 +238,9 @@ export function useVoiceTeacher(handlers: Handlers) {
   useEffect(() => () => {
     micWanted.current = false;
     stopRecognition();
-    ws.current?.close();
+    close();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-  }, [stopRecognition]);
+  }, [stopRecognition, close]);
 
-  return { status, micOn, busy, speaking, setSession, send, startMic, stopMic, speak };
+  return { status, micOn, busy, speaking, setSession, reset, send, startMic, stopMic, speak };
 }

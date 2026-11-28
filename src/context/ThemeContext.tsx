@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
 
 interface ThemeContextType {
   isDark: boolean;
@@ -9,29 +9,29 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType>({ isDark: true, toggleTheme: () => {} });
 
-/**
- * Theme lives on <html data-theme="dark|light">; every colour in globals.css
- * reads from CSS variables keyed off that attribute. layout.tsx applies the
- * saved value before paint; this provider keeps React state in sync with it.
- */
+/* The theme lives on <html data-theme>; the inline script in layout.tsx sets it
+   before paint. React reads it through an external store, so the first client
+   render already matches the real theme (no sun/moon flash) while hydration
+   still uses the server snapshot ("dark"). */
+function subscribe(cb: () => void) {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => mo.disconnect();
+}
+const getSnapshot = () => document.documentElement.getAttribute("data-theme") !== "light";
+const getServerSnapshot = () => true;
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [isDark, setIsDark] = useState(true);
+  const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setIsDark(document.documentElement.getAttribute("data-theme") !== "light");
-    }, 0);
-    return () => clearTimeout(t);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
+  const toggleTheme = useCallback(() => {
+    const next = !getSnapshot();
     try { localStorage.setItem("dsa-theme", next ? "dark" : "light"); } catch {}
     document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
-  };
+  }, []);
 
-  return <ThemeContext.Provider value={{ isDark, toggleTheme }}>{children}</ThemeContext.Provider>;
+  const value = useMemo(() => ({ isDark, toggleTheme }), [isDark, toggleTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

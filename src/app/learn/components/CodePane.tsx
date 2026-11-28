@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { LastRun, PlayFile, TermLine, TermTheme } from "../lib/data";
 import { highlightCode, HL_PALETTE } from "../lib/highlight";
 import { Icon, ICONS } from "./Icons";
@@ -12,6 +12,9 @@ export function Editor({ file, isDark, onChange, onKeyDown }: {
   onChange: (content: string) => void;
   onKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
 }) {
+  const content = file?.content ?? "";
+  const lang = file?.lang ?? "";
+  const highlighted = useMemo(() => highlightCode(content, lang, isDark), [content, lang, isDark]);
   if (!file) {
     return (
       <div className="editor" style={{ flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "10px", color: "var(--mut)" }}>
@@ -30,9 +33,10 @@ export function Editor({ file, isDark, onChange, onKeyDown }: {
       <div aria-hidden="true" style={{ width: "46px", flex: "none", textAlign: "right", padding: "14px 10px 14px 0", color: "var(--faint)", whiteSpace: "pre", userSelect: "none" }}>
         {Array.from({ length: lineCount }, (_, i) => i + 1).join("\n")}
       </div>
-      <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-        <pre aria-hidden="true" style={{ margin: 0, padding: "14px 16px", whiteSpace: "pre", minHeight: "100%", minWidth: "max-content", color: P.def, pointerEvents: "none" }}>
-          {highlightCode(file.content, file.lang, isDark)}
+      {/* pre + textarea share one grid cell, both sized by content; the .editor wrapper scrolls */}
+      <div style={{ display: "grid", flex: "1 0 auto" }}>
+        <pre aria-hidden="true" style={{ gridArea: "1 / 1", margin: 0, padding: "14px 16px", whiteSpace: "pre", color: P.def, pointerEvents: "none" }}>
+          {highlighted}
           {"\n\n"}
         </pre>
         <textarea
@@ -42,7 +46,7 @@ export function Editor({ file, isDark, onChange, onKeyDown }: {
           spellCheck={false}
           wrap="off"
           aria-label={`Code editor — ${file.name}`}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", outline: "none", resize: "none", background: "transparent", color: "transparent", WebkitTextFillColor: "transparent", padding: "14px 16px", whiteSpace: "pre", overflow: "hidden", caretColor: "#f59e0b" }}
+          style={{ gridArea: "1 / 1", alignSelf: "stretch", justifySelf: "stretch", width: "100%", height: "auto", minWidth: 0, border: "none", outline: "none", resize: "none", background: "transparent", color: "transparent", WebkitTextFillColor: "transparent", padding: "14px 16px", whiteSpace: "pre", overflow: "hidden", caretColor: "#f59e0b" }}
         />
       </div>
     </div>
@@ -52,6 +56,8 @@ export function Editor({ file, isDark, onChange, onKeyDown }: {
 // ─── Terminal panel: PROBLEMS / OUTPUT / TERMINAL, resizable ─────────────────
 export type PanelTab = "problems" | "output" | "terminal";
 const DEFAULT_H = 230;
+const MIN_H = 120;
+const MAX_H = 560;
 
 export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onCommand, onCycleTheme, onClear }: {
   theme: TermTheme;
@@ -77,7 +83,7 @@ export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onC
   const startResize = (e: React.MouseEvent) => {
     e.preventDefault();
     const startY = e.clientY, startH = height;
-    const move = (ev: MouseEvent) => setHeight(Math.min(560, Math.max(120, startH + (startY - ev.clientY))));
+    const move = (ev: MouseEvent) => setHeight(Math.min(MAX_H, Math.max(MIN_H, startH + (startY - ev.clientY))));
     const up = () => {
       document.removeEventListener("mousemove", move);
       document.removeEventListener("mouseup", up);
@@ -114,9 +120,19 @@ export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onC
         onMouseDown={startResize}
         onDoubleClick={() => setHeight(DEFAULT_H)}
         title="Drag to resize · double-click to reset"
+        onKeyDown={e => {
+          if (e.key === "ArrowUp") { e.preventDefault(); setHeight(h => Math.min(MAX_H, h + 24)); }
+          else if (e.key === "ArrowDown") { e.preventDefault(); setHeight(h => Math.max(MIN_H, h - 24)); }
+          else if (e.key === "Home" || e.key === "Enter") { e.preventDefault(); setHeight(DEFAULT_H); }
+        }}
         role="separator"
+        tabIndex={0}
+        className="resize-handle"
         aria-orientation="horizontal"
-        aria-label="Resize panel"
+        aria-label="Resize panel (arrow keys)"
+        aria-valuenow={height}
+        aria-valuemin={MIN_H}
+        aria-valuemax={MAX_H}
         style={{ position: "absolute", top: "-4px", left: 0, right: 0, height: "7px", cursor: "ns-resize", zIndex: 5 }}
       />
       <div role="tablist" aria-label="Panel" style={{ display: "flex", alignItems: "center", gap: "20px", padding: "0 16px", height: "34px", borderBottom: `1px solid ${theme.border}`, fontSize: "11px", color: theme.sys, flex: "none", userSelect: "none" }}>
@@ -192,7 +208,7 @@ export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onC
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => {
-                if (e.key === "Enter") submit();
+                if (e.key === "Enter") { if (!e.nativeEvent.isComposing) submit(); }
                 else if (e.key === "ArrowUp") {
                   e.preventDefault();
                   if (!hist.current.length) return;

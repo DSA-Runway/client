@@ -58,13 +58,10 @@ export default function RecentSessions() {
       {state.kind === "loading" && (
         <div aria-label="Loading saved lessons" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
           {[0, 1, 2, 3].map(i => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "2ch 1fr 80px 56px 72px 64px", alignItems: "center", gap: 10, height: 46, borderBottom: i < 3 ? "1px solid var(--line)" : 0, padding: "0 4px" }}>
+            <div key={i} style={{ display: "grid", gridTemplateColumns: "2ch minmax(0,1fr) 64px", alignItems: "center", gap: 10, height: 46, borderBottom: i < 3 ? "1px solid var(--line)" : 0, padding: "0 4px" }}>
               <span className="num">{pad(i + 1)}</span>
               <div className="skel" style={{ height: 12, width: `${55 + (i % 3) * 15}%`, animationDelay: `${i * 0.1}s` }} />
-              <div className="skel" style={{ height: 20, width: 64, animationDelay: `${i * 0.1}s` }} />
-              <div className="skel" style={{ height: 12, animationDelay: `${i * 0.1}s` }} />
-              <div className="skel" style={{ height: 12, animationDelay: `${i * 0.1}s` }} />
-              <div className="skel" style={{ height: 12, justifySelf: "end", width: 52, animationDelay: `${i * 0.1}s` }} />
+              <div className="skel" style={{ height: 20, animationDelay: `${i * 0.1}s` }} />
             </div>
           ))}
         </div>

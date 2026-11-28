@@ -25,7 +25,7 @@
   background: var(--well); border: 1px solid var(--line); color: var(--mut2);
 }
 .pg-lesson .md pre {
-  margin: 0 0 1em; padding: 14px 16px; border-radius: 12px; overflow-x: auto;
+  margin: 0 0 1em; padding: 14px 16px; border-radius: 10px; overflow-x: auto;
   background: #0a0e1d; border: 1px solid #27335f; color: #d4d4d4; line-height: 1.6;
 }
 .pg-lesson .md pre code { padding: 0; border: 0; background: none; color: inherit; font-size: 13px; }
@@ -41,22 +41,15 @@
 .pg-lesson .md-inline,
 .pg-lesson .md-inline p { display: inline; margin: 0; }
 
-/* ─── Formal scale: mono micro-labels, 44px controls, 10px radii ─────────── */
-.pg-lesson .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
-.pg-lesson .ctl { min-height: 44px; height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--bd2); background: transparent; font-size: 13px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s, color .2s; }
-.pg-lesson .ctl:hover:not(:disabled) { border-color: #f59e0b; }
-.pg-lesson .ctl:disabled { opacity: .45; cursor: not-allowed; }
-.pg-lesson .ctl.on { background: #f59e0b; color: #060913; border-color: #f59e0b; }
-.pg-lesson .ctl.sm { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; }
-.pg-lesson .md pre { border-radius: 10px; }
+/* .lbl / .ctl / .ctl.sm / .ctl.on are shared (globals.css). */
 
 /* Approaches as a numbered table; the selected row is tinted */
 .pg-lesson .table td { padding: 10px 12px; }
 .pg-lesson .table th:first-child, .pg-lesson .table td:first-child { padding-left: 0; }
 .pg-lesson .table th:last-child, .pg-lesson .table td:last-child { padding-right: 0; }
-.pg-lesson .table tr[aria-selected="true"] td { background: var(--tgold); }
-.pg-lesson .table tr[aria-selected="true"] td:first-child { border-radius: 8px 0 0 8px; }
-.pg-lesson .table tr[aria-selected="true"] td:last-child { border-radius: 0 8px 8px 0; }
+.pg-lesson .table tr[aria-current="true"] td { background: var(--tgold); }
+.pg-lesson .table tr[aria-current="true"] td:first-child { border-radius: 8px 0 0 8px; }
+.pg-lesson .table tr[aria-current="true"] td:last-child { border-radius: 0 8px 8px 0; }
 .pg-lesson .pick { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
 .pg-lesson .pick:hover b { color: var(--gt); }
 

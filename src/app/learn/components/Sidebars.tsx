@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { AGENTS, TOPICS_SIDEBAR, toSlug, type AgentId, type LastRun, type PlayFile } from "../lib/data";
 import { estimateComplexity } from "../lib/complexity";
 import { Icon, ICONS, LangBadge } from "./Icons";
@@ -19,7 +20,8 @@ export function CompilerSidebar({ files, activeId, openIds, activeFile, lastRun,
   setNewFileError: (v: boolean) => void;
   onCreate: (name: string) => void;
 }) {
-  const cx = activeFile ? estimateComplexity(activeFile.content) : null;
+  const content = activeFile?.content;
+  const cx = useMemo(() => (content !== undefined ? estimateComplexity(content) : null), [content]);
   const runTone = lastRun ? (lastRun.ok ? " ok" : " bad") : "";
   const runCol = lastRun ? (lastRun.ok ? "var(--gr)" : "var(--rd)") : "var(--mut)";
 
@@ -35,14 +37,12 @@ export function CompilerSidebar({ files, activeId, openIds, activeFile, lastRun,
       {files.map(f => {
         const on = activeId === f.id && openIds.includes(f.id);
         return (
-          <div key={f.id} className="row" role="button" tabIndex={0} aria-current={on ? "true" : undefined}
-            onClick={() => onOpen(f.id)}
-            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(f.id); } }}
-            style={{ cursor: "pointer", ...(on ? { background: "var(--sel)", color: "var(--tx)" } : {}) }}>
-            <LangBadge langId={f.lang} />
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
-            <button className="row-del" title={`Delete ${f.name}`} aria-label={`Delete ${f.name}`}
-              onClick={e => { e.stopPropagation(); onDelete(f.id); }}>
+          <div key={f.id} className="row row-file" style={on ? { background: "var(--sel)", color: "var(--tx)" } : undefined}>
+            <button className="row-main" aria-current={on ? "true" : undefined} onClick={() => onOpen(f.id)}>
+              <LangBadge langId={f.lang} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
+            </button>
+            <button className="row-del" title={`Delete ${f.name}`} aria-label={`Delete ${f.name}`} onClick={() => onDelete(f.id)}>
               <Icon d={ICONS.trash} size={13} />
             </button>
           </div>
@@ -59,7 +59,7 @@ export function CompilerSidebar({ files, activeId, openIds, activeFile, lastRun,
             value={newFileDraft}
             onChange={e => { setNewFileDraft(e.target.value); setNewFileError(false); }}
             onKeyDown={e => {
-              if (e.key === "Enter") onCreate(newFileDraft);
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) onCreate(newFileDraft);
               if (e.key === "Escape") { setNewFileDraft(null); setNewFileError(false); }
             }}
             onBlur={() => { if (!newFileDraft.trim()) { setNewFileDraft(null); setNewFileError(false); } }}

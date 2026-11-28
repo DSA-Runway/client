@@ -47,3 +47,8 @@
   display: grid; grid-template-columns: 2ch 1fr 12px; align-items: center; gap: 12px;
   min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--tx); font-size: 14px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-topics .tp-bar > i { width: var(--w); }
+  .pg-topics .tp-ring { stroke-dashoffset: 0; }
+}

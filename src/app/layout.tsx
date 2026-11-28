@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 // Runs before paint so the saved theme applies without a dark→light flash.
-const themeScript = `try{var t=localStorage.getItem('dsa-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}`;
+// data-js marks that scripts run: CSS only hides scroll-reveal content when it will be revealed.
+const themeScript = `(function(){var d=document.documentElement;d.setAttribute('data-js','');try{var t=localStorage.getItem('dsa-theme');d.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){d.setAttribute('data-theme','dark')}})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="antialiased" suppressHydrationWarning>
+      <body className="antialiased">
         <AuthProvider>
           <ThemeProvider>
             <RouteProgress />

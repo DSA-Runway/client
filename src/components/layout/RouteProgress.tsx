@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
-/**
- * Slim top loading bar that sweeps across on every route change,
- * plus a brief page-level shimmer so navigation feels intentional.
- */
+/** Slim top loading bar that sweeps across on every route change (not on first load). */
 export default function RouteProgress() {
   const pathname = usePathname();
+  const reduce = useReducedMotion();
   const [prevPath, setPrevPath] = useState(pathname);
   const [visible, setVisible] = useState(false);
 
@@ -24,6 +22,8 @@ export default function RouteProgress() {
     const t = setTimeout(() => setVisible(false), 650);
     return () => clearTimeout(t);
   }, [visible, pathname]);
+
+  if (reduce) return null;
 
   return (
     <AnimatePresence>

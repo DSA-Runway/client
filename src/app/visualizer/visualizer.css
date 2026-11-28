@@ -1,5 +1,4 @@
 /* Visualizer-only styles. Every selector is scoped under .pg-visualizer. */
-.pg-visualizer .card { min-width: auto; }
 .pg-visualizer .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
 
 /* ─── Tab cards: equal height, dot + title on one line, description pinned ─── */
@@ -8,9 +7,9 @@
 .pg-visualizer .tab-idx { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-left: auto; }
 
 /* ─── Controls row: everything on one 40px line ─── */
-.pg-visualizer .ctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 20px; border-bottom: 1px solid var(--bd); }
-.pg-visualizer .ctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pg-visualizer .ctl .pill { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
+.pg-visualizer .vctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 20px; border-bottom: 1px solid var(--bd); }
+.pg-visualizer .vctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pg-visualizer .vctl .pill { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
 .pg-visualizer .go {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 40px; padding: 0 18px; border-radius: 10px; border: 0;
@@ -43,7 +42,9 @@
   opacity: 0; transition: opacity .2s;
 }
 .pg-visualizer .ll-node:hover .ll-del,
+.pg-visualizer .ll-node:focus-within .ll-del,
 .pg-visualizer .ll-del:focus-visible { opacity: 1; }
+@media (hover: none) { .pg-visualizer .ll-del { opacity: 1; } }
 
 /* ─── Footer: order chips pop in, legend on one line ─── */
 .pg-visualizer .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 12px 20px; border-top: 1px solid var(--bd); font-size: 13px; min-height: 56px; }
@@ -62,3 +63,9 @@
 
 @keyframes pg-viz-pop { from { opacity: 0; transform: scale(.3); } }
 @keyframes pg-viz-grow { from { opacity: 0; transform: scaleY(0); } }
+
+/* Reduced motion: globals disables animations, so give every animation-revealed element its resting state. */
+@media (prefers-reduced-motion: reduce) {
+  .pg-visualizer .viz-edge { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .pg-visualizer .viz-pop, .pg-visualizer .viz-bar, .pg-visualizer .viz-g, .pg-visualizer .ll-node, .pg-visualizer .chip { opacity: 1; transform: none; }
+}

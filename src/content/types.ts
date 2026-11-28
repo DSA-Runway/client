@@ -157,15 +157,6 @@ export function codeFor(approach: Approach, language: CodeLanguage): CodeSample 
   return approach.code.find(c => c.language === language) ?? approach.code[0] ?? null;
 }
 
-/** Which languages a container actually has code for. Drives the Basics language picker. */
-export function languagesCovered(content: SubtopicContent): CodeLanguage[] {
-  const seen = new Set<CodeLanguage>();
-  for (const approach of content.approaches) {
-    for (const sample of approach.code) seen.add(sample.language);
-  }
-  return LANGUAGES.filter(l => seen.has(l));
-}
-
 /** A container is servable to the tutor only once it is complete enough to teach from. */
 export function isTeachable(content: SubtopicContent): boolean {
   return (

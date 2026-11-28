@@ -97,7 +97,8 @@ export default function LessonBody({
   ]);
   const tm = useRef<ReturnType<typeof setInterval> | null>(null);
   const rewarded = useRef(false);
-  const chatEnd = useRef<HTMLDivElement>(null);
+  const chatList = useRef<HTMLDivElement>(null);
+  const chatSeeded = useRef(false);
 
   const approach = approaches[ai];
   const steps = approach?.steps ?? [];
@@ -113,7 +114,13 @@ export default function LessonBody({
     setPlaying(false);
   };
   useEffect(() => () => { if (tm.current) clearInterval(tm.current); }, []);
-  useEffect(() => { chatEnd.current?.scrollIntoView({ block: "nearest" }); }, [chat]);
+  // Keep the newest message in view — scroll the list only, never the window
+  // (scrollIntoView would yank the page to the aside on first paint).
+  useEffect(() => {
+    if (!chatSeeded.current) { chatSeeded.current = true; return; }
+    const el = chatList.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chat]);
 
   /** Reaching the last frame counts as watching the lesson (+10 DSR once a day). */
   const reached = (k: number) => {
@@ -240,9 +247,12 @@ export default function LessonBody({
                 </div>
               )}
 
-              <div key={`${ai}-${f}`} className={`frame-fade from-${dir}`} aria-live="polite" style={{ maxWidth: "60ch", margin: "16px auto 0", textAlign: "center", fontSize: 16, minHeight: 50 }}>
-                <Md inline>{steps[f]}</Md>
-                {alignedHighlight && <div className="mut" style={{ fontSize: 13, marginTop: 8 }}><Md inline>{alignedHighlight}</Md></div>}
+              {/* The live region stays mounted; only the keyed child remounts, so the new frame is announced. */}
+              <div aria-live="polite" style={{ maxWidth: "60ch", margin: "16px auto 0", textAlign: "center", fontSize: 16, minHeight: 50 }}>
+                <div key={`${ai}-${f}`} className={`frame-fade from-${dir}`}>
+                  <Md inline>{steps[f]}</Md>
+                  {alignedHighlight && <div className="mut" style={{ fontSize: 13, marginTop: 8 }}><Md inline>{alignedHighlight}</Md></div>}
+                </div>
               </div>
             </div>
 
@@ -280,9 +290,11 @@ export default function LessonBody({
               </div>
               <ol key={ai} className="steps stagger">
                 {steps.map((st, k) => (
-                  <li key={k} data-reveal="fade" className="row-hover" style={{ cursor: "pointer", color: k === f ? "var(--tx)" : "var(--mut)" }} onClick={() => go(k)} aria-current={k === f ? "step" : undefined}>
-                    <span className="num" style={{ color: k === f ? "var(--gt)" : undefined }}>{pad2(k)}</span>
-                    <span style={{ fontSize: 14, minWidth: 0 }}><Md inline>{st}</Md></span>
+                  <li key={k} data-reveal="fade" className="row-hover" style={{ color: k === f ? "var(--tx)" : "var(--mut)" }}>
+                    <button type="button" className="pick" onClick={() => go(k)} aria-current={k === f ? "step" : undefined} style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
+                      <span className="num" style={{ color: k === f ? "var(--gt)" : undefined }}>{pad2(k)}</span>
+                      <span style={{ fontSize: 14, minWidth: 0 }}><Md inline>{st}</Md></span>
+                    </button>
                   </li>
                 ))}
               </ol>
@@ -296,7 +308,7 @@ export default function LessonBody({
             <span className="lbl" style={{ color: "var(--gr)" }}>● {count ? `frame ${pad2(f)}` : "this lesson"}</span>
           </div>
           <div className="hr" />
-          <div className="stagger" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 330, overflowY: "auto", paddingRight: 2 }}>
+          <div ref={chatList} className="stagger" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 330, overflowY: "auto", paddingRight: 2 }}>
             {chat.map((m, i) => {
               const u = m.who === "YOU";
               return (
@@ -307,7 +319,6 @@ export default function LessonBody({
                 </div>
               );
             })}
-            <div ref={chatEnd} />
           </div>
           {doubts.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -365,7 +376,7 @@ export default function LessonBody({
                     {approaches.map((a, i) => {
                       const on = i === ai;
                       return (
-                        <tr key={i} className="row-hover" aria-selected={on}>
+                        <tr key={i} className="row-hover" aria-current={on ? "true" : undefined}>
                           <td className="num" style={{ color: on ? "var(--gt)" : undefined }}>{pad2(i)}</td>
                           <td style={{ minWidth: 200 }}>
                             <button className="pick" onClick={() => pickApproach(i)} aria-pressed={on}>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageShell, { type Blob } from "@/components/layout/PageShell";
 import { useTheme } from "@/context/ThemeContext";
-import { useAuthActions } from "@/lib/fakeAuth";
+import { useAuthActions } from "@/lib/auth";
 import "./auth.css";
 
 export type AuthMode = "login" | "signup" | "forgot";
@@ -58,7 +58,6 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -97,17 +96,19 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
       if (password.length < 8) return setError("Password must be at least 8 characters.");
       if (password !== confirmPassword) return setError("Passwords do not match.");
     }
-    if (isLogin && !password) return setError("Invalid email or password. Please try again.");
+    if (isLogin && !password) return setError("Enter your password.");
 
     setIsLoading(true);
     try {
       if (isSignup) {
-        // Save name to localStorage so profile/navbar can use it
-        try { localStorage.setItem("user_display_name", fullName); } catch {}
         const res = await signUpWithPassword(email, password, fullName);
         if (res.error) setError(res.error);
-        else if (res.needsConfirmation) setNotice("Check your inbox to confirm your email, then sign in.");
-        else router.push("/dashboard");
+        else {
+          // Only after Supabase accepted the account: the navbar/profile read this name.
+          try { localStorage.setItem("user_display_name", fullName.trim()); } catch {}
+          if (res.needsConfirmation) setNotice("Check your inbox to confirm your email, then sign in.");
+          else router.push("/dashboard");
+        }
       } else {
         const { error: err } = await signInWithPassword(email, password);
         if (err) setError(err);
@@ -125,7 +126,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
       <div style={{ position: "absolute", right: 24, top: 20, zIndex: 5 }}>
         <button
           onClick={toggleTheme}
-          aria-label="Switch between dark and light theme"
+          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           title="Switch theme"
           style={{ width: 40, height: 40, flex: "none", borderRadius: "50%", border: "1px solid var(--bd2)", background: "transparent", color: "var(--tx)", display: "flex", alignItems: "center", justifyContent: "center" }}
         >
@@ -244,10 +245,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
 
                   {isLogin && (
                     <div data-reveal={rv()} style={{ ...dl(4), display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14, minHeight: 36 }}>
-                      <label htmlFor="au-rem" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 36 }}>
-                        <input id="au-rem" type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: 16, height: 16, margin: 0, accentColor: "#f59e0b" }} />
-                        Remember me
-                      </label>
+                      <span className="mut" style={{ fontSize: 13 }}>You stay signed in on this device.</span>
                       <Link href="/forgot-password" style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", minHeight: 36 }}>Forgot Password</Link>
                     </div>
                   )}

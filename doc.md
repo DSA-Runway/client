@@ -1,6 +1,8 @@
-# DSARunway Frontend: Complete Reference
+# DSARunway Frontend: Complete Reference (pre-redesign snapshot, Nov 2026)
 
-> This document records everything the current DSARunway frontend (`client/`) contains: every page, section, component, piece of copy, color, animation, interaction, data model and feature behaviour. It is the input brief for a full UI redesign. The redesign should keep **every feature and piece of content listed here**. Only the visual design and layout should change.
+> **Historical.** This describes the frontend *before* the redesign and backend integration that replaced it. File names, mock data and the demo-auth setup below no longer match the code; see `README.md` for the current app. It is kept as the record of what the redesign had to preserve.
+
+> This document records everything the previous DSARunway frontend (`client/`) contained: every page, section, component, piece of copy, color, animation, interaction, data model and feature behaviour. It is the input brief for a full UI redesign. The redesign should keep **every feature and piece of content listed here**. Only the visual design and layout should change.
 
 ---
 

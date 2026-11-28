@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageShell, { type Blob } from "@/components/layout/PageShell";
 import { useProfileName } from "@/lib/useProfileName";
-import { awardDaily, REWARD_TIERS, type DsrState } from "@/lib/dsr";
+import { awardDaily, localIso, REWARD_TIERS, type DsrState } from "@/lib/dsr";
 import RecentSessions from "./RecentSessions";
-import Counter from "./Counter";
+import Counter from "@/components/Counter";
+import { TOPIC_COUNT, doneCount } from "@/lib/curriculum";
 import "./dashboard.css";
 
 /* ─── Mock data (everything except DSR points, the date and the name) ─── */
@@ -88,8 +89,16 @@ function buildHeatmap(year?: number): { weeks: HeatDay[][]; monthLabels: { col: 
   return { weeks, monthLabels, activeDays, maxStreak };
 }
 
-const localIso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const TOPICS_DONE = doneCount();
+const TOPICS_PCT = Math.round((TOPICS_DONE / TOPIC_COUNT) * 100);
+
+/** Marks a section whose numbers are illustrative until the backend supplies real progress. */
+function Sample({ what = "This section" }: { what?: string }) {
+  const note = `${what} shows sample data — illustrative only until your real progress syncs.`;
+  return (
+    <span className="badge" title={note} aria-label={note} role="img" style={{ height: 20, fontSize: 10, border: "1px dashed var(--bd2)", color: "var(--faint)", background: "transparent" }}>Sample data</span>
+  );
+}
 
 const cssVar = (o: Record<string, string>) => o as React.CSSProperties;
 const pad = (n: number) => (n < 10 ? "0" : "") + n;
@@ -175,22 +184,22 @@ export default function DashboardPage() {
         <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           <div className="card card-col lift stat" data-reveal style={{ borderColor: "var(--bgold)" }}>
             <div className="eyebrow">DSR Points</div>
-            <div className="stat-n mono" style={{ color: "#f59e0b" }}>{dsr ? <Counter value={points} /> : <span style={{ color: "var(--faint)" }}>—</span>}</div>
+            <div className="stat-n mono" style={{ color: "#f59e0b" }}>{dsr ? <Counter to={points} /> : <span style={{ color: "var(--faint)" }}>—</span>}</div>
             <div className="stat-f push" style={{ color: "var(--gr)" }}>{dsr ? (visitAwarded ? "+1 daily visit" : "visit counted ✓") : " "}</div>
           </div>
           <div className="card card-col lift stat" data-reveal>
-            <div className="eyebrow">Day Streak</div>
-            <div className="stat-n mono"><Counter value={CURRENT_STREAK} /></div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><div className="eyebrow">Day Streak</div><Sample what="Day streak" /></div>
+            <div className="stat-n mono"><Counter to={CURRENT_STREAK} /></div>
             <div className="stat-f push" style={{ color: "var(--gr)" }}>Personal best</div>
           </div>
           <div className="card card-col lift stat" data-reveal>
             <div className="eyebrow">Topics Done</div>
-            <div className="stat-n mono"><Counter value={4} /><small className="mono">/30</small></div>
-            <div className="stat-f push mut">13% complete</div>
+            <div className="stat-n mono"><Counter to={TOPICS_DONE} /><small className="mono">/{TOPIC_COUNT}</small></div>
+            <div className="stat-f push mut">{TOPICS_PCT}% complete</div>
           </div>
           <div className="card card-col lift stat" data-reveal>
-            <div className="eyebrow">Avg Score</div>
-            <div className="stat-n mono"><Counter value={85} /><small className="mono">%</small></div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><div className="eyebrow">Avg Score</div><Sample what="Average score" /></div>
+            <div className="stat-n mono"><Counter to={85} /><small className="mono">%</small></div>
             <div className="stat-f push" style={{ color: "var(--gr)" }}>↑ 6% this week</div>
           </div>
         </div>
@@ -198,13 +207,13 @@ export default function DashboardPage() {
         {/* ─── DSA Progress ─── */}
         <section className="card" data-reveal>
           <div className="sec-head">
-            <h2 className="ct">DSA Progress</h2>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><h2 className="ct">DSA Progress</h2><Sample what="Per-topic progress" /></div>
             <Link href="/topics" style={{ fontSize: 13, fontWeight: 600, padding: "6px 0" }}>View all ›</Link>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 14, marginBottom: 8 }}>
-            <span style={{ fontWeight: 600 }}>Overall Progress</span><span className="mono count" style={{ color: "var(--gt)" }}>13%</span>
+            <span style={{ fontWeight: 600 }}>Overall Progress</span><span className="mono count" style={{ color: "var(--gt)" }}>{TOPICS_PCT}%</span>
           </div>
-          <div className="bar" style={{ height: 10 }}><div style={cssVar({ "--w": "13%", background: "#f59e0b" })} /></div>
+          <div className="bar" style={{ height: 10 }}><div style={cssVar({ "--w": `${TOPICS_PCT}%`, background: "#f59e0b" })} /></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "14px 40px", marginTop: 20 }}>
             {TOPICS.map((t, i) => (
               <div key={t.n}>
@@ -221,10 +230,10 @@ export default function DashboardPage() {
         </section>
 
         {/* ─── Charts ─── */}
-        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))" }}>
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))" }}>
           <section className="card card-col" data-reveal>
             <div className="sec-head" style={{ marginBottom: 6 }}>
-              <h2 className="ct">Monthly Learning Activity</h2><span className="mono mut" style={{ fontSize: 12 }}>Last 6 months</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}><h2 className="ct">Monthly Learning Activity</h2><Sample what="Monthly activity" /></div><span className="mono mut" style={{ fontSize: 12 }}>Last 6 months</span>
             </div>
             <svg role="img" aria-label="Area chart of learning activity from October to March, ending at 72" viewBox="0 0 560 220" style={{ width: "100%", height: "auto", marginTop: "auto" }}>
               <g style={{ stroke: "var(--line)" }} strokeWidth="1"><path d="M30 20H550M30 70H550M30 120H550M30 170H550" /></g>
@@ -240,7 +249,7 @@ export default function DashboardPage() {
           </section>
           <section className="card card-col" data-reveal>
             <div className="sec-head" style={{ marginBottom: 6 }}>
-              <h2 className="ct">Topic Distribution</h2><span className="mono mut" style={{ fontSize: 12 }}>By difficulty</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}><h2 className="ct">Topic Distribution</h2><Sample what="Topic distribution" /></div><span className="mono mut" style={{ fontSize: 12 }}>By difficulty</span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "center", margin: "auto 0", padding: "8px 0" }}>
               <svg role="img" aria-label="Donut chart: 18 easy, 22 medium, 10 hard, 50 problems in total" viewBox="0 0 160 160" style={{ width: 160, height: 160, flex: "none" }}>
@@ -271,7 +280,7 @@ export default function DashboardPage() {
           <aside className="stagger" style={{ flex: "1 1 320px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
             <section className="card" data-reveal>
               <div className="sec-head" style={{ marginBottom: 10 }}>
-                <h2 className="ct">AI Recommends</h2><span className="mono" style={{ fontSize: 12, color: "var(--faint)" }}>4 picks</span>
+                <h2 className="ct">AI Recommends</h2><Sample what="AI recommendations" />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {[["Merge Sort", "Medium · 20 min"], ["Graph BFS", "Hard · 35 min"]].map(([t, m], i) => (
@@ -303,7 +312,7 @@ export default function DashboardPage() {
         {/* ─── Achievements ─── */}
         <section className="card" data-reveal>
           <div className="sec-head">
-            <h2 className="ct">Achievements</h2>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}><h2 className="ct">Achievements</h2><Sample what="Achievements" /></div>
             <span className="badge count" style={{ background: "var(--tgold)", color: "var(--gt)" }}>3 / 6 earned</span>
           </div>
           <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
@@ -369,6 +378,7 @@ export default function DashboardPage() {
           <div className="sec-head" style={{ flexWrap: "wrap", gap: "12px 24px" }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
               <h2 className="ct">Learning Streak</h2>
+              <Sample what="Streak activity" />
               <span className="h mono count" style={{ fontSize: 22, fontWeight: 700, color: "#f59e0b", lineHeight: 1 }}>{CURRENT_STREAK} days</span>
             </div>
             <div className="mono mut" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 18px", fontSize: 13 }}>
@@ -397,9 +407,9 @@ export default function DashboardPage() {
                         day.level < 0 ? (
                           <div key={d} style={{ width: 14, height: 14 }} />
                         ) : (
-                          <div key={d} className="hm-cell"
-                            title={`${day.level === 0 ? "No" : day.level} ${day.level === 1 ? "activity" : "activities"} · ${day.label}`}
-                            style={cssVar({ "--d": `${Math.min(0.6, w * 0.012).toFixed(3)}s`, background: HEAT_LEVELS[day.level], outline: day.inStreak ? "1px solid var(--rd)" : "none" })} />
+                          <div key={d} className={day.inStreak ? "hm-cell streak" : "hm-cell"}
+                            title={`${day.level === 0 ? "No" : day.level} ${day.level === 1 ? "activity" : "activities"} · ${day.label}${day.inStreak ? " · current streak" : ""}`}
+                            style={cssVar({ "--d": `${Math.min(0.6, w * 0.012).toFixed(3)}s`, background: HEAT_LEVELS[day.level] })} />
                         ),
                       )}
                     </div>
@@ -422,6 +432,7 @@ export default function DashboardPage() {
               Less
               {HEAT_LEVELS.map(c => <i key={c} style={{ width: 12, height: 12, borderRadius: 3, background: c }} />)}
               More
+              <span style={{ marginLeft: 10, display: "inline-flex", alignItems: "center", gap: 5 }}><i className="hm-cell streak" style={{ width: 12, height: 12, opacity: 1, animation: "none", background: "var(--line)" }} /> current streak</span>
             </span>
           </div>
         </section>

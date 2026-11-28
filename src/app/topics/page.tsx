@@ -4,71 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/layout/PageShell";
 import { SUBTOPICS, groupSubtopics, type SubtopicDifficulty } from "@/lib/subtopics";
+import { CURRICULUM, TOPIC_COUNT, doneCount } from "@/lib/curriculum";
 import { hasContent } from "@/content/manifest";
 import "./topics.css";
-
-type Topic = { name: string; difficulty: SubtopicDifficulty; score: number; problems: string[] };
-type Category = { category: string; color: string; topics: Topic[] };
-
-const t = (name: string, difficulty: SubtopicDifficulty, score: number, problems: string[]): Topic => ({ name, difficulty, score, problems });
-
-/** Topics-page curriculum. `score > 0` = done (mock until progress comes from the backend). */
-const CURRICULUM: Category[] = [
-  {
-    category: "Fundamentals", color: "var(--gt)", topics: [
-      t("Basics", "Easy", 0, ["Input / Output", "Loops", "Functions"]),
-      t("Pattern Printing", "Easy", 0, ["Star Patterns", "Number Patterns", "Alphabet Patterns"]),
-      t("Arrays", "Easy", 92, ["Two Sum", "Maximum Subarray", "Rotate Array"]),
-      t("Basic Sorting Algorithms", "Easy", 0, ["Selection Sort", "Bubble Sort", "Insertion Sorting"]),
-      t("Strings", "Easy", 88, ["Reverse String", "Valid Palindrome", "Anagram Check"]),
-      t("Basic Recursion", "Easy", 0, ["Factorial", "Fibonacci", "Sum of First N"]),
-      t("Binary Search", "Medium", 0, ["Lower Bound", "Koko Eating Bananas", "Median of 2 Sorted Arrays"]),
-      t("Advanced Recursion", "Hard", 0, ["Subsequences", "Combination Sum", "Tower of Hanoi"]),
-      t("Bit Manipulation", "Hard", 0, ["Count Bits", "Single Number", "Power of Two"]),
-    ],
-  },
-  {
-    category: "Linear Structures", color: "var(--vi)", topics: [
-      t("Linked Lists", "Easy", 78, ["Reverse LL", "Detect Cycle", "Merge Sorted Lists"]),
-      t("Stacks", "Medium", 83, ["Valid Parentheses", "Min Stack", "Daily Temperatures"]),
-      t("Queues", "Medium", 0, ["Implement Queue", "Sliding Window Max", "BFS Basics"]),
-      t("Deque", "Hard", 0, ["Sliding Window", "K-th Largest", "Monotonic Deque"]),
-    ],
-  },
-  {
-    category: "Trees", color: "var(--cy)", topics: [
-      t("Binary Trees", "Medium", 0, ["Inorder Traversal", "Level Order", "Max Depth"]),
-      t("Binary Search Tree", "Medium", 0, ["Search BST", "Insert/Delete", "Validate BST"]),
-      t("AVL Trees", "Hard", 0, ["Rotations", "Balance Factor", "Self-balancing"]),
-      t("Heaps", "Hard", 0, ["K-th Largest", "Merge K Lists", "Heap Sort"]),
-      t("Tries", "Hard", 0, ["Implement Trie", "Word Search", "Prefix Search"]),
-    ],
-  },
-  {
-    category: "Graphs", color: "var(--gr)", topics: [
-      t("BFS / DFS", "Medium", 0, ["Number of Islands", "Word Ladder", "Connected Components"]),
-      t("Shortest Path", "Hard", 0, ["Dijkstra", "Bellman-Ford", "Floyd-Warshall"]),
-      t("Topological Sort", "Hard", 0, ["Course Schedule", "Alien Dictionary", "Job Scheduling"]),
-      t("MST", "Hard", 0, ["Kruskal's", "Prim's", "Min Cost to Connect"]),
-    ],
-  },
-  {
-    category: "Algorithms", color: "var(--pk)", topics: [
-      t("Sorting", "Medium", 0, ["Merge Sort", "Quick Sort", "Counting Sort"]),
-      t("Binary Search", "Medium", 0, ["Search in Rotated", "Find Peak", "Sqrt(x)"]),
-      t("Sliding Window & Two Pointer", "Hard", 0, ["Longest Substring Without Repeating", "Fruit Into Baskets", "Minimum Window Substring"]),
-      t("Divide & Conquer", "Hard", 0, ["Merge Sort", "Karatsuba", "Closest Pair"]),
-      t("Greedy", "Hard", 0, ["Activity Selection", "Huffman Coding", "Coin Change"]),
-    ],
-  },
-  {
-    category: "Advanced", color: "var(--gt)", topics: [
-      t("Dynamic Programming", "Hard", 0, ["0/1 Knapsack", "LCS", "Edit Distance"]),
-      t("Backtracking", "Hard", 0, ["N-Queens", "Sudoku", "Subset Sum"]),
-      t("Segment Trees", "Hard", 0, ["Range Query", "Lazy Propagation", "Point Update"]),
-    ],
-  },
-];
 
 const DC: Record<SubtopicDifficulty, [string, string]> = {
   Easy: ["var(--gr)", "var(--tgr)"],
@@ -80,14 +18,14 @@ const FILTERS = ["All", "done", "todo", "Easy", "Medium", "Hard"] as const;
 type Filter = (typeof FILTERS)[number];
 const FC: Record<Filter, string> = { All: "#f59e0b", done: "#34c98a", todo: "#f59e0b", Easy: "#34c98a", Medium: "#f59e0b", Hard: "#f87171" };
 
-const TOTAL = CURRICULUM.reduce((a, c) => a + c.topics.length, 0);
-const DONE = CURRICULUM.reduce((a, c) => a + c.topics.filter(x => x.score > 0).length, 0);
+const TOTAL = TOPIC_COUNT;
+const DONE = doneCount();
 const PCT = Math.round((DONE / TOTAL) * 100);
 
 export default function TopicsPage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [q, setQ] = useState("");
-  // keyed by "<category>/<topic>" — Binary Search appears in two categories
+  // keyed by "<category>/<topic>" so a card is unique even if a name recurs across categories
   const [open, setOpen] = useState<string | null>("Fundamentals/Arrays");
 
   const query = q.trim().toLowerCase();
@@ -209,7 +147,7 @@ export default function TopicsPage() {
                                       <Link key={sub.id} data-reveal="fade" href={`/lesson/${sub.id}`} className="tp-row row-hover" style={style}>
                                         <span className="num">{idx}</span>
                                         <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sub.title}</span>
-                                        <span className="tp-dot" title="Lesson content authored" aria-label="Lesson content authored" />
+                                        <span className="tp-dot" title="Lesson content authored"><span className="sr-only">Lesson content authored</span></span>
                                       </Link>
                                     ) : (
                                       <div key={sub.id} data-reveal="fade" className="tp-row off" style={style}>

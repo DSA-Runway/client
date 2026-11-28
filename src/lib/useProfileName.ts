@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "@/lib/fakeAuth";
+import { useSession } from "@/lib/auth";
 import { useState, useEffect } from "react";
 
 export function useProfileName() {

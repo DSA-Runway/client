@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import PageShell from "@/components/layout/PageShell";
-import { useSession, signOut } from "@/lib/fakeAuth";
+import { useSession, signOut } from "@/lib/auth";
 import { useProfileName } from "@/lib/useProfileName";
 
 const label: React.CSSProperties = { display: "block", fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--mut)", marginBottom: 8 };
@@ -12,17 +12,32 @@ const help: React.CSSProperties = { fontSize: 13, marginTop: 8, minHeight: 20 };
 export default function ProfilePage() {
   const { data: session, status } = useSession();
   const { name: profileName, updateName } = useProfileName();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setSignOutError(null);
+    const { error } = await signOut(); // also clears the stored display name / lesson session
+    if (error) { setSignOutError(error); setSigningOut(false); return; }
+    router.push("/login");
+  };
 
   const [displayName, setDisplayName] = useState("");
   const [saved, setSaved] = useState(false);
+  // The user the field was last edited for. While it matches the current user, auth/profile
+  // refreshes must not overwrite what they typed; a different user id re-seeds the field.
+  const userId = session?.user?.email ?? session?.user?.name ?? "";
+  const [dirtyFor, setDirtyFor] = useState<string | null>(null);
+  const dirty = dirtyFor === userId;
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (profileName) setDisplayName(profileName);
-      else if (session?.user?.name) setDisplayName(session.user.name);
-    }, 0);
+    if (dirty) return;
+    const seed = profileName || session?.user?.name || "";
+    const t = setTimeout(() => setDisplayName(seed), 0);
     return () => clearTimeout(t);
-  }, [profileName, session]);
+  }, [dirty, profileName, session]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +96,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <label htmlFor="pf-name" style={label}>Display Name</label>
-            <input id="pf-name" className="inp" value={displayName} onChange={e => setDisplayName(e.target.value)} required
+            <input id="pf-name" className="inp" value={displayName} onChange={e => { setDisplayName(e.target.value); setDirtyFor(userId); }} required
               placeholder="Your name" autoComplete="name" aria-describedby="pf-name-help" />
             <div id="pf-name-help" className="mut" style={help}>This name appears on your dashboard and navbar.</div>
           </div>
@@ -107,11 +122,15 @@ export default function ProfilePage() {
         </form>
 
         <div className="card" data-reveal style={{ padding: "20px 24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-          <div>
+          <div style={{ flex: "1 1 240px", minWidth: 0 }}>
             <div style={{ fontWeight: 600 }}>Sign Out</div>
             <div className="mut" style={{ fontSize: 13, marginTop: 2 }}>End this session on this device.</div>
+            {signOutError && <div role="alert" style={{ fontSize: 13, marginTop: 8, color: "var(--rd)" }}>{signOutError}</div>}
           </div>
-          <Link className="ghost" href="/login" onClick={() => signOut()} style={{ color: "var(--rd)", borderColor: "var(--rd)", minWidth: 160 }}>Sign Out</Link>
+          <button type="button" className="ghost" onClick={() => void handleSignOut()} disabled={signingOut} aria-busy={signingOut}
+            style={{ color: "var(--rd)", borderColor: "var(--rd)", minWidth: 160, opacity: signingOut ? 0.6 : 1, cursor: signingOut ? "wait" : "pointer" }}>
+            {signingOut ? "Signing out…" : "Sign Out"}
+          </button>
         </div>
       </main>
     </PageShell>

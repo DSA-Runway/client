@@ -3,11 +3,18 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { backend } from "@/lib/api";
 
-const CONFIG_TIMEOUT_MS = 5000;
+const CONFIG_TIMEOUT_MS = 12_000;
 
-let clientPromise: Promise<SupabaseClient | null> | null = null;
+export type SupabaseLookup =
+  | { client: SupabaseClient; state: "ready" }
+  /** The backend answered: sign-in is not configured. Cached; never retried. */
+  | { client: null; state: "disabled" }
+  /** The backend did not answer (asleep, offline). Not cached; the next call retries. */
+  | { client: null; state: "unreachable" };
 
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+let cached: Promise<SupabaseLookup> | null = null;
+
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("timeout")), ms);
     p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
@@ -16,24 +23,29 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 
 /**
  * The single browser Supabase client, built from the backend's public `/config`
- * (anon key only). Resolves to null when auth is disabled, the config is
- * incomplete, or the backend doesn't answer within 5s — callers fall back to guest mode.
+ * (anon key only — never a service key). "disabled" is final; "unreachable" is
+ * transient and callers may retry (the free backend sleeps when idle).
  */
-export function getSupabase(): Promise<SupabaseClient | null> {
-  if (typeof window === "undefined") return Promise.resolve(null);
-  if (!clientPromise) {
-    clientPromise = withTimeout(backend.config(), CONFIG_TIMEOUT_MS)
-      .then(cfg => {
-        if (!cfg?.auth_enabled || !cfg.supabase_url || !cfg.supabase_anon_key) return null;
-        return createClient(cfg.supabase_url, cfg.supabase_anon_key, {
+export function lookupSupabase(): Promise<SupabaseLookup> {
+  if (typeof window === "undefined") return Promise.resolve({ client: null, state: "disabled" });
+  if (!cached) {
+    cached = withTimeout(backend.config(), CONFIG_TIMEOUT_MS)
+      .then<SupabaseLookup>(cfg => {
+        if (!cfg?.auth_enabled || !cfg.supabase_url || !cfg.supabase_anon_key) return { client: null, state: "disabled" };
+        const client = createClient(cfg.supabase_url, cfg.supabase_anon_key, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
         });
+        return { client, state: "ready" };
       })
-      .catch(() => {
-        // Let a later call retry (e.g. after a cold-started backend wakes up).
-        clientPromise = null;
-        return null;
+      .catch<SupabaseLookup>(() => {
+        cached = null; // transient: let the next call retry
+        return { client: null, state: "unreachable" };
       });
   }
-  return clientPromise;
+  return cached;
+}
+
+/** Convenience: the client or null (disabled or unreachable). */
+export async function getSupabase(): Promise<SupabaseClient | null> {
+  return (await lookupSupabase()).client;
 }

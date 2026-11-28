@@ -1,6 +1,6 @@
-import type { CodeLanguage, SubtopicContent } from "./types";
-import { LANGUAGES, isTeachable } from "./types";
-import { CONTENT_IDS, hasContent, type ContentId } from "./manifest";
+import type { SubtopicContent } from "./types";
+import { isTeachable } from "./types";
+import { hasContent, type ContentId } from "./manifest";
 import { parseSubtopicMarkdown } from "./md";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -291,8 +291,16 @@ export async function getSubtopicContent(id: string): Promise<SubtopicContent | 
     if (cached) return cached;
   }
 
-  const text = await readFile(path.join(CONTENT_DIR, FILES[id]), "utf8");
-  const content = parseSubtopicMarkdown(text);
+  const file = FILES[id];
+  const text = await readFile(path.join(CONTENT_DIR, file), "utf8");
+  let content: SubtopicContent;
+  try {
+    content = parseSubtopicMarkdown(text);
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    throw new Error(`Could not parse lesson "${id}" (${file}): ${why}`, { cause: e });
+  }
+  if (content.id !== id) throw new Error(`Lesson "${id}" (${file}) declares frontmatter id "${content.id}"`);
   if (CACHE_ENABLED) cache.set(id, content);
   return content;
 }
@@ -305,38 +313,4 @@ export async function getSubtopicContent(id: string): Promise<SubtopicContent | 
 export async function getTeachableContent(id: string): Promise<SubtopicContent | null> {
   const content = await getSubtopicContent(id);
   return content && isTeachable(content) ? content : null;
-}
-
-/**
- * Find approaches missing a language sample.
- *
- * Basics must carry all three languages in every approach — that module is where
- * the student compares them before committing, so a missing sample removes one of
- * the three options from the comparison. After Basics a single language is fine,
- * since the student has chosen by then.
- */
-export async function getLanguageGaps(topic = "Basics") {
-  const all = await Promise.all(CONTENT_IDS.map(id => getSubtopicContent(id)));
-  const gaps: { id: string; approach: string; missing: CodeLanguage[] }[] = [];
-
-  for (const content of all) {
-    if (!content || content.topic !== topic) continue;
-    for (const approach of content.approaches) {
-      const present = new Set(approach.code.map(c => c.language));
-      const missing = LANGUAGES.filter(l => !present.has(l));
-      if (missing.length) gaps.push({ id: content.id, approach: approach.name, missing });
-    }
-  }
-  return gaps;
-}
-
-/** Authoring progress — how many subtopics have containers, and which are still drafts. */
-export async function getContentCoverage() {
-  const all = await Promise.all(CONTENT_IDS.map(id => getSubtopicContent(id)));
-  const loaded = all.filter((c): c is SubtopicContent => c !== null);
-  return {
-    total: loaded.length,
-    ready: loaded.filter(isTeachable).length,
-    draft: loaded.filter(c => !isTeachable(c)).map(c => c.id),
-  };
 }

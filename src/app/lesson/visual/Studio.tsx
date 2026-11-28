@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ApiError, backend, describeApiError, frameUrl, getStoredSessionId, isFrame, waitForJob,
   type FramePayload, type LessonFrame, type LessonOverview, type Progress, type SavedSession,
@@ -15,8 +15,9 @@ const PLAY_MS = 2400;
 const DEFAULT_TOPIC = "Explain BFS traversal on a graph";
 const EXAMPLES = ["Binary search", "Dijkstra's algorithm", "BFS traversal on a graph", "Reversing a linked list", "Bubble sort", "Kadane's algorithm"];
 
-type Msg = { who: string; text: string; tone?: "you" | "teacher" | "system" | "error" };
-type JobView = { pct: number; message: string };
+type Msg = { id: number; who: string; text: string; tone?: "you" | "teacher" | "system" | "error" };
+type NewMsg = Omit<Msg, "id">;
+type JobView = { pct: number; message: string; startedAt: number };
 type Dir = "next" | "prev";
 
 const pad2 = (n: number) => String(n + 1).padStart(2, "0");
@@ -37,6 +38,7 @@ function stateChips(frame: LessonFrame): string[] {
 
 export default function Studio() {
   const params = useSearchParams();
+  const router = useRouter();
   const qTopic = params.get("topic");
   const qSession = params.get("session");
 
@@ -57,7 +59,7 @@ export default function Studio() {
   const [navBusy, setNavBusy] = useState(false);
   const [notes, setNotes] = useState<string | null>(null);
   const [chat, setChat] = useState<Msg[]>([
-    { who: "TEACHER", text: "Generate a lesson, step through the frames, then ask anything. I answer from the frame you're looking at.", tone: "teacher" },
+    { id: 0, who: "TEACHER", text: "Generate a lesson, step through the frames, then ask anything. I answer from the frame you're looking at.", tone: "teacher" },
   ]);
   const [doubt, setDoubt] = useState("");
   const [asking, setAsking] = useState(false);
@@ -71,7 +73,9 @@ export default function Studio() {
   const [dir, setDir] = useState<Dir>("next");
   /** The last frame image that finished loading; stays underneath while the next one fades in. */
   const [shown, setShown] = useState<string | null>(null);
-  const [elapsed, setElapsed] = useState(0);
+  // Elapsed generation time, derived: the job carries its start instant and a ticking clock lives in state.
+  const [now, setNow] = useState(0);
+  const elapsed = job ? Math.max(0, Math.floor((now - job.startedAt) / 1000)) : 0;
 
   const abort = useRef<AbortController | null>(null);
   const rewarded = useRef(false);
@@ -81,9 +85,13 @@ export default function Studio() {
   const railRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const idxRef = useRef(0);
+  const msgId = useRef(1);
 
   const speech = useSpeechSupport();
-  const say = useCallback((...m: Msg[]) => setChat(c => [...c, ...m]), []);
+  const say = useCallback((...m: NewMsg[]) => {
+    const withIds = m.map(x => ({ ...x, id: msgId.current++ }));
+    setChat(c => [...c, ...withIds]);
+  }, []);
 
   const total = progress?.total_frames ?? overview?.total_frames ?? 0;
   const idx = progress?.current_frame ?? frame?.id ?? 0;
@@ -117,7 +125,7 @@ export default function Studio() {
     onHeard: (text, final) => setHeard(final ? null : text),
     onError: message => say({ who: "VOICE", text: message, tone: "error" }),
   });
-  const { setSession: setVoiceSession } = voice;
+  const { setSession: setVoiceSession, reset: resetVoice } = voice;
   useEffect(() => { setVoiceSession(sid); }, [sid, setVoiceSession]);
 
   /** Run a request, retrying while the free backend wakes up. */
@@ -138,21 +146,30 @@ export default function Studio() {
     }
   }, []);
 
+  /** Background list: retries quietly while the backend wakes, without the full-stage "waking up" state. */
   const loadSaved = useCallback(async () => {
     try {
-      const { sessions } = await withWake(() => backend.listSavedLessons(), 3);
+      let sessions: SavedSession[] = [];
+      for (let i = 0; ; i++) {
+        try { sessions = (await backend.listSavedLessons()).sessions; break; }
+        catch (e) {
+          if (i >= 2 || !isWakeError(e)) throw e;
+          await sleep(5000);
+        }
+      }
       setSaved(sessions.filter(s => s.topic !== null).sort((a, b) => b.last_accessed - a.last_accessed));
       setSavedErr(null);
     } catch (e) {
-      // /user/sessions is called without the session header, so a 401 means "not signed in", not an expired session.
-      setSavedErr(e instanceof ApiError && (e.status === 401 || e.status === 403) ? "Sign in to see your saved lessons." : describeApiError(e));
+      setSavedErr(describeApiError(e));
     }
-  }, [withWake]);
+  }, []);
 
   const showLesson = useCallback((ov: LessonOverview, fp: FramePayload, key: string) => {
     // Opening a lesson that already sits on its last frame doesn't count as finishing it.
     rewarded.current = fp.progress.total_frames > 0 && fp.progress.current_frame >= fp.progress.total_frames - 1;
     setDsr("idle");
+    // The voice socket is bound to the lesson that existed when it connected.
+    resetVoice();
     setOverview(ov);
     setNotes(null);
     setRegen(null);
@@ -161,7 +178,7 @@ export default function Studio() {
     setTopic(ov.topic || "");
     apply(fp);
     mainRef.current?.focus({ preventScroll: true });
-  }, [apply]);
+  }, [apply, resetVoice]);
 
   const generate = useCallback(async (t: string) => {
     const text = t.trim();
@@ -173,23 +190,39 @@ export default function Studio() {
     setGenError(null);
     setLastTopic(text);
     setRegen(null);
-    setJob({ pct: 0, message: "Sending your topic to the teacher…" });
+    setJob({ pct: 0, message: "Sending your topic to the teacher…", startedAt: Date.now() });
     try {
       const { job_id } = await withWake(() => backend.generate(text));
-      const done = await waitForJob(job_id, j => setJob({ pct: j.progress, message: j.message || "Working…" }), { signal: ac.signal });
+      if (ac.signal.aborted) return;
+      const done = await waitForJob(job_id, j => setJob(prev => ({ pct: j.progress, message: j.message || "Working…", startedAt: prev?.startedAt ?? Date.now() })), { signal: ac.signal });
       if (done.status === "failed" || !done.result) throw new Error(done.error || "Generation failed.");
+      if (ac.signal.aborted) return;
       const fp = await backend.currentFrame();
+      if (ac.signal.aborted) return;
       showLesson(done.result.overview, fp, job_id);
       say({ who: "SYSTEM", text: `Lesson ready: “${done.result.topic}” in ${done.result.total_frames} frames.`, tone: "system" });
       void loadSaved();
     } catch (e) {
-      if (ac.signal.aborted) setGenError("Cancelled. The server may still finish it in the background.");
-      else setGenError(describeApiError(e));
+      // A cancelled or superseded run says nothing: cancel() / the newer run own the UI now.
+      if (!ac.signal.aborted) setGenError(describeApiError(e));
     } finally {
-      if (abort.current === ac) abort.current = null;
-      setJob(null);
+      // Only the controller for THIS run may clear the job state.
+      if (abort.current === ac) {
+        abort.current = null;
+        setJob(null);
+      }
     }
   }, [withWake, showLesson, say, loadSaved]);
+
+  /** Stop waiting for the current job and hand the controls back immediately. */
+  const cancel = useCallback(() => {
+    const ac = abort.current;
+    if (!ac) return;
+    abort.current = null;
+    ac.abort();
+    setJob(null);
+    setGenError("Cancelled. The server may still finish it in the background.");
+  }, []);
 
   const resume = useCallback(async (sessionId: string) => {
     setPlaying(false);
@@ -208,7 +241,7 @@ export default function Studio() {
       const fp = await backend.currentFrame();
       resumeCount.current += 1;
       showLesson(r.overview, fp, `${sessionId}-${resumeCount.current}`);
-      say({ who: "SYSTEM", text: `Resumed “${r.topic}” (${r.total_frames} frames).`, tone: "system" });
+      say({ who: "SYSTEM", text: `${r.topic ? `Resumed “${r.topic}”` : "Resumed lesson"} (${r.total_frames} frames).`, tone: "system" });
     } catch (e) {
       say({ who: "SYSTEM", text: `Couldn't resume: ${describeApiError(e)}`, tone: "error" });
     } finally {
@@ -223,6 +256,12 @@ export default function Studio() {
     (async () => {
       await Promise.resolve();
       void loadSaved();
+      // ?topic= always wins (it's the "rebuild this" path from other pages); strip it so a reload doesn't regenerate.
+      if (qTopic) {
+        router.replace("/lesson/visual");
+        void generate(qTopic);
+        return;
+      }
       if (qSession) { await resume(qSession); return; }
       if (getStoredSessionId()) {
         setLoading("Restoring your last lesson");
@@ -237,9 +276,8 @@ export default function Studio() {
         } catch { /* no lesson to restore */ }
         finally { setLoading(null); }
       }
-      if (qTopic) void generate(qTopic);
     })();
-  }, [qSession, qTopic, resume, generate, withWake, showLesson, loadSaved]);
+  }, [qSession, qTopic, router, resume, generate, withWake, showLesson, loadSaved]);
 
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => { idxRef.current = idx; }, [idx]);
@@ -250,8 +288,7 @@ export default function Studio() {
   // Elapsed-time counter while a lesson is being generated.
   useEffect(() => {
     if (!generating) return;
-    setElapsed(0);
-    const t = setInterval(() => setElapsed(e => e + 1), 1000);
+    const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [generating]);
 
@@ -336,6 +373,9 @@ export default function Studio() {
       await backend.deleteSession();
       setPlaying(false);
       setOverview(null); setFrame(null); setProgress(null); setNotes(null); setSid(null);
+      setRegen(null); setLastTopic(null); setDsr("idle");
+      rewarded.current = false;
+      resetVoice();
       say({ who: "SYSTEM", text: "Deleted the current lesson.", tone: "system" });
       void loadSaved();
     } catch (e) {
@@ -385,13 +425,13 @@ export default function Studio() {
             className="inp"
             value={topic}
             onChange={e => setTopic(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter" && !generating) void generate(topic); }}
+            onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing && !generating) void generate(topic); }}
             placeholder="Any DSA topic or problem, e.g. Explain Dijkstra's algorithm"
             style={{ flex: "1 1 280px" }}
             disabled={generating}
           />
           {generating ? (
-            <button className="ghost" onClick={() => abort.current?.abort()}>Cancel</button>
+            <button className="ghost" onClick={cancel}>Cancel</button>
           ) : (
             <button className="btn" onClick={() => void generate(topic)}>{hasLesson ? "Generate new lesson" : "Generate lesson"}</button>
           )}
@@ -563,8 +603,8 @@ export default function Studio() {
           </div>
           <div className="hr" />
           <div aria-live="polite" aria-label="Conversation" className="stagger" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto", paddingRight: 2 }}>
-            {chat.map((m, i) => (
-              <div key={i} data-reveal="up" className={`msg${m.tone === "you" ? " you" : m.tone === "error" ? " err" : m.tone === "system" ? " sys" : ""}`}>
+            {chat.map(m => (
+              <div key={m.id} data-reveal="up" className={`msg${m.tone === "you" ? " you" : m.tone === "error" ? " err" : m.tone === "system" ? " sys" : ""}`}>
                 <div className="who">{m.who}</div>
                 {m.text}
               </div>
@@ -581,7 +621,7 @@ export default function Studio() {
           )}
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <label htmlFor="doubt" className="sr-only">Your doubt</label>
-            <input id="doubt" className="inp" value={doubt} onChange={e => setDoubt(e.target.value)} onKeyDown={e => { if (e.key === "Enter") void ask(); }} placeholder={hasLesson ? "Ask about this frame, or “use [5, 2, 8] and rebuild”" : "Generate a lesson first"} />
+            <input id="doubt" className="inp" value={doubt} onChange={e => setDoubt(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) void ask(); }} placeholder={hasLesson ? "Ask about this frame, or “use [5, 2, 8] and rebuild”" : "Generate a lesson first"} />
             <button className="btn" onClick={() => void ask()} disabled={asking} style={{ padding: "0 16px" }}>Ask</button>
           </div>
 

@@ -145,9 +145,24 @@ export function loadPlayground(): PlaygroundData | null {
   try {
     const raw = localStorage.getItem(PLAYGROUND_KEY);
     if (!raw) return null;
-    const d = JSON.parse(raw);
-    if (!Array.isArray(d.files) || d.files.length === 0) return null;
-    return d;
+    const d: unknown = JSON.parse(raw);
+    if (!d || typeof d !== "object") return null;
+    const obj = d as { files?: unknown; openIds?: unknown; activeId?: unknown };
+    if (!Array.isArray(obj.files)) return null;
+    // drop anything malformed so a corrupt entry can't break the page
+    const seen = new Set<string>();
+    const files = obj.files.filter((f): f is PlayFile => {
+      if (!f || typeof f !== "object") return false;
+      const x = f as Record<string, unknown>;
+      const ok = typeof x.id === "string" && typeof x.name === "string" && typeof x.lang === "string" && typeof x.content === "string"
+        && LANGS.some(l => l.id === x.lang) && !seen.has(x.id);
+      if (ok) seen.add(x.id as string);
+      return ok;
+    }).map(f => ({ id: f.id, name: f.name, lang: f.lang, content: f.content }));
+    if (files.length === 0) return null;
+    const openIds = Array.isArray(obj.openIds) ? obj.openIds.filter((id): id is string => typeof id === "string" && seen.has(id)) : files.map(f => f.id);
+    const activeId = typeof obj.activeId === "string" && seen.has(obj.activeId) ? obj.activeId : (openIds[0] ?? files[0].id);
+    return { files, openIds, activeId };
   } catch { return null; }
 }
 export function savePlayground(data: PlaygroundData) {

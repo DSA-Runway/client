@@ -207,7 +207,7 @@ export const SUBTOPICS: Record<string, Subtopic[]> = {
       "Set/Unset the rightmost unset bit",
       "Swap Two Numbers",
       "Divisors of a Number",
-      "Pow(x, n)",
+      "Pow(x, n) with Bits",
     ]),
     ...list("Medium", [
       "Divide two numbers without multiplication and division",
@@ -388,6 +388,14 @@ export const SUBTOPICS: Record<string, Subtopic[]> = {
     ]),
   ],
 };
+
+// Ids key lesson content and progress, so two titles slugging to the same id would
+// silently merge two subtopics. Fail loudly in development.
+if (process.env.NODE_ENV !== "production") {
+  const ids = Object.values(SUBTOPICS).flat().map(s => s.id);
+  const dups = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dups.length) throw new Error(`SUBTOPICS has duplicate ids: ${[...new Set(dups)].join(", ")}`);
+}
 
 export const SUBTOPIC_ORDER: SubtopicDifficulty[] = ["Easy", "Medium", "Hard"];
 

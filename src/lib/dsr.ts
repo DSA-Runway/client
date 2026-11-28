@@ -10,7 +10,12 @@ export type DsrState = { points: number; history: DsrEntry[]; daily: Record<stri
 
 const KEY = "dsr-points-v1";
 
-const todayStamp = () => new Date().toISOString().slice(0, 10);
+/** YYYY-MM-DD in the user's local time zone (the dashboard date picker uses the same stamp). */
+export const localIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Today's local stamp — "daily" rolls over at local midnight, not UTC midnight. */
+export const todayStamp = () => localIso(new Date());
 
 export function loadDsr(): DsrState {
   try {

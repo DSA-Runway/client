@@ -23,25 +23,28 @@ export default function RevealObserver({ root }: { root?: React.RefObject<HTMLEl
       }
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
 
+    // No layout reads here: IntersectionObserver reports already-visible targets
+    // asynchronously, after the hidden state has painted, so the transition runs.
     const arm = (el: Element) => {
       if (el.hasAttribute("data-in")) return;
-      if (reduce) { show(el); return; }
-      // Already on screen at mount → reveal on the next frame so the transition runs.
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) requestAnimationFrame(() => show(el));
-      else io.observe(el);
+      if (reduce) show(el); else io.observe(el);
     };
     scope.querySelectorAll("[data-reveal]").forEach(arm);
 
+    // Elements rendered later (lists that load, cards that expand): batch per frame.
+    let pending: Element[] = [];
+    let raf = 0;
+    const flush = () => { raf = 0; const batch = pending; pending = []; batch.forEach(arm); };
     const mo = new MutationObserver(muts => {
       for (const m of muts) m.addedNodes.forEach(n => {
         if (!(n instanceof Element)) return;
-        if (n.hasAttribute("data-reveal")) arm(n);
-        n.querySelectorAll?.("[data-reveal]").forEach(arm);
+        if (n.hasAttribute("data-reveal")) pending.push(n);
+        n.querySelectorAll?.("[data-reveal]").forEach(el => pending.push(el));
       });
+      if (pending.length && !raf) raf = requestAnimationFrame(flush);
     });
     mo.observe(scope === document ? document.body : (scope as Element), { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); };
+    return () => { io.disconnect(); mo.disconnect(); if (raf) cancelAnimationFrame(raf); };
   }, [pathname, root]);
   return null;
 }
