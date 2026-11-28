@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+/**
+ * Adds `.in` to every `[data-reveal]` element once it scrolls into view
+ * (one-shot), including elements rendered later (lists that load, tabs that
+ * open). Styles live in globals.css. Mount once per page tree; PageShell does.
+ */
+export default function RevealObserver({ root }: { root?: React.RefObject<HTMLElement | null> } = {}) {
+  const pathname = usePathname();
+  useEffect(() => {
+    const scope: ParentNode = root?.current ?? document;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    const arm = (el: Element) => {
+      if (el.classList.contains("in")) return;
+      if (reduce) { el.classList.add("in"); return; }
+      // Already on screen at mount → reveal on the next frame so the transition runs.
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) requestAnimationFrame(() => el.classList.add("in"));
+      else io.observe(el);
+    };
+    scope.querySelectorAll("[data-reveal]").forEach(arm);
+
+    const mo = new MutationObserver(muts => {
+      for (const m of muts) m.addedNodes.forEach(n => {
+        if (!(n instanceof Element)) return;
+        if (n.hasAttribute("data-reveal")) arm(n);
+        n.querySelectorAll?.("[data-reveal]").forEach(arm);
+      });
+    });
+    mo.observe(scope === document ? document.body : (scope as Element), { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, [pathname, root]);
+  return null;
+}
+
+/** Marks an <img>/<video> as loaded so `.img-load` can fade it in. */
+export function onMediaLoad(e: React.SyntheticEvent<HTMLElement>) {
+  e.currentTarget.classList.add("img-in");
+}

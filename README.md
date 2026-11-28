@@ -2,86 +2,73 @@
 
 **Your smart DSA learning companion** — an agentic AI tutoring platform for Data Structures & Algorithms, built as a capstone project at Thapar Institute of Engineering & Technology under the TIET–UQ Centre of Excellence in Data Science and AI.
 
-DSARunway combines Socratic AI tutoring, an in-browser multi-language compiler, step-by-step algorithm visualizations, and a gamified rewards system into a single learning workspace.
+This is the web frontend (Next.js). It talks to the [DSA Runway backend](https://github.com/DSA-Runway/Backend) (FastAPI), which turns any DSA topic into a frame-by-frame visual lesson, answers grounded doubts, and runs the voice teacher.
 
 ## Features
 
-### 🧠 Multi-Agent AI Tutor (`/learn`)
-A VS Code-style workspace with a five-agent architecture — **Orchestrator, Teacher, Assessment, Feedback, and Learning Path** — each with a distinct pedagogical role. Includes a full DSA curriculum tree (Fundamentals → Advanced), quick-start prompts, and per-topic outlines with complexity tables.
+| Route | What it does |
+|---|---|
+| `/` | Landing page |
+| `/learn` | VS Code-style workspace: **AI tutor chat** (grounded in the current visual lesson via the backend) + **compiler playground** (C++ / Python / Java / JavaScript, run on [Wandbox](https://wandbox.org) cloud VMs, multi-file, interactive terminal, complexity estimate) |
+| `/lesson/visual` | **Visual Lesson Studio** — type a topic, the backend renders a step-by-step lesson (Matplotlib frames + narration); play/step/jump by concept, ask the teacher, explain a frame, voice teacher, My Lessons (resume) |
+| `/lesson/[id]` | **Authored lesson** — 249 hand-written lessons (theory, approaches with steps, code in C++/Java/Python, worked examples, common doubts) with a step player and a link to generate the visual version |
+| `/topics` | Curriculum browser: 6 categories, 30 topics, 261 subtopics; green dot = lesson authored |
+| `/visualizer` | Interactive linked-list / graph (BFS, DFS) / binary-tree traversal / sorting visualizations |
+| `/sheets` | DSA practice sheets with progress; more sheets unlock with DSR points |
+| `/dashboard` | Progress, DSR rewards, achievements, GitHub-style streak heatmap, **your saved visual lessons** |
+| `/profile` | Display name, sign out |
+| `/login` · `/signup` · `/forgot-password` | Supabase sign-in (Google / email) when the backend has it configured; guest mode otherwise |
 
-### ⚡ Compiler Playground (`/learn` → Compiler)
-- **Four languages**: C++, Python, Java, JavaScript — executed in a sandboxed cloud VM via the [Wandbox](https://wandbox.org) API (no server of our own required)
-- **Multi-file workspace**: create, open, close, and delete files; everything auto-saves to the browser (S3-backed persistence is the planned upgrade path — the storage layer is isolated in `loadPlayground` / `savePlayground`)
-- **Syntax highlighting**: zero-dependency VS Code-style highlighter (keywords, strings, comments, numbers, calls) in light and dark palettes
-- **Interactive terminal**: a real, typeable shell — `run`, `g++ file.cpp`, `python3 file.py`, `ls`, `cat`, `touch`, `rm`, `stdin`, `theme`, and more, with ↑/↓ history, four color themes, and a resizable VS Code-style panel with **Problems / Output / Terminal** tabs
-- **Analysis panel**: LeetCode-style last-run stats (runtime, exit status) plus a static time/space complexity estimate of the open file
+### DSR rewards
++1 DSR per daily visit · +10 per daily successful code run · +10 per finished lesson. Milestones unlock a Bronze badge, the Pattern Playbook, the Company-wise sheet and a mock-interview pass (`src/lib/dsr.ts`).
 
-### 📊 Dashboard (`/dashboard`)
-Topic mastery progress, monthly activity chart, difficulty distribution, recent sessions, achievements, and a **GitHub-style 52-week learning heatmap**.
-
-### 🏅 DSR Rewards
-A points system that rewards consistency: **+1 DSR** per daily visit, **+10 DSR** per daily problem solved. Milestones unlock rewards (pattern playbook, company-wise DSA sheet + SQL sheet, mock interview pass). Client logic lives in `src/lib/dsr.ts`; the backend will own the rules in production.
-
-### 🔍 Visualizer & Topics
-Interactive linked list / graph / tree / sorting visualizations (`/visualizer`) and a filterable 29-topic curriculum browser (`/topics`).
-
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
-|-------|------------|
-| Framework | Next.js 16 (App Router) + TypeScript |
-| Styling | Tailwind CSS v4 · shadcn/ui · custom inline design system |
-| Animation | Framer Motion · GSAP (ScrollTrigger) |
-| Auth | NextAuth.js v4 (Credentials + Google OAuth) |
-| Code execution | Wandbox compile API (sandboxed cloud VMs) |
-| Icons | Lucide (SVG) |
+|---|---|
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 + one CSS-variable token set (`src/app/globals.css`) for dark/light; fonts via `next/font` (Bricolage Grotesque, Inter, JetBrains Mono, Playfair Display) |
+| Backend | DSA Runway FastAPI (`src/lib/api.ts` is the typed client) |
+| Auth | Supabase JS, configured at runtime from the backend's `GET /config`; guest mode by default |
+| Code execution | Wandbox compile API |
+| Markdown | react-markdown + remark-gfm (authored lessons) |
 
-## Getting Started
+## Getting started
 
 ```bash
 npm install
-```
-
-Copy the environment file and fill in your values:
-
-```bash
-cp .env.local.example .env.local
+cp .env.local.example .env.local   # optional — defaults to the live backend
+npm run dev                         # http://localhost:3000
 ```
 
 ```env
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=your-secret-here
-
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
+# .env.local
+NEXT_PUBLIC_API_BASE_URL=https://backend-o7ft.onrender.com   # or http://127.0.0.1:8000 for a local backend
 ```
 
-```bash
-npm run dev        # start the dev server on http://localhost:3000
-npm run build      # production build
-npm start          # serve the production build
-npx eslint src     # lint
-npx tsc --noEmit   # type-check
-```
+Other scripts: `npm run build` · `npm start` · `npx eslint src` · `npx tsc --noEmit`
 
-## Pages
+The free Render instance sleeps when idle; the first request can take ~30 s. The UI shows a "waking up" state instead of an error.
 
-| Route | Description |
-|-------|-------------|
-| `/` | Landing page |
-| `/login` · `/signup` · `/forgot-password` | Authentication |
-| `/dashboard` | Learning dashboard — progress, heatmap, DSR rewards |
-| `/learn` | AI tutor workspace + compiler playground |
-| `/topics` | DSA curriculum browser |
-| `/visualizer` | Algorithm visualizer |
-| `/profile` | Profile settings |
+## How the backend is used
 
-## Architecture Notes
+| Backend endpoint | Used by |
+|---|---|
+| `POST /session/create` + `X-Session-ID` | every call (`src/lib/api.ts` stores the id, recreates it on 401) |
+| `POST /generate` → `GET /job/{id}` | Studio: generate a lesson, poll progress (15 / 45 / 85 / 100 %) |
+| `GET /lesson`, `/frame/current`, `POST /frame/next|prev`, `GET /frame/{id}`, `POST /jump/{concept}` | Studio player |
+| `GET /frames/{session}/{file}` | frame PNGs |
+| `POST /ask`, `POST /explain/current` | Studio chat and the `/learn` tutor (navigation and rebuild intents handled) |
+| `WS /voice/session` | Studio voice teacher (browser speech recognition in, speech synthesis out) |
+| `GET /user/sessions`, `POST /session/{id}/resume`, `DELETE /session`, `POST /session/{id}/claim` | My Lessons (Studio, Dashboard), sign-in claim |
+| `GET /config`, `GET /health` | Supabase setup, status bar |
 
-- **Theming** — driven by a `data-theme` attribute on `<html>` via `ThemeContext`; every page styles both light and dark.
-- **Client persistence** — playground files (`dsr-playground-v1`), DSR points (`dsr-points-v1`), and terminal theme are stored in `localStorage` today. Each store is wrapped behind small load/save functions so swapping in the backend API / S3 is a drop-in change.
-- **AI agents** — the FastAPI multi-agent backend (RAG, orchestration) is developed separately; the frontend ships with a deterministic tutor shim so every flow is demonstrable end-to-end.
-- **Auth** — the credentials provider stub is in `src/lib/auth.ts`; replace `authorize` with the production API call. Google OAuth credentials come from [console.cloud.google.com](https://console.cloud.google.com).
+## Architecture notes
+
+- **Theme** — `data-theme` on `<html>`, applied before paint by an inline script in `layout.tsx`; every colour reads a CSS variable, so pages don't branch on theme.
+- **Shared shell** — `PageShell` (background + navbar) wraps every content page; `/learn` and the auth screens have their own chrome. Page-specific CSS is scoped under a `.pg-*` class.
+- **Authored content** — Markdown under `src/content/<topic>/<id>.md`, parsed server-side (`src/content/registry.ts`) for `/lesson/[id]` and `GET /api/content/[id]` (`?format=prompt` returns the grounded tutor prompt).
+- **Client persistence** — playground files, DSR points, terminal theme, sheet ticks and the backend session id live in `localStorage`, each behind a small load/save function.
 
 ## Team
 

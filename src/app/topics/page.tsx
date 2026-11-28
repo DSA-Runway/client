@@ -1,553 +1,271 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
-import { useTheme } from "@/context/ThemeContext";
-import { SUBTOPICS, groupSubtopics } from "@/lib/subtopics";
+import PageShell from "@/components/layout/PageShell";
+import { SUBTOPICS, groupSubtopics, type SubtopicDifficulty } from "@/lib/subtopics";
 import { hasContent } from "@/content/manifest";
-import {
-  Search, BookOpen, Code2, Zap, Brain, Target,
-  Play, CheckCircle2, Filter,
-  Layers, GitBranch, Network, TrendingUp, ArrowUpRight, ChevronRight
-} from "lucide-react";
+import "./topics.css";
 
-const CURRICULUM = [
+type Topic = { name: string; difficulty: SubtopicDifficulty; score: number; problems: string[] };
+type Category = { category: string; color: string; topics: Topic[] };
+
+const t = (name: string, difficulty: SubtopicDifficulty, score: number, problems: string[]): Topic => ({ name, difficulty, score, problems });
+
+/** Topics-page curriculum. `score > 0` = done (mock until progress comes from the backend). */
+const CURRICULUM: Category[] = [
   {
-    category: "Fundamentals",
-    icon: Layers,
-    color: "#f59e0b",
-    glow: "rgba(245,158,11,0.12)",
-    topics: [
-      { name:"Basics", difficulty:"Easy", done:false, score:0, problems:["Input / Output","Loops","Functions"] },
-      { name:"Pattern Printing", difficulty:"Easy", done:false, score:0, problems:["Star Patterns","Number Patterns","Alphabet Patterns"] },
-      { name:"Arrays", difficulty:"Easy", done:true, score:92, problems:["Two Sum","Maximum Subarray","Rotate Array"] },
-      { name:"Basic Sorting Algorithms", difficulty:"Easy", done:false, score:0, problems:["Selection Sort","Bubble Sort","Insertion Sorting"] },
-      { name:"Strings", difficulty:"Easy", done:true, score:88, problems:["Reverse String","Valid Palindrome","Anagram Check"] },
-      { name:"Basic Recursion", difficulty:"Easy", done:false, score:0, problems:["Factorial","Fibonacci","Sum of First N"] },
-      { name:"Binary Search", difficulty:"Medium", done:false, score:0, problems:["Lower Bound","Koko Eating Bananas","Median of 2 Sorted Arrays"] },
-      { name:"Advanced Recursion", difficulty:"Hard", done:false, score:0, problems:["Subsequences","Combination Sum","Tower of Hanoi"] },
-      { name:"Bit Manipulation", difficulty:"Hard", done:false, score:0, problems:["Count Bits","Single Number","Power of Two"] },
+    category: "Fundamentals", color: "var(--gt)", topics: [
+      t("Basics", "Easy", 0, ["Input / Output", "Loops", "Functions"]),
+      t("Pattern Printing", "Easy", 0, ["Star Patterns", "Number Patterns", "Alphabet Patterns"]),
+      t("Arrays", "Easy", 92, ["Two Sum", "Maximum Subarray", "Rotate Array"]),
+      t("Basic Sorting Algorithms", "Easy", 0, ["Selection Sort", "Bubble Sort", "Insertion Sorting"]),
+      t("Strings", "Easy", 88, ["Reverse String", "Valid Palindrome", "Anagram Check"]),
+      t("Basic Recursion", "Easy", 0, ["Factorial", "Fibonacci", "Sum of First N"]),
+      t("Binary Search", "Medium", 0, ["Lower Bound", "Koko Eating Bananas", "Median of 2 Sorted Arrays"]),
+      t("Advanced Recursion", "Hard", 0, ["Subsequences", "Combination Sum", "Tower of Hanoi"]),
+      t("Bit Manipulation", "Hard", 0, ["Count Bits", "Single Number", "Power of Two"]),
     ],
   },
   {
-    category: "Linear Structures",
-    icon: Zap,
-    color: "#8b5cf6",
-    glow: "rgba(139,92,246,0.12)",
-    topics: [
-      { name:"Linked Lists", difficulty:"Easy", done:true, score:78, problems:["Reverse LL","Detect Cycle","Merge Sorted Lists"] },
-      { name:"Stacks", difficulty:"Medium", done:true, score:83, problems:["Valid Parentheses","Min Stack","Daily Temperatures"] },
-      { name:"Queues", difficulty:"Medium", done:false, score:0, problems:["Implement Queue","Sliding Window Max","BFS Basics"] },
-      { name:"Deque", difficulty:"Hard", done:false, score:0, problems:["Sliding Window","K-th Largest","Monotonic Deque"] },
+    category: "Linear Structures", color: "var(--vi)", topics: [
+      t("Linked Lists", "Easy", 78, ["Reverse LL", "Detect Cycle", "Merge Sorted Lists"]),
+      t("Stacks", "Medium", 83, ["Valid Parentheses", "Min Stack", "Daily Temperatures"]),
+      t("Queues", "Medium", 0, ["Implement Queue", "Sliding Window Max", "BFS Basics"]),
+      t("Deque", "Hard", 0, ["Sliding Window", "K-th Largest", "Monotonic Deque"]),
     ],
   },
   {
-    category: "Trees",
-    icon: GitBranch,
-    color: "#06b6d4",
-    glow: "rgba(6,182,212,0.12)",
-    topics: [
-      { name:"Binary Trees", difficulty:"Medium", done:false, score:0, problems:["Inorder Traversal","Level Order","Max Depth"] },
-      { name:"Binary Search Tree", difficulty:"Medium", done:false, score:0, problems:["Search BST","Insert/Delete","Validate BST"] },
-      { name:"AVL Trees", difficulty:"Hard", done:false, score:0, problems:["Rotations","Balance Factor","Self-balancing"] },
-      { name:"Heaps", difficulty:"Hard", done:false, score:0, problems:["K-th Largest","Merge K Lists","Heap Sort"] },
-      { name:"Tries", difficulty:"Hard", done:false, score:0, problems:["Implement Trie","Word Search","Prefix Search"] },
+    category: "Trees", color: "var(--cy)", topics: [
+      t("Binary Trees", "Medium", 0, ["Inorder Traversal", "Level Order", "Max Depth"]),
+      t("Binary Search Tree", "Medium", 0, ["Search BST", "Insert/Delete", "Validate BST"]),
+      t("AVL Trees", "Hard", 0, ["Rotations", "Balance Factor", "Self-balancing"]),
+      t("Heaps", "Hard", 0, ["K-th Largest", "Merge K Lists", "Heap Sort"]),
+      t("Tries", "Hard", 0, ["Implement Trie", "Word Search", "Prefix Search"]),
     ],
   },
   {
-    category: "Graphs",
-    icon: Network,
-    color: "#10b981",
-    glow: "rgba(16,185,129,0.12)",
-    topics: [
-      { name:"BFS / DFS", difficulty:"Medium", done:false, score:0, problems:["Number of Islands","Word Ladder","Connected Components"] },
-      { name:"Shortest Path", difficulty:"Hard", done:false, score:0, problems:["Dijkstra","Bellman-Ford","Floyd-Warshall"] },
-      { name:"Topological Sort", difficulty:"Hard", done:false, score:0, problems:["Course Schedule","Alien Dictionary","Job Scheduling"] },
-      { name:"MST", difficulty:"Hard", done:false, score:0, problems:["Kruskal's","Prim's","Min Cost to Connect"] },
+    category: "Graphs", color: "var(--gr)", topics: [
+      t("BFS / DFS", "Medium", 0, ["Number of Islands", "Word Ladder", "Connected Components"]),
+      t("Shortest Path", "Hard", 0, ["Dijkstra", "Bellman-Ford", "Floyd-Warshall"]),
+      t("Topological Sort", "Hard", 0, ["Course Schedule", "Alien Dictionary", "Job Scheduling"]),
+      t("MST", "Hard", 0, ["Kruskal's", "Prim's", "Min Cost to Connect"]),
     ],
   },
   {
-    category: "Algorithms",
-    icon: Code2,
-    color: "#ec4899",
-    glow: "rgba(236,72,153,0.12)",
-    topics: [
-      { name:"Sorting", difficulty:"Medium", done:false, score:0, problems:["Merge Sort","Quick Sort","Counting Sort"] },
-      { name:"Binary Search", difficulty:"Medium", done:false, score:0, problems:["Search in Rotated","Find Peak","Sqrt(x)"] },
-      { name:"Sliding Window & Two Pointer", difficulty:"Hard", done:false, score:0, problems:["Longest Substring Without Repeating","Fruit Into Baskets","Minimum Window Substring"] },
-      { name:"Divide & Conquer", difficulty:"Hard", done:false, score:0, problems:["Merge Sort","Karatsuba","Closest Pair"] },
-      { name:"Greedy", difficulty:"Hard", done:false, score:0, problems:["Activity Selection","Huffman Coding","Coin Change"] },
+    category: "Algorithms", color: "var(--pk)", topics: [
+      t("Sorting", "Medium", 0, ["Merge Sort", "Quick Sort", "Counting Sort"]),
+      t("Binary Search", "Medium", 0, ["Search in Rotated", "Find Peak", "Sqrt(x)"]),
+      t("Sliding Window & Two Pointer", "Hard", 0, ["Longest Substring Without Repeating", "Fruit Into Baskets", "Minimum Window Substring"]),
+      t("Divide & Conquer", "Hard", 0, ["Merge Sort", "Karatsuba", "Closest Pair"]),
+      t("Greedy", "Hard", 0, ["Activity Selection", "Huffman Coding", "Coin Change"]),
     ],
   },
   {
-    category: "Advanced",
-    icon: Brain,
-    color: "#f59e0b",
-    glow: "rgba(245,158,11,0.12)",
-    topics: [
-      { name:"Dynamic Programming", difficulty:"Hard", done:false, score:0, problems:["0/1 Knapsack","LCS","Edit Distance"] },
-      { name:"Backtracking", difficulty:"Hard", done:false, score:0, problems:["N-Queens","Sudoku","Subset Sum"] },
-      { name:"Segment Trees", difficulty:"Hard", done:false, score:0, problems:["Range Query","Lazy Propagation","Point Update"] },
+    category: "Advanced", color: "var(--gt)", topics: [
+      t("Dynamic Programming", "Hard", 0, ["0/1 Knapsack", "LCS", "Edit Distance"]),
+      t("Backtracking", "Hard", 0, ["N-Queens", "Sudoku", "Subset Sum"]),
+      t("Segment Trees", "Hard", 0, ["Range Query", "Lazy Propagation", "Point Update"]),
     ],
   },
 ];
 
-const DIFF_COLOR: Record<string, string> = { Easy: "#10b981", Medium: "#f59e0b", Hard: "#ef4444" };
-const DIFF_BG: Record<string, string>    = { Easy: "rgba(16,185,129,0.12)", Medium: "rgba(245,158,11,0.12)", Hard: "rgba(239,68,68,0.12)" };
-const FILTERS = ["all", "done", "todo", "Easy", "Medium", "Hard"] as const;
-type Filter = typeof FILTERS[number];
+const DC: Record<SubtopicDifficulty, [string, string]> = {
+  Easy: ["var(--gr)", "var(--tgr)"],
+  Medium: ["var(--gt)", "var(--tgold)"],
+  Hard: ["var(--rd)", "var(--tpk)"],
+};
+
+const FILTERS = ["All", "done", "todo", "Easy", "Medium", "Hard"] as const;
+type Filter = (typeof FILTERS)[number];
+const FC: Record<Filter, string> = { All: "#f59e0b", done: "#34c98a", todo: "#f59e0b", Easy: "#34c98a", Medium: "#f59e0b", Hard: "#f87171" };
+
+const TOTAL = CURRICULUM.reduce((a, c) => a + c.topics.length, 0);
+const DONE = CURRICULUM.reduce((a, c) => a + c.topics.filter(x => x.score > 0).length, 0);
+const PCT = Math.round((DONE / TOTAL) * 100);
 
 export default function TopicsPage() {
-  const [search, setSearch]           = useState("");
-  const [filter, setFilter]           = useState<Filter>("all");
-  const [expandedTopic, setExpanded]  = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("All");
+  const [q, setQ] = useState("");
+  // keyed by "<category>/<topic>" — Binary Search appears in two categories
+  const [open, setOpen] = useState<string | null>("Fundamentals/Arrays");
 
-  const totalTopics = CURRICULUM.reduce((a, c) => a + c.topics.length, 0);
-  const doneTopics  = CURRICULUM.reduce((a, c) => a + c.topics.filter(t => t.done).length, 0);
-  const pct         = Math.round((doneTopics / totalTopics) * 100);
-  const circ        = 2 * Math.PI * 20; // r=20
-
-  const { isDark } = useTheme();
-
-  // Every surface colour on this page reads from these tokens, so the light
-  // theme covers the whole page instead of just the navbar.
-  const BG       = isDark ? "#080810"                 : "#f4f6f9";
-  const CARD     = isDark ? "rgba(255,255,255,0.03)"  : "#ffffff";
-  const CARD2    = isDark ? "rgba(255,255,255,0.025)" : "#ffffff";
-  const BORDER   = isDark ? "rgba(255,255,255,0.07)"  : "rgba(15,23,42,0.09)";
-  const DIVIDER  = isDark ? "rgba(255,255,255,0.06)"  : "rgba(15,23,42,0.08)";
-  const HAIRLINE = isDark ? "rgba(255,255,255,0.04)"  : "rgba(15,23,42,0.06)";
-  const TRACK    = isDark ? "#1e1e3a"                 : "rgba(15,23,42,0.10)";
-  const PILL     = isDark ? "rgba(255,255,255,0.05)"  : "rgba(15,23,42,0.06)";
-  const HOVER    = isDark ? "rgba(255,255,255,0.04)"  : "rgba(15,23,42,0.04)";
-  const TEXT1    = isDark ? "#ffffff"                 : "#0f172a";
-  const TEXT2    = isDark ? "#6b7280"                 : "#64748b";
-  const TEXT3    = isDark ? "#9ca3af"                 : "#475569";
-  const TEXT4    = isDark ? "#4b5563"                 : "#94a3b8";
-  const SHADOW   = isDark ? "none"                    : "0 2px 12px rgba(0,0,0,0.06)";
-
-  const filtered = CURRICULUM.map(cat => ({
-    ...cat,
-    topics: cat.topics.filter(t => {
-      const s = !search || t.name.toLowerCase().includes(search.toLowerCase());
-      const f = filter === "all"
-        || (filter === "done" && t.done)
-        || (filter === "todo" && !t.done)
-        || filter === t.difficulty;
-      return s && f;
+  const query = q.trim().toLowerCase();
+  const cats = CURRICULUM.map(c => ({
+    ...c,
+    shown: c.topics.filter(x => {
+      if (query && !x.name.toLowerCase().includes(query)) return false;
+      if (filter === "done") return x.score > 0;
+      if (filter === "todo") return !x.score;
+      return filter === "All" || x.difficulty === filter;
     }),
-  })).filter(cat => cat.topics.length > 0);
+  })).filter(c => c.shown.length);
+  const empty = cats.length === 0;
+
+  const pad = (n: number) => (n < 10 ? "0" : "") + n;
 
   return (
-    <div style={{ minHeight: "100vh", background: BG, color: TEXT1 }}>
-      <Navbar />
-      <div style={{ height: "88px" }} />
-
-      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 28px 64px" }}>
-
-        {/* ── Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          style={{ marginBottom: "28px" }}
-        >
-          {/* Top row: label + progress widget */}
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px", marginBottom: "8px" }}>
-            {/* Left */}
+    <PageShell className="pg-topics">
+      <main className="wrap" style={{ paddingTop: 44, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 22 }}>
+        <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div>
+            <div className="eyebrow">DSA Curriculum</div>
+            <h1 className="h tight" style={{ fontSize: "clamp(40px,5vw,68px)", fontWeight: 800, lineHeight: 1.02 }}>All <span className="grad">Topics</span></h1>
+            <p className="mut" style={{ margin: "8px 0 0" }}><span className="count">{DONE}</span> of <span className="count">{TOTAL}</span> topics completed</p>
+          </div>
+          <div className="card" data-reveal="scale" style={{ padding: "14px 20px", display: "flex", alignItems: "center", gap: 14 }}>
+            <svg role="img" aria-label={`Progress ring: ${PCT}% complete`} width="56" height="56" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="23" fill="none" strokeWidth="6" style={{ stroke: "var(--line)" }} />
+              <circle className="tp-ring" cx="28" cy="28" r="23" fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" pathLength="1"
+                transform="rotate(-90 28 28)" style={{ "--p": String(PCT / 100) } as React.CSSProperties} />
+              <text x="28" y="32" textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: "var(--tx)" }}>{PCT}%</text>
+            </svg>
             <div>
-              <span style={{ color: "#f59e0b", fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em" }}>
-                DSA Curriculum
-              </span>
-              <h1 style={{ fontSize: "clamp(28px, 4vw, 38px)", fontWeight: 900, margin: "4px 0 0", lineHeight: 1.1 }}>
-                All&nbsp;<span style={{ color: "#f59e0b" }}>Topics</span>
-              </h1>
-              <p style={{ color: TEXT2, marginTop: "6px", fontSize: "14px" }}>
-                {doneTopics} of {totalTopics} topics completed
-              </p>
+              <div className="h mono count" style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{DONE}/{TOTAL}</div>
+              <div className="mono" style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--faint)", marginTop: 2 }}>Completed</div>
             </div>
-
-            {/* Right — progress circle */}
-            <div style={{
-              display: "flex", alignItems: "center", gap: "12px",
-              padding: "14px 18px", borderRadius: "14px",
-              background: CARD, border: `1px solid ${BORDER}`, boxShadow: SHADOW,
-              flexShrink: 0,
-            }}>
-              <div style={{ position: "relative", width: "52px", height: "52px" }}>
-                <svg viewBox="0 0 48 48" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
-                  <circle cx="24" cy="24" r="20" fill="none" stroke={TRACK} strokeWidth="4" />
-                  <motion.circle
-                    cx="24" cy="24" r="20" fill="none" stroke="#f59e0b" strokeWidth="4"
-                    strokeLinecap="round"
-                    initial={{ strokeDasharray: `0 ${circ}` }}
-                    animate={{ strokeDasharray: `${(doneTopics / totalTopics) * circ} ${circ}` }}
-                    transition={{ duration: 1.5, ease: "easeOut", delay: 0.3 }}
-                    style={{ filter: "drop-shadow(0 0 4px rgba(245,158,11,0.5))" }}
-                  />
-                </svg>
-                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <span style={{ fontSize: "11px", fontWeight: 900, color: "#f59e0b" }}>{pct}%</span>
-                </div>
-              </div>
-              <div>
-                <div style={{ fontSize: "18px", fontWeight: 900, color: TEXT1, lineHeight: 1 }}>{doneTopics}/{totalTopics}</div>
-                <div style={{ fontSize: "11px", color: TEXT2, marginTop: "2px" }}>Completed</div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── Search + Filters ── */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "32px", alignItems: "center" }}>
-          {/* Search */}
-          <div style={{ position: "relative", flex: "1 1 220px", minWidth: "180px" }}>
-            <Search style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", width: "15px", height: "15px", color: TEXT2 }} />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search topics..."
-              style={{
-                width: "100%", boxSizing: "border-box",
-                background: CARD,
-                border: `1px solid ${BORDER}`,
-                boxShadow: SHADOW,
-                borderRadius: "10px",
-                padding: "10px 14px 10px 36px",
-                fontSize: "13px", color: TEXT1,
-                outline: "none", transition: "border-color 0.2s",
-              }}
-              onFocus={e => (e.currentTarget.style.borderColor = "rgba(245,158,11,0.4)")}
-              onBlur={e => (e.currentTarget.style.borderColor = BORDER)}
-            />
-          </div>
-
-          {/* Filter pills */}
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            {FILTERS.map(f => {
-              const active = filter === f;
-              const activeBg = f === "Easy" ? "#10b981" : f === "Medium" ? "#f59e0b" : f === "Hard" ? "#ef4444" : f === "done" ? "#10b981" : "#f59e0b";
-              return (
-                <button key={f} onClick={() => setFilter(f)}
-                  style={{
-                    padding: "7px 13px", borderRadius: "8px", fontSize: "12px", fontWeight: 600,
-                    cursor: "pointer", border: "none", textTransform: "capitalize",
-                    background: active ? activeBg : PILL,
-                    color: active ? "#000" : TEXT3,
-                    transition: "all 0.15s",
-                  }}
-                  onMouseEnter={e => { if (!active) e.currentTarget.style.color = TEXT1; }}
-                  onMouseLeave={e => { if (!active) e.currentTarget.style.color = TEXT3; }}
-                >
-                  {f === "all" ? (
-                    <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                      <Filter style={{ width: "11px", height: "11px" }} />All
-                    </span>
-                  ) : f}
-                </button>
-              );
-            })}
           </div>
         </div>
 
-        {/* ── Categories ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
-          {filtered.map((cat, ci) => (
-            <motion.div key={cat.category}
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: ci * 0.06 }}
-            >
-              {/* Category header row */}
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
-                <div style={{
-                  width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  background: cat.glow, border: `1px solid ${cat.color}25`,
-                }}>
-                  <cat.icon style={{ width: "15px", height: "15px", color: cat.color }} />
-                </div>
-                <h2 style={{ fontSize: "15px", fontWeight: 700, color: TEXT1, margin: 0 }}>{cat.category}</h2>
-                <span style={{ fontSize: "12px", color: TEXT2 }}>
-                  {cat.topics.filter(t => t.done).length}/{cat.topics.length} done
-                </span>
-                <div style={{ flex: 1, height: "1px", background: TRACK, marginLeft: "4px" }} />
-              </div>
-
-              {/* Topic grid */}
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                gap: "12px",
-              }}>
-                {cat.topics.map((topic, ti) => {
-                  const subtopics  = SUBTOPICS[topic.name];
-                  const isExpanded = expandedTopic === topic.name;
-                  const itemCount  = subtopics ? subtopics.length : topic.problems.length;
-
-                  return (
-                  <motion.div
-                    key={topic.name}
-                    layout
-                    onClick={() => setExpanded(isExpanded ? null : topic.name)}
-                    whileHover={{ y: -2, boxShadow: `0 8px 30px ${cat.glow}` }}
-                    style={{
-                      padding: "16px", borderRadius: "12px", cursor: "pointer",
-                      background: topic.done ? (isDark ? `${cat.color}08` : "#ffffff") : CARD2,
-                      border: `1px solid ${isExpanded ? `${cat.color}40` : topic.done ? `${cat.color}${isDark ? "20" : "38"}` : BORDER}`,
-                      boxShadow: SHADOW,
-                      transition: "border-color 0.2s",
-                      display: "flex", flexDirection: "column", gap: "10px",
-                      // A topic with subtopics takes the full row when open — 40 rows
-                      // don't fit a 260px card.
-                      gridColumn: isExpanded && subtopics ? "1 / -1" : undefined,
-                    }}
-                  >
-                    {/* Card top: name + done check */}
-                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "8px" }}>
-                      <div>
-                        <div style={{ fontSize: "14px", fontWeight: 600, color: TEXT1, marginBottom: "6px" }}>
-                          {topic.name}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{
-                            fontSize: "10px", fontWeight: 700,
-                            padding: "2px 7px", borderRadius: "999px",
-                            background: DIFF_BG[topic.difficulty],
-                            color: DIFF_COLOR[topic.difficulty],
-                          }}>
-                            {topic.difficulty}
-                          </span>
-                        </div>
-                      </div>
-                      {topic.done && (
-                        <CheckCircle2 style={{ width: "16px", height: "16px", color: "#10b981", flexShrink: 0 }} />
-                      )}
-                    </div>
-
-                    {/* Card bottom: score bar OR problems+start */}
-                    {topic.done ? (
-                      <div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
-                          <span style={{ fontSize: "11px", color: TEXT2 }}>Score</span>
-                          <span style={{ fontSize: "12px", fontWeight: 700, color: cat.color }}>{topic.score}%</span>
-                        </div>
-                        <div style={{ height: "5px", borderRadius: "999px", background: TRACK, overflow: "hidden" }}>
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${topic.score}%` }}
-                            transition={{ duration: 0.9, delay: ti * 0.08 }}
-                            style={{ height: "100%", borderRadius: "999px", background: `linear-gradient(90deg, ${cat.color}, ${cat.color}80)` }}
-                          />
-                        </div>
-                        {subtopics && (
-                          <div style={{ display: "flex", alignItems: "center", gap: "5px", marginTop: "9px", fontSize: "12px", color: TEXT2 }}>
-                            <BookOpen style={{ width: "12px", height: "12px" }} />
-                            {itemCount} subtopics
-                            <ChevronRight style={{
-                              width: "13px", height: "13px", marginLeft: "auto",
-                              transform: isExpanded ? "rotate(90deg)" : "none", transition: "transform 0.2s",
-                            }} />
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "12px", color: TEXT2 }}>
-                          <BookOpen style={{ width: "12px", height: "12px" }} />
-                          {itemCount} {subtopics ? "subtopics" : "problems"}
-                        </span>
-                        <Link href="/learn" onClick={e => e.stopPropagation()}>
-                          <motion.span
-                            whileHover={{ scale: 1.08 }}
-                            style={{
-                              display: "flex", alignItems: "center", gap: "4px",
-                              fontSize: "12px", fontWeight: 600,
-                              padding: "4px 10px", borderRadius: "7px",
-                              color: cat.color, background: `${cat.color}15`,
-                              cursor: "pointer",
-                            }}
-                          >
-                            <Play style={{ width: "11px", height: "11px" }} />
-                            Start
-                          </motion.span>
-                        </Link>
-                      </div>
-                    )}
-
-                    {/* Expanded problems list */}
-                    <AnimatePresence>
-                      {isExpanded && subtopics && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          style={{ overflow: "hidden", borderTop: `1px solid ${DIVIDER}`, paddingTop: "14px" }}
-                        >
-                          <div style={{
-                            display: "grid",
-                            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                            gap: "20px",
-                          }}>
-                            {groupSubtopics(subtopics).map(group => (
-                              <div key={group.difficulty}>
-                                {/* Group header */}
-                                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
-                                  <span style={{
-                                    fontSize: "10px", fontWeight: 700,
-                                    padding: "2px 7px", borderRadius: "999px",
-                                    background: DIFF_BG[group.difficulty],
-                                    color: DIFF_COLOR[group.difficulty],
-                                  }}>
-                                    {group.difficulty}
-                                  </span>
-                                  <span style={{ fontSize: "11px", color: TEXT2 }}>
-                                    {group.items.length} subtopics
-                                  </span>
-                                  <div style={{ flex: 1, height: "1px", background: DIVIDER }} />
-                                </div>
-
-                                {/* Subtopic rows — headings only; content comes later */}
-                                {group.items.map((sub, si) => (
-                                  <div
-                                    key={sub.id}
-                                    style={{
-                                      display: "flex", alignItems: "flex-start", gap: "9px",
-                                      padding: "6px 8px", borderRadius: "7px",
-                                      fontSize: "12px", color: TEXT3, lineHeight: 1.4,
-                                      transition: "background 0.15s, color 0.15s",
-                                    }}
-                                    onMouseEnter={e => {
-                                      e.currentTarget.style.background = HOVER;
-                                      e.currentTarget.style.color = TEXT1;
-                                    }}
-                                    onMouseLeave={e => {
-                                      e.currentTarget.style.background = "transparent";
-                                      e.currentTarget.style.color = TEXT3;
-                                    }}
-                                  >
-                                    <span style={{
-                                      fontSize: "10px", fontWeight: 600, color: TEXT4,
-                                      minWidth: "16px", textAlign: "right", flexShrink: 0, paddingTop: "1px",
-                                    }}>
-                                      {si + 1}
-                                    </span>
-                                    <span>{sub.title}</span>
-                                    {hasContent(sub.id) && (
-                                      <span
-                                        title="Lesson content authored"
-                                        style={{
-                                          width: "6px", height: "6px", borderRadius: "999px",
-                                          background: "#10b981", flexShrink: 0,
-                                          marginLeft: "auto", marginTop: "5px",
-                                          boxShadow: "0 0 6px rgba(16,185,129,0.6)",
-                                        }}
-                                      />
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {isExpanded && !subtopics && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          style={{ overflow: "hidden", borderTop: `1px solid ${DIVIDER}`, paddingTop: "10px" }}
-                        >
-                          <p style={{ fontSize: "10px", color: TEXT2, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" }}>
-                            Problems
-                          </p>
-                          {topic.problems.map((prob, pi) => (
-                            <Link key={pi} href="/learn">
-                              <div style={{
-                                display: "flex", alignItems: "center", justifyContent: "space-between",
-                                padding: "6px 0", fontSize: "12px", color: TEXT3,
-                                borderBottom: pi < topic.problems.length - 1 ? `1px solid ${HAIRLINE}` : "none",
-                                cursor: "pointer", transition: "color 0.15s",
-                              }}
-                                onMouseEnter={e => (e.currentTarget.style.color = TEXT1)}
-                                onMouseLeave={e => (e.currentTarget.style.color = TEXT3)}
-                              >
-                                <span style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-                                  <div style={{ width: "5px", height: "5px", borderRadius: "999px", background: cat.color, flexShrink: 0 }} />
-                                  {prob}
-                                </span>
-                                <ArrowUpRight style={{ width: "12px", height: "12px", color: cat.color, flexShrink: 0 }} />
-                              </div>
-                            </Link>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          ))}
+        <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", "--d": ".08s" } as React.CSSProperties}>
+          <label htmlFor="tq" className="sr-only">Search topics</label>
+          <input id="tq" className="inp" value={q} onChange={e => setQ(e.target.value)} placeholder="Search topics..." style={{ flex: "1 1 260px", maxWidth: 360, minHeight: 40 }} />
+          {FILTERS.map(n => {
+            const on = n === filter;
+            return (
+              <button key={n} className="pill" aria-pressed={on} onClick={() => setFilter(n)}
+                style={{ background: on ? FC[n] : "transparent", color: on ? "#060913" : "var(--tx)", borderColor: on ? FC[n] : "var(--bd2)" }}>
+                {n}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Empty state */}
-        {filtered.length === 0 && (
-          <div style={{ textAlign: "center", padding: "80px 0" }}>
-            <Search style={{ width: "44px", height: "44px", color: TEXT4, margin: "0 auto 16px" }} />
-            <p style={{ color: TEXT2, fontSize: "15px" }}>No topics found matching &quot;{search}&quot;</p>
-            <button
-              onClick={() => { setSearch(""); setFilter("all"); }}
-              style={{ marginTop: "12px", color: "#f59e0b", fontSize: "13px", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}
-            >
-              Clear filters
-            </button>
+        {empty && (
+          <div className="card" data-reveal="scale" style={{ padding: 48, textAlign: "center" }}>
+            <p className="mut" style={{ margin: "0 0 12px" }}>
+              {query ? `No topics found matching "${q}"` : "No topics match this filter"}
+            </p>
+            <button className="pill" onClick={() => { setQ(""); setFilter("All"); }}>Clear filters</button>
           </div>
         )}
 
-        {/* ── Bottom CTA ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          style={{
-            marginTop: "48px", padding: "24px 28px", borderRadius: "16px",
-            border: `1px solid rgba(245,158,11,${isDark ? "0.2" : "0.3"})`, background: isDark ? "rgba(245,158,11,0.04)" : "rgba(245,158,11,0.08)",
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            flexWrap: "wrap", gap: "16px",
-          }}
-        >
-          <div>
-            <h3 style={{ fontSize: "17px", fontWeight: 700, color: TEXT1, margin: "0 0 4px", display: "flex", alignItems: "center", gap: "8px" }}>
-              <TrendingUp style={{ width: "18px", height: "18px", color: "#f59e0b" }} />
-              Ready to level up?
-            </h3>
-            <p style={{ fontSize: "13px", color: TEXT2, margin: 0 }}>Your AI tutor is waiting. Pick a topic and start learning.</p>
-          </div>
-          <div style={{ display: "flex", gap: "10px" }}>
-            <Link href="/visualizer">
-              <motion.button
-                whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 18px", borderRadius: "10px", border: "1px solid rgba(245,158,11,0.3)", color: "#f59e0b", background: "transparent", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
-              >
-                <Code2 style={{ width: "14px", height: "14px" }} />
-                Visualize
-              </motion.button>
-            </Link>
-            <Link href="/learn">
-              <motion.button
-                whileHover={{ scale: 1.04, boxShadow: "0 0 20px rgba(245,158,11,0.4)" }} whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 18px", borderRadius: "10px", background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#000", border: "none", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}
-              >
-                <Play style={{ width: "14px", height: "14px" }} />
-                Start Learning
-                <ChevronRight style={{ width: "14px", height: "14px" }} />
-              </motion.button>
-            </Link>
-          </div>
-        </motion.div>
+        {cats.map((c, ci) => {
+          const catDone = c.topics.filter(x => x.score > 0).length;
+          return (
+            <section key={c.category} data-reveal="fade">
+              <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "8px 0 14px", minHeight: 32 }}>
+                <span className="num" style={{ color: "var(--faint)" }}>{pad(ci + 1)}</span>
+                <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: c.color, flex: "none" }} />
+                <h2 className="h tight" style={{ fontSize: 22, fontWeight: 700, lineHeight: 1 }}>{c.category}</h2>
+                <span className="badge count" style={{ background: "var(--well)", color: "var(--mut)", border: "1px solid var(--bd)" }}>{catDone}/{c.topics.length} done</span>
+                <span className="hr" style={{ flex: 1 }} />
+              </div>
+              <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))" }}>
+                {c.shown.map(topic => {
+                  const key = `${c.category}/${topic.name}`;
+                  const subs = SUBTOPICS[topic.name];
+                  const isOpen = open === key;
+                  const wide = isOpen && !!subs;
+                  const done = topic.score > 0;
+                  const [dc, dbg] = DC[topic.difficulty];
+                  let n = 0;
+                  return (
+                    <div key={key} data-reveal className="card card-col lift tp-card" style={{ gridColumn: wide ? "1 / -1" : "auto", borderColor: isOpen ? "#f59e0b" : "var(--bd)" }}>
+                      <button className="tp-head" onClick={() => setOpen(isOpen ? null : key)} aria-expanded={isOpen}>
+                        <span className="h tp-title">{topic.name}</span>
+                        <span className="badge" style={{ background: dbg, color: dc }}>{topic.difficulty}</span>
+                      </button>
 
-      </div>
-    </div>
+                      {done ? (
+                        <div className="push tp-score">
+                          <div className="mono count" style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                            <span style={{ color: "var(--gr)" }}>✓ Done · Score</span><span>{topic.score}%</span>
+                          </div>
+                          <div className="tp-bar"><i style={{ "--w": `${topic.score}%`, background: c.color } as React.CSSProperties} /></div>
+                        </div>
+                      ) : (
+                        <div className="push tp-foot">
+                          <span className="mut count">{subs ? `${subs.length} subtopics` : `${topic.problems.length} problems`}</span>
+                          <Link href="/learn" style={{ fontWeight: 700, padding: "8px 0" }}>▶ Start</Link>
+                        </div>
+                      )}
+
+                      {isOpen && subs && (
+                        <>
+                          <div className="tp-sub">
+                            {groupSubtopics(subs).map(g => (
+                              <div key={g.difficulty} className="tp-group">
+                                <div className="mono tp-ghead" style={{ color: DC[g.difficulty][0] }}>
+                                  <span>{g.difficulty}</span>
+                                  <span className="count" style={{ color: "var(--faint)" }}>{g.items.length}</span>
+                                </div>
+                                <div className="tp-list">
+                                  {g.items.map(sub => {
+                                    n++;
+                                    const idx = pad(n);
+                                    const style = { "--i": n } as React.CSSProperties;
+                                    return hasContent(sub.id) ? (
+                                      <Link key={sub.id} data-reveal="fade" href={`/lesson/${sub.id}`} className="tp-row row-hover" style={style}>
+                                        <span className="num">{idx}</span>
+                                        <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sub.title}</span>
+                                        <span className="tp-dot" title="Lesson content authored" aria-label="Lesson content authored" />
+                                      </Link>
+                                    ) : (
+                                      <div key={sub.id} data-reveal="fade" className="tp-row off" style={style}>
+                                        <span className="num">{idx}</span>
+                                        <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sub.title}</span>
+                                        <span aria-hidden="true" />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="mono" style={{ fontSize: 11, color: "var(--faint)", margin: "12px 0 0", letterSpacing: ".04em" }}>
+                            {subs.length} subtopics · {subs.filter(s => hasContent(s.id)).length} with lessons · <span className="tp-dot" style={{ display: "inline-block", verticalAlign: "middle", marginRight: 4 }} /> lesson authored, click to open
+                          </p>
+                        </>
+                      )}
+
+                      {isOpen && !subs && (
+                        <div className="tp-sub" style={{ gridTemplateColumns: "1fr" }}>
+                          <div className="tp-group">
+                            <div className="mono tp-ghead" style={{ color: "var(--mut)" }}>
+                              <span>Problems</span><span style={{ color: "var(--faint)", letterSpacing: 0, textTransform: "none" }}>subtopics coming soon</span>
+                            </div>
+                            <div className="tp-list">
+                              {topic.problems.map((p, i) => (
+                                <Link key={p} data-reveal="fade" href="/learn" className="tp-prob row-hover" style={{ "--i": i + 1 } as React.CSSProperties}>
+                                  <span className="num">{pad(i + 1)}</span>
+                                  <span>{p}</span>
+                                  <span className="mut" aria-hidden="true" style={{ justifySelf: "center" }}>↗</span>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+
+        <div className="card" data-reveal="scale" style={{ padding: 28, display: "flex", flexWrap: "wrap", gap: 18, justifyContent: "space-between", alignItems: "center", borderColor: "var(--bgold)", background: "var(--tgold)" }}>
+          <div>
+            <div className="h tight" style={{ fontSize: 24, fontWeight: 700 }}>Ready to level up?</div>
+            <div className="mut">Your AI tutor is waiting. Pick a topic and start learning.</div>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Link className="ghost" href="/visualizer">Visualize</Link>
+            <Link className="btn" href="/learn">Start Learning ›</Link>
+          </div>
+        </div>
+      </main>
+    </PageShell>
   );
 }

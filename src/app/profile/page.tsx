@@ -1,43 +1,20 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "@/lib/fakeAuth";
-// import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { User, Save, CheckCircle2, Mail, IdCard } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import { useTheme } from "@/context/ThemeContext";
+import Link from "next/link";
+import PageShell from "@/components/layout/PageShell";
+import { useSession, signOut } from "@/lib/fakeAuth";
 import { useProfileName } from "@/lib/useProfileName";
 
-const inputStyle = (isDark: boolean): React.CSSProperties => ({
-  width: "100%",
-  padding: "11px 14px",
-  background: isDark ? "rgba(255,255,255,0.05)" : "#f8f9fb",
-  border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "#e5e7eb"}`,
-  borderRadius: "10px",
-  fontSize: "0.875rem",
-  color: isDark ? "#f0f4ff" : "#111827",
-  outline: "none",
-  transition: "border-color 0.2s, box-shadow 0.2s",
-  boxSizing: "border-box",
-});
+const label: React.CSSProperties = { display: "block", fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--mut)", marginBottom: 8 };
+const help: React.CSSProperties = { fontSize: 13, marginTop: 8, minHeight: 20 };
 
 export default function ProfilePage() {
-  const { isDark } = useTheme();
   const { data: session, status } = useSession();
-  // const router = useRouter();
   const { name: profileName, updateName } = useProfileName();
 
   const [displayName, setDisplayName] = useState("");
   const [saved, setSaved] = useState(false);
-
-  const BG    = isDark ? "#070d1b" : "#f4f6f9";
-  const CARD  = isDark ? "rgba(11,19,38,0.95)" : "rgba(255,255,255,0.97)";
-  const BORDER = isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.09)";
-  const TEXT1 = isDark ? "#f0f4ff" : "#0f172a";
-  const TEXT2 = isDark ? "#7d8ba3" : "#64748b";
-
-  // Auth check removed — always logged in for demo
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -55,139 +32,88 @@ export default function ProfilePage() {
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const initials = displayName
+  const email = session?.user?.email ?? "";
+  const shown = profileName || session?.user?.name || "";
+  const initials = shown
     .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
+    .filter(Boolean)
+    .map(w => w[0])
     .join("")
+    .slice(0, 2)
     .toUpperCase() || "?";
 
   if (status === "loading") {
     return (
-      <div style={{ minHeight: "100vh", background: BG, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ color: TEXT2, fontSize: "14px" }}>Loading…</div>
-      </div>
+      <PageShell className="pg-profile">
+        <main className="wrap" style={{ maxWidth: 720, paddingTop: 56, display: "flex", flexDirection: "column", gap: 18 }} aria-busy="true" aria-label="Loading profile">
+          <div className="skel" style={{ height: 44, width: 280 }} />
+          <div className="skel" style={{ height: 120, borderRadius: 14 }} />
+          <div className="skel" style={{ height: 300, borderRadius: 14 }} />
+        </main>
+      </PageShell>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: BG, color: TEXT1 }}>
-      <Navbar />
-      <div style={{ height: "88px" }} />
+    <PageShell className="pg-profile">
+      <main className="wrap stagger" style={{ maxWidth: 720, paddingTop: 56, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div data-reveal>
+          <div className="eyebrow">Account</div>
+          <h1 className="h tight" style={{ fontSize: 44, fontWeight: 800, lineHeight: 1.05 }}>Profile <span className="grad">Settings</span></h1>
+          <p className="mut" style={{ margin: "8px 0 0" }}>Manage your display name and account info.</p>
+        </div>
 
-      <div style={{ maxWidth: "640px", margin: "0 auto", padding: "36px 24px 64px" }}>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-
-          {/* Page header */}
-          <div style={{ marginBottom: "28px" }}>
-            <h1 style={{ fontSize: "22px", fontWeight: 900, margin: "0 0 4px", color: TEXT1 }}>Profile Settings</h1>
-            <p style={{ fontSize: "14px", color: TEXT2, margin: 0 }}>Manage your display name and account info</p>
+        <div className="card" data-reveal style={{ padding: 24, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
+          <div aria-hidden="true" data-reveal="scale" style={{ width: 72, height: 72, flex: "none", borderRadius: "50%", background: "linear-gradient(135deg,#ffd27a,#f59e0b)", color: "#060913", fontWeight: 800, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", "--d": ".15s" } as React.CSSProperties}>
+            {initials}
           </div>
-
-          {/* Avatar preview card */}
-          <div style={{ padding: "24px", borderRadius: "16px", background: CARD, border: `1px solid ${BORDER}`, marginBottom: "20px", display: "flex", alignItems: "center", gap: "18px" }}>
-            <div style={{
-              width: "68px", height: "68px", borderRadius: "999px", flexShrink: 0,
-              background: "linear-gradient(135deg, #f59e0b, #d97706)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "22px", fontWeight: 900, color: "#000",
-              border: "3px solid rgba(245,158,11,0.3)",
-            }}>
-              {initials}
-            </div>
-            <div>
-              <div style={{ fontSize: "17px", fontWeight: 700, color: TEXT1 }}>{displayName || "—"}</div>
-              <div style={{ fontSize: "13px", color: TEXT2, marginTop: "2px" }}>{session?.user?.email}</div>
-              <div style={{ fontSize: "11px", color: "#f59e0b", marginTop: "4px", display: "flex", alignItems: "center", gap: "4px" }}>
-                <User style={{ width: "11px", height: "11px" }} />
-                DSARunway Member
-              </div>
-            </div>
+          <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+            <div className="h" style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{shown || " "}</div>
+            <div className="mut" style={{ overflowWrap: "anywhere", marginTop: 4 }}>{email || " "}</div>
           </div>
+          <span className="badge" style={{ background: "var(--tgold)", color: "var(--gt)", border: "1px solid var(--bgold)" }}>DSARunway Member</span>
+        </div>
 
-          {/* Edit form */}
-          <div style={{ padding: "24px", borderRadius: "16px", background: CARD, border: `1px solid ${BORDER}` }}>
-            <h2 style={{ fontSize: "14px", fontWeight: 700, color: TEXT2, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "20px", marginTop: 0 }}>
-              Edit Info
-            </h2>
-
-            <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-
-              {/* Display Name */}
-              <div>
-                <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", fontWeight: 600, color: TEXT1, marginBottom: "8px" }}>
-                  <IdCard style={{ width: "14px", height: "14px", color: "#f59e0b" }} />
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Enter your name"
-                  required
-                  style={inputStyle(isDark)}
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "#f59e0b";
-                    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(245,158,11,0.12)";
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = isDark ? "rgba(255,255,255,0.1)" : "#e5e7eb";
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
-                />
-                <p style={{ fontSize: "11px", color: TEXT2, marginTop: "6px", marginBottom: 0 }}>
-                  This name appears on your dashboard and navbar.
-                </p>
-              </div>
-
-              {/* Email (read-only) */}
-              <div>
-                <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", fontWeight: 600, color: TEXT1, marginBottom: "8px" }}>
-                  <Mail style={{ width: "14px", height: "14px", color: "#8b5cf6" }} />
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={session?.user?.email || ""}
-                  readOnly
-                  style={{ ...inputStyle(isDark), opacity: 0.6, cursor: "not-allowed" }}
-                />
-                <p style={{ fontSize: "11px", color: TEXT2, marginTop: "6px", marginBottom: 0 }}>
-                  Email is managed by your sign-in provider and cannot be changed here.
-                </p>
-              </div>
-
-              {/* Save button */}
-              <motion.button
-                type="submit"
-                whileHover={{ scale: 1.02, boxShadow: "0 0 20px rgba(245,158,11,0.3)" }}
-                whileTap={{ scale: 0.98 }}
-                style={{
-                  display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                  padding: "12px 24px", borderRadius: "10px", border: "none", cursor: "pointer",
-                  background: saved ? "#10b981" : "linear-gradient(135deg, #f59e0b, #d97706)",
-                  color: "#000", fontWeight: 700, fontSize: "14px",
-                  transition: "background 0.3s",
-                  marginTop: "4px",
-                }}
-              >
-                {saved ? (
-                  <>
-                    <CheckCircle2 style={{ width: "16px", height: "16px" }} />
-                    Saved!
-                  </>
-                ) : (
-                  <>
-                    <Save style={{ width: "16px", height: "16px" }} />
-                    Save Changes
-                  </>
-                )}
-              </motion.button>
-            </form>
+        <form onSubmit={handleSave} className="card" data-reveal style={{ padding: 24, display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 24, paddingBottom: 12, borderBottom: "1px solid var(--bd)" }}>
+            <div className="h" style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em" }}>Edit info</div>
+            <span className="mono" style={{ fontSize: 11, color: "var(--faint)", letterSpacing: ".1em", textTransform: "uppercase" }}>2 fields</span>
           </div>
+          <div>
+            <label htmlFor="pf-name" style={label}>Display Name</label>
+            <input id="pf-name" className="inp" value={displayName} onChange={e => setDisplayName(e.target.value)} required
+              placeholder="Your name" autoComplete="name" aria-describedby="pf-name-help" />
+            <div id="pf-name-help" className="mut" style={help}>This name appears on your dashboard and navbar.</div>
+          </div>
+          <div>
+            <label htmlFor="pf-email" style={label}>Email</label>
+            <input id="pf-email" className="inp" value={email} readOnly aria-describedby="pf-email-help" style={{ opacity: 0.6, cursor: "not-allowed" }} />
+            <div id="pf-email-help" className="mut" style={help}>Email is managed by your sign-in provider and cannot be changed here.</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <button type="submit" className="btn" style={{ minWidth: 160, background: saved ? "#34c98a" : "#f59e0b", transition: "background .3s, transform .2s, box-shadow .2s" }}>
+              {saved ? (
+                <>
+                  <svg key="saved" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  Saved
+                </>
+              ) : "Save Changes"}
+            </button>
+            <span className="mono mut" style={{ fontSize: 12, minHeight: 20 }}>{saved ? "Display name updated." : " "}</span>
+          </div>
+          <span className="sr-only" role="status">{saved ? "Saved" : ""}</span>
+        </form>
 
-        </motion.div>
-      </div>
-    </div>
+        <div className="card" data-reveal style={{ padding: "20px 24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div>
+            <div style={{ fontWeight: 600 }}>Sign Out</div>
+            <div className="mut" style={{ fontSize: 13, marginTop: 2 }}>End this session on this device.</div>
+          </div>
+          <Link className="ghost" href="/login" onClick={() => signOut()} style={{ color: "var(--rd)", borderColor: "var(--rd)", minWidth: 160 }}>Sign Out</Link>
+        </div>
+      </main>
+    </PageShell>
   );
 }

@@ -1,0 +1,64 @@
+/* Visualizer-only styles. Every selector is scoped under .pg-visualizer. */
+.pg-visualizer .card { min-width: auto; }
+.pg-visualizer .card.lift[data-reveal].in:hover { transform: translateY(-3px); }
+
+/* ─── Tab cards: equal height, dot + title on one line, description pinned ─── */
+.pg-visualizer .tab-card { padding: 16px 18px; text-align: left; gap: 6px; cursor: pointer; }
+.pg-visualizer .tab-head { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.pg-visualizer .tab-idx { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-left: auto; }
+
+/* ─── Controls row: everything on one 40px line ─── */
+.pg-visualizer .ctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 20px; border-bottom: 1px solid var(--bd); }
+.pg-visualizer .ctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pg-visualizer .ctl .pill { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
+.pg-visualizer .go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; padding: 0 18px; border-radius: 10px; border: 0;
+  background: #f59e0b; color: #060913; font-weight: 700; font-size: 13px;
+  transition: transform .2s, box-shadow .2s;
+}
+.pg-visualizer .go:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(245, 158, 11, .8); }
+.pg-visualizer .go:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.pg-visualizer .status { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--bd); background: var(--pan2); font-size: 12px; color: var(--mut2); white-space: nowrap; }
+.pg-visualizer .ll-val {
+  width: 84px; height: 40px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--bd2); background: var(--pan); color: var(--tx); font-size: 13px;
+}
+.pg-visualizer .ll-val:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+.pg-visualizer .sm { transition: all .3s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* ─── Stage: re-keyed per tab so the "img" reveal replays; children pop in ─── */
+.pg-visualizer .stage { min-height: 380px; display: flex; align-items: center; justify-content: center; padding: 36px 22px; overflow-x: auto; }
+.pg-visualizer .viz-pop { animation: pg-viz-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
+.pg-visualizer .viz-bar { transform-origin: bottom; animation: pg-viz-grow .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0s); }
+.pg-visualizer .viz-g { transform-box: fill-box; transform-origin: center; animation: pg-viz-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
+.pg-visualizer .viz-edge { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0s); }
+
+/* Linked list node: pop in when added, red delete badge on hover/focus. */
+.pg-visualizer .ll-node { position: relative; animation: pg-viz-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
+.pg-visualizer .ll-del {
+  position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%;
+  border: 0; background: var(--rd); color: #fff; font-size: 13px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .2s;
+}
+.pg-visualizer .ll-node:hover .ll-del,
+.pg-visualizer .ll-del:focus-visible { opacity: 1; }
+
+/* ─── Footer: order chips pop in, legend on one line ─── */
+.pg-visualizer .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 12px 20px; border-top: 1px solid var(--bd); font-size: 13px; min-height: 56px; }
+.pg-visualizer .chip {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 26px; padding: 0 8px;
+  border-radius: 8px; background: var(--tgr); color: var(--gr); border: 1px solid var(--bgr); font-size: 12px;
+  animation: pg-viz-pop .35s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+.pg-visualizer .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.pg-visualizer .legend > span { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; }
+
+/* ─── Complexity cards ─── */
+.pg-visualizer .cx { padding: 18px 20px; gap: 10px; }
+.pg-visualizer .cx-row { display: grid; grid-template-columns: 2ch 1fr; gap: 10px; align-items: center; min-height: 28px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.pg-visualizer .cx-row:last-child { border-bottom: 0; }
+
+@keyframes pg-viz-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes pg-viz-grow { from { opacity: 0; transform: scaleY(0); } }

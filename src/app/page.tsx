@@ -1,670 +1,506 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
-import { useTheme } from "@/context/ThemeContext";
-import {
-  Brain, Code2, Zap, Users, Star, ArrowRight, ChevronRight,
-  GitBranch, Layers, BarChart3, Play, Upload,
-  BookOpen, Target, TrendingUp, Award, Sparkles, Bot,
-  Instagram, Twitter, Linkedin, Youtube
-} from "lucide-react";
+import type { CSSProperties } from "react";
+import PageShell, { type Blob } from "@/components/layout/PageShell";
+import Counter from "./Counter";
+import "./landing.css";
 
-gsap.registerPlugin(ScrollTrigger);
+/* ─── Static design data (Main.dc.html) ─────────────────────────────────── */
 
-const AGENTS = [
-  { name: "Orchestrator", color: "#f59e0b", desc: "Routes & coordinates all agents" },
-  { name: "Teacher", color: "#8b5cf6", desc: "Delivers DSA content" },
-  { name: "Assessment", color: "#06b6d4", desc: "Evaluates understanding" },
-  { name: "Feedback", color: "#10b981", desc: "Explains mistakes" },
-  { name: "Learning Path", color: "#ec4899", desc: "Recommends next topics" },
+const BLOBS: Blob[] = [
+  { color: "#f59e0b", size: 520, opacity: 0.28, style: { left: -160, top: -200 } },
+  { color: "#6d4dff", size: 560, opacity: 0.3, style: { right: -180, top: 40, animationDelay: "-6s" } },
+  { color: "#12b5d6", size: 420, opacity: 0.2, style: { left: "38%", top: 360, animationDelay: "-3s" } },
 ];
+
+const PHRASE = "DEF BINARY_SEARCH(NUMS, TARGET):";
+const KEY_ROWS = ([["1234567890", 0], ["QWERTYUIOP", 24], ["ASDFGHJKL", 48], ["ZXCVBNM", 76]] as const).map(([chars, pad]) => ({
+  pad,
+  keys: chars.split("").map(ch => {
+    const i = PHRASE.indexOf(ch);
+    return { ch, an: i >= 0 ? "lp-press" : "none", dl: i >= 0 ? +(i * 0.14).toFixed(2) : 0 };
+  }),
+}));
+
+const BARS = [22, 34, 45, 52, 64, 75, 88, 100].map((h, i) => ({
+  h,
+  s: [2.6, 0.5, 1.6, 0.4, 1.2, 0.3, 0.9, 0.55][i],
+  dl: +(i * 0.18).toFixed(2),
+}));
+
+const PILLS_A = ["Basics", "Pattern Printing", "Arrays", "Basic Sorting", "Strings", "Recursion", "Binary Search", "Bit Manipulation", "Linked Lists", "Stacks", "Queues", "Deque", "Binary Trees", "Binary Search Tree", "AVL Trees"];
+const PILLS_B = ["Heaps", "Tries", "BFS / DFS", "Shortest Path", "Topological Sort", "MST", "Sorting", "Searching", "Sliding Window & Two Pointer", "Divide & Conquer", "Greedy", "Dynamic Programming", "Backtracking", "Segment Trees", "Hashing"];
 
 const FEATURES = [
-  { icon: Brain, title: "Multi-Agent AI Architecture", desc: "5 specialized agents — Teacher, Assessment, Feedback, Learning Path & Orchestrator — collaborate to deliver structured DSA tutoring.", color: "#f59e0b" },
-  { icon: GitBranch, title: "Live DSA Visualizations", desc: "Watch algorithms execute step-by-step with animated linked lists, trees, graphs, and sorting algorithms.", color: "#8b5cf6" },
-  { icon: Upload, title: "Multimodal Input", desc: "Upload handwritten solutions, diagrams, PDFs. Talk to your tutor via voice. Get instant structured feedback.", color: "#06b6d4" },
-  { icon: Target, title: "RAG-Powered Accuracy", desc: "Retrieval-Augmented Generation ensures every response is grounded in your DSA syllabus — zero hallucinations.", color: "#10b981" },
-  { icon: TrendingUp, title: "Persistent Learner Profile", desc: "Tracks mastery levels, recurring mistakes, and conceptual gaps across sessions for true personalization.", color: "#ec4899" },
-  { icon: Zap, title: "Socratic Teaching Style", desc: "Guides with questions instead of giving answers. Encourages deep reasoning and problem-solving skills.", color: "#f59e0b" },
+  { t: "Multi-Agent AI Architecture", p: "5 specialized agents — Teacher, Assessment, Feedback, Learning Path & Orchestrator — collaborate to deliver structured DSA tutoring.", c: "#f59e0b", bg: "var(--tgold)", d: "M12 3a4 4 0 0 0-4 4v1a4 4 0 0 0-2 7 4 4 0 0 0 6 4 4 4 0 0 0 6-4 4 4 0 0 0-2-7V7a4 4 0 0 0-4-4zM12 3v16" },
+  { t: "Live DSA Visualizations", p: "Watch algorithms execute step-by-step with animated linked lists, trees, graphs, and sorting algorithms.", c: "var(--vi)", bg: "var(--tvi)", d: "M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a9 9 0 0 1-9 9" },
+  { t: "Multimodal Input", p: "Upload handwritten solutions, diagrams, PDFs. Talk to your tutor via voice. Get instant structured feedback.", c: "var(--cy)", bg: "var(--tcy)", d: "M12 16V4M7 9l5-5 5 5M4 20h16" },
+  { t: "RAG-Powered Accuracy", p: "Retrieval-Augmented Generation keeps every response grounded in your DSA syllabus and its authored lessons.", c: "var(--gr)", bg: "var(--tgr)", d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11v2" },
+  { t: "Persistent Learner Profile", p: "Tracks mastery levels, recurring mistakes, and conceptual gaps across sessions for true personalization.", c: "var(--pk)", bg: "var(--tpk)", d: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+  { t: "Socratic Teaching Style", p: "Guides with questions instead of giving answers. Encourages deep reasoning and problem-solving skills.", c: "#f59e0b", bg: "var(--tgold)", d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z" },
 ];
 
-const TOPICS = ["Arrays", "Linked Lists", "Stacks", "Queues", "Trees", "Graphs", "Heaps", "Hashing", "Sorting", "Searching", "Dynamic Programming", "Recursion", "Backtracking", "Greedy", "Divide & Conquer", "Bit Manipulation"];
-
-const STATS = [
-  { value: "5", label: "AI Agents" },
-  { value: "20+", label: "DSA Topics" },
-  { value: "100%", label: "Curriculum Aligned" },
-  { value: "∞", label: "Personalized" },
+const AGENTS = [
+  { n: "Orchestrator", p: "Routes & coordinates all agents", c: "#f59e0b" },
+  { n: "Teacher", p: "Delivers DSA content", c: "var(--vi)" },
+  { n: "Assessment", p: "Evaluates understanding", c: "var(--cy)" },
+  { n: "Feedback", p: "Explains mistakes", c: "var(--gr)" },
+  { n: "Learning Path", p: "Recommends next topics", c: "var(--pk)" },
 ];
 
-const STAT_CARDS = [
-  { value: "5", label: "Specialized AI Agents", icon: Bot },
-  { value: "20+", label: "DSA Topics Covered", icon: BookOpen },
-  { value: "100%", label: "Curriculum Aligned", icon: Award },
-  { value: "∞", label: "Personalized Sessions", icon: Sparkles },
+const ORBIT = [
+  { label: "Teacher", bg: "var(--tvi)", c: "var(--vi)", pos: { left: "50%", top: -34, marginLeft: -34 } },
+  { label: "Assess", bg: "var(--tcy)", c: "var(--cy)", pos: { top: "50%", right: -34, marginTop: -34 } },
+  { label: "Feedback", bg: "var(--tgr)", c: "var(--gr)", pos: { left: "50%", bottom: -34, marginLeft: -34 } },
+  { label: "Path", bg: "var(--tpk)", c: "var(--pk)", pos: { top: "50%", left: -34, marginTop: -34 } },
+] satisfies { label: string; bg: string; c: string; pos: CSSProperties }[];
+
+/* Real platform counts: 13 topics / 261 subtopics / 249 lessons / 4 visualizers / 4 languages. */
+const STATS: { n: number; label: string; sub: string }[] = [
+  { n: 5, label: "Specialized AI Agents", sub: "Teacher · Assess · Feedback · Path · Orchestrator" },
+  { n: 13, label: "DSA Topics", sub: "261 subtopics" },
+  { n: 249, label: "Authored Lessons", sub: "RAG-grounded" },
+  { n: 4, label: "Visualizers", sub: "Lists · Trees · Graphs · Sorting" },
+  { n: 4, label: "Compiler Languages", sub: "C++ · Python · Java · JS" },
 ];
 
-const PARTICLE_XS = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95, 10, 20, 30, 40, 50];
+const LANGS = [
+  { t: "C++", bg: "#12203a", c: "#8fc0f0" },
+  { t: "Python", bg: "#2a2610", c: "#ffd343" },
+  { t: "Java", bg: "#2d1d0c", c: "#f89820" },
+  { t: "JavaScript", bg: "#2a2a0c", c: "#f7df1e" },
+];
 
-function FloatingParticle({ delay, x }: { delay: number; x: number }) {
+/* Numbered "what you get" index shown beside the curriculum. */
+const INDEX = [
+  { k: "Topics", v: "13", d: "Basics through Dynamic Programming, in syllabus order" },
+  { k: "Subtopics", v: "261", d: "Each with a lesson, examples and checks" },
+  { k: "Authored lessons", v: "249", d: "Written for the syllabus, cited by the tutor" },
+  { k: "Visualizers", v: "4", d: "Linked lists, trees, graphs, sorting" },
+  { k: "Compiler languages", v: "4", d: "C++, Python, Java, JavaScript on cloud VMs" },
+];
+
+const TOKENS = [
+  { text: "O(log n)", style: { left: "5%", top: 186 } },
+  { text: "head.next", style: { right: "6%", top: 146, animationDelay: "-2s" } },
+  { text: "while low <= high", style: { left: "9%", top: 366, animationDelay: "-4s" } },
+  { text: "BFS → queue", style: { right: "9%", top: 346, animationDelay: "-1s" } },
+] satisfies { text: string; style: CSSProperties }[];
+
+const LL_VALUES = [12, 8, 23, 5, 17];
+
+const BFS_NODES = [
+  ["A", 160, 34], ["B", 96, 84], ["C", 224, 84], ["D", 56, 140], ["E", 130, 140], ["F", 190, 140], ["G", 264, 140],
+] as const;
+
+const REELS = [
+  { t: "Linked List traversal", s: "Node traversal & pointer manipulation · O(n)" },
+  { t: "Graph BFS", s: "Level-by-level from A · O(V + E)" },
+  { t: "Sorting", s: "Bubble / Selection / Insertion · O(n²)" },
+];
+
+/* ─── Small style helpers ───────────────────────────────────────────────── */
+
+const H2: CSSProperties = { fontSize: "clamp(32px,4vw,52px)", fontWeight: 700, marginTop: 10, letterSpacing: "-0.035em", lineHeight: 1.04 };
+const LEAD: CSSProperties = { margin: "14px 0 0", maxWidth: "56ch" };
+const STRIP_LIGHT: CSSProperties = {
+  width: 16,
+  background: "radial-gradient(circle at 50% 8px,#7fe3ff 0 6px,transparent 7px) 0 0/16px 70px",
+  filter: "drop-shadow(0 0 10px var(--cy))",
+};
+const LOOP_LABEL: CSSProperties = { position: "absolute", left: 12, top: 10, fontSize: 11, color: "var(--mut)" };
+const LINE_NO: CSSProperties = { color: "var(--faint)", marginRight: 16 };
+const KW = { color: "#c586c0" };
+const FN = { color: "#dcdcaa" };
+const NUM = { color: "#b5cea8" };
+const PILL_LINK: CSSProperties = {
+  height: 44, display: "inline-flex", alignItems: "center", padding: "0 20px", borderRadius: 10,
+  border: "1px solid var(--bd)", background: "var(--pan)", color: "var(--tx)", fontWeight: 500, whiteSpace: "nowrap", fontSize: 14,
+};
+const MARQ_MASK = "linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)";
+const RUNWAY_MASK = "linear-gradient(to top,#000 35%,transparent 96%)";
+const D = (s: number) => ({ "--d": `${s}s` } as CSSProperties);
+
+function Logo() {
   return (
-    <motion.div
-      style={{ position: "absolute", width: "2px", height: "2px", borderRadius: "50%", background: "#06b6d4", left: `${x}%`, bottom: 0 }}
-      animate={{ y: [0, -600], opacity: [0, 0.6, 0], scale: [0, 1.5, 0] }}
-      transition={{ duration: 6 + (x % 4), delay, repeat: Infinity, ease: "easeOut" }}
-    />
+    <Link href="/" className="serif" style={{ fontWeight: 700, fontSize: 17, color: "var(--tx)" }}>
+      DSA<span style={{ color: "#f59e0b" }}>Runway</span>
+    </Link>
   );
 }
 
-function LinkedListAnimation() {
-  const nodes = ["12", "→", "8", "→", "23", "→", "5", "→", "null"];
+function ReelCaption({ t, s }: { t: string; s: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap", justifyContent: "center" }}>
-      {nodes.map((n, i) => (
-        <motion.div key={i} initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.15, duration: 0.4 }}>
-          {n === "→" || n === "null" ? (
-            <span style={{ color: "#f59e0b", fontSize: "13px", fontFamily: "monospace", fontWeight: 700 }}>{n}</span>
-          ) : (
-            <div style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #f59e0b", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(245,158,11,0.1)", color: "#f59e0b", fontSize: "12px", fontFamily: "monospace", fontWeight: 700, boxShadow: "0 0 10px rgba(245,158,11,0.35)" }}>
-              {n}
-            </div>
-          )}
-        </motion.div>
-      ))}
+    <div style={{ padding: "14px 6px 4px", display: "flex", flexDirection: "column", gap: 2 }}>
+      <div className="h" style={{ fontSize: 18, fontWeight: 600 }}>{t}</div>
+      <div className="mut mono" style={{ fontSize: 12 }}>{s}</div>
     </div>
   );
 }
 
-function GraphAnimation() {
-  const nodes = [{ id: "A", x: 50, y: 20 }, { id: "B", x: 20, y: 65 }, { id: "C", x: 80, y: 65 }, { id: "D", x: 50, y: 90 }];
-  const edges = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["B", "C"]];
-  return (
-    <svg viewBox="0 0 100 100" style={{ width: "120px", height: "120px" }}>
-      {edges.map(([a, b], i) => {
-        const from = nodes.find(n => n.id === a)!;
-        const to = nodes.find(n => n.id === b)!;
-        return <motion.line key={i} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="#f59e0b" strokeWidth="1.5" strokeOpacity="0.5" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: i * 0.2 + 0.5, duration: 0.5 }} />;
-      })}
-      {nodes.map((node, i) => (
-        <motion.g key={node.id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.15, type: "spring", stiffness: 200 }}>
-          <circle cx={node.x} cy={node.y} r="8" fill="#f59e0b" fillOpacity="0.15" stroke="#f59e0b" strokeWidth="1.5" />
-          <text x={node.x} y={node.y + 1} textAnchor="middle" dominantBaseline="middle" fill="#f59e0b" fontSize="6" fontWeight="bold" fontFamily="monospace">{node.id}</text>
-        </motion.g>
-      ))}
-    </svg>
-  );
-}
-
-const W = { maxWidth: "1152px", margin: "0 auto", padding: "0 24px" } as const;
-
 export default function LandingPage() {
-  const featuresRef = useRef<HTMLDivElement>(null);
-  const [activeAgent, setActiveAgent] = useState(0);
-  const { scrollYProgress } = useScroll();
-  const yHero = useTransform(scrollYProgress, [0, 0.3], [0, -60]);
-  const { isDark } = useTheme();
-
-  /* ── Theme tokens ── */
-  const PAGE_BG  = isDark ? "#020b18"               : "#f4f6fa";
-  const CARD_BG  = isDark ? "rgba(3,14,30,0.95)"    : "rgba(255,255,255,0.97)";
-  const BORDER   = isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.09)";
-  const TEXT1    = isDark ? "#fff"                   : "#0f172a";
-  const TEXT2    = isDark ? "#64748b"                : "#475569";
-  const TEXT3    = isDark ? "#94a3b8"                : "#64748b";
-  const SECT_BG  = isDark ? "rgba(3,14,30,0.6)"     : "rgba(241,245,249,0.8)";
-  const DIVIDER  = isDark ? "rgba(6,182,212,0.08)"  : "rgba(6,182,212,0.15)";
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".feature-card", { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: featuresRef.current, start: "top 80%" } });
-      gsap.fromTo(".stat-card", { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.5, ease: "power3.out", scrollTrigger: { trigger: ".stats-section", start: "top 85%" } });
-    });
-    const iv = setInterval(() => setActiveAgent(p => (p + 1) % AGENTS.length), 2000);
-    return () => { ctx.revert(); clearInterval(iv); };
-  }, []);
-
   return (
-    <div style={{ minHeight: "100vh", background: PAGE_BG, color: TEXT1, overflowX: "hidden", transition: "background 0.3s ease, color 0.3s ease" }}>
-      <Navbar />
+    <PageShell blobs={BLOBS} className="pg-landing">
+      {/* ── Hero ── */}
+      <div style={{ position: "relative" }}>
+        <div aria-hidden="true" className="stars" />
+        {TOKENS.map((t, i) => (
+          <span key={t.text} aria-hidden="true" className="tok mono" data-reveal="fade" style={{ ...t.style, ...D(0.5 + i * 0.1) }}>{t.text}</span>
+        ))}
 
-      {/* ════════════════════════════════════ HERO ════════════════════════════════════ */}
-      <motion.section
-        style={{ y: yHero, position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}
-      >
-        {/* ── Gradient glow background (NextGen.ai style) ── */}
-        <div style={{ position: "absolute", inset: 0, pointerEvents: "none",
-          background: "radial-gradient(ellipse 80% 60% at 0% 70%, rgba(6,182,212,0.14) 0%, transparent 50%), radial-gradient(ellipse 70% 70% at 90% 15%, rgba(139,92,246,0.2) 0%, transparent 55%), radial-gradient(ellipse 60% 60% at 55% 100%, rgba(6,80,160,0.1) 0%, transparent 60%)"
-        }}/>
-        {/* ── Subtle grid overlay ── */}
-        <div style={{ position: "absolute", inset: 0, pointerEvents: "none",
-          backgroundImage: isDark
-            ? "linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px)"
-            : "linear-gradient(rgba(0,0,0,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.04) 1px,transparent 1px)",
-          backgroundSize: "60px 60px"
-        }}/>
-        {/* ── Rising particles ── */}
-        <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
-          {PARTICLE_XS.map((x, i) => <FloatingParticle key={i} delay={i * 0.4} x={x} />)}
+        <section className="wrap stagger" style={{ textAlign: "center", paddingTop: 72, display: "flex", flexDirection: "column", alignItems: "center", gap: 22, zIndex: 2 }}>
+          <div data-reveal className="badge" style={{ height: 32, padding: "0 14px", gap: 10, border: "1px solid var(--bd2)", borderRadius: 999, fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--mut2)", background: "rgba(18,181,214,.08)" }}>
+            <span className="lp-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--gr)" }} />
+            AI-Powered DSA Tutoring — Now Live
+          </div>
+          <h1 data-reveal className="h" style={{ fontSize: "clamp(48px,7.4vw,112px)", fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.045em" }}>
+            Your Smart<br /><span className="grad">Learning</span> <em style={{ fontWeight: 600 }}>Companion</em>
+          </h1>
+          <p data-reveal className="mut" style={{ margin: 0, fontSize: 19, maxWidth: "58ch", textWrap: "balance" }}>
+            Practice DSA with an AI tutor that teaches like a mentor — Socratic questioning, live visualizations, and personalized learning paths.
+          </p>
+          <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+            <Link className="btn" href="/learn">
+              Start Free Session{" "}
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </Link>
+            <Link className="ghost" href="/visualizer">See Visualizer</Link>
+          </div>
+        </section>
+
+        {/* Runway */}
+        <div aria-hidden="true" data-theme="dark" data-reveal="fade" style={{ ...D(0.3), position: "relative", height: 420, marginTop: -10, perspective: 520, overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 118, height: 2, background: "linear-gradient(90deg,transparent,#f59e0b,transparent)", boxShadow: "0 0 80px 30px rgba(245,158,11,.35)" }} />
+          <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1100, height: 900, marginLeft: -550, transform: "rotateX(74deg)", transformOrigin: "50% 100%", overflow: "hidden", background: "linear-gradient(to top,#0d1430,var(--pan2))", WebkitMaskImage: RUNWAY_MASK, maskImage: RUNWAY_MASK }}>
+            <div className="strip" style={{ left: 0, right: 0, background: "repeating-linear-gradient(to bottom,rgba(92,200,232,.14) 0 2px,transparent 2px 140px)" }} />
+            <div className="strip" style={{ left: "50%", width: 14, marginLeft: -7, background: "repeating-linear-gradient(to bottom,#f59e0b 0 70px,transparent 70px 140px)", boxShadow: "0 0 30px #f59e0b" }} />
+            <div className="strip" style={{ left: 60, ...STRIP_LIGHT }} />
+            <div className="strip" style={{ right: 60, ...STRIP_LIGHT }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, left: 120, width: 3, background: "var(--bd2)" }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, right: 120, width: 3, background: "var(--bd2)" }} />
+          </div>
+          <div className="jet" />
+          <div className="mono" style={{ position: "absolute", left: "50%", bottom: 18, transform: "translateX(-50%)", fontSize: 11, letterSpacing: ".3em", color: "var(--mut)" }}>CLEARED FOR TAKEOFF</div>
+        </div>
+      </div>
+
+      {/* ── Stats strip ── */}
+      <section className="wrap" style={{ marginTop: 8, zIndex: 2 }}>
+        <div data-reveal className="stats stagger">
+          {STATS.map(s => (
+            <div key={s.label} className="stat" data-reveal="fade">
+              <div className="h count tight" style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "baseline", gap: 2 }}>
+                <Counter to={s.n} className="grad" />
+              </div>
+              <div style={{ fontWeight: 600, marginTop: 10 }}>{s.label}</div>
+              <div className="mono" style={{ fontSize: 11, color: "var(--faint)", marginTop: 4, letterSpacing: ".02em" }}>{s.sub}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Compiler ── */}
+      <section className="wrap sec" style={{ display: "flex", flexWrap: "wrap", gap: "40px 48px", alignItems: "center" }}>
+        <div className="stagger" style={{ flex: "1 1 380px", minWidth: 0 }}>
+          <div data-reveal className="eyebrow">In-browser compiler</div>
+          <h2 data-reveal className="h" style={H2}>Type it. Run it. <span className="grad">Understand it.</span></h2>
+          <p data-reveal className="mut" style={{ ...LEAD, maxWidth: "50ch" }}>
+            A VS Code-style playground with C++, Python, Java and JavaScript. Code runs on real cloud VMs, the terminal takes real commands, and a static estimate reads your time and space complexity.
+          </p>
+          <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "22px 0 24px" }}>
+            {LANGS.map(l => (
+              <span key={l.t} className="badge" style={{ background: l.bg, color: l.c }}>{l.t}</span>
+            ))}
+            <span className="badge" style={{ border: "1px solid var(--bd)", color: "var(--mut)" }}>4 languages</span>
+          </div>
+          <div data-reveal>
+            <Link className="ghost" href="/learn">Open the workspace →</Link>
+          </div>
         </div>
 
-        {/* ── Content ── */}
-        <div style={{ position: "relative", zIndex: 10, textAlign: "center", width: "100%", maxWidth: "960px", margin: "0 auto", padding: "128px 24px 64px" }}>
-
-          {/* Badge — teal pill like NextGen.ai */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-            style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "7px 20px", borderRadius: "999px",
-              background: "rgba(6,182,212,0.08)", border: "1px solid rgba(6,182,212,0.25)", color: "#06b6d4",
-              fontSize: "13px", fontWeight: 600, marginBottom: "24px", backdropFilter: "blur(12px)"
-            }}>
-            <Sparkles style={{ width: "14px", height: "14px" }} />
-            AI-Powered DSA Tutoring — Now Live
-            <span className="animate-pulse" style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
-          </motion.div>
-
-          {/* Giant heading — mixed typography like NextGen.ai */}
-          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1 }}
-            style={{ fontSize: "clamp(46px, 6.5vw, 84px)", fontWeight: 900, lineHeight: 1.02, letterSpacing: "-2.5px", marginBottom: "22px" }}
-          >
-            Your Smart<br />
-            <span className="gold-text-animated">Learning</span><br />
-            <em style={{ fontStyle: "italic", fontWeight: 800, opacity: 0.9 }}>Companion</em>
-          </motion.h1>
-
-          {/* Subtext */}
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }}
-            style={{ fontSize: "17px", color: TEXT3, lineHeight: 1.7, maxWidth: "520px", margin: "0 auto 32px" }}
-          >
-            Practice DSA with an AI tutor that teaches like a mentor — Socratic questioning,
-            live visualizations, and personalized learning paths.
-          </motion.p>
-
-          {/* CTA buttons — pill-shaped like NextGen.ai */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }}
-            style={{ display: "flex", justifyContent: "center", gap: "14px", flexWrap: "wrap", marginBottom: "44px" }}
-          >
-            <Link href="/learn">
-              <motion.button
-                whileHover={{ scale: 1.04, boxShadow: "0 0 50px rgba(245,158,11,0.55), 0 0 100px rgba(245,158,11,0.2)" }}
-                whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "10px", padding: "16px 36px",
-                  background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#000", fontWeight: 700,
-                  fontSize: "16px", borderRadius: "999px", border: "none", cursor: "pointer",
-                  boxShadow: "0 0 30px rgba(245,158,11,0.3)"
-                }}
-              >
-                <Play style={{ width: "18px", height: "18px" }} />
-                Start Free Session
-                <ArrowRight style={{ width: "18px", height: "18px" }} />
-              </motion.button>
-            </Link>
-            <Link href="/visualizer">
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "10px", padding: "16px 32px",
-                  background: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.05)", color: TEXT1, fontWeight: 600,
-                  fontSize: "16px", borderRadius: "999px", border: `1px solid ${BORDER}`,
-                  cursor: "pointer", backdropFilter: "blur(12px)"
-                }}
-              >
-                <Code2 style={{ width: "18px", height: "18px", color: "#06b6d4" }} />
-                See Visualizer
-              </motion.button>
-            </Link>
-          </motion.div>
-
-          {/* Mini stats row (like "40,000+ | logos" in NextGen.ai) */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}
-            style={{ display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", marginBottom: "56px" }}
-          >
-            {STATS.map((s, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center" }}>
-                {i > 0 && <div style={{ width: "1px", height: "36px", background: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.12)", margin: "0 28px" }} />}
-                <div style={{ textAlign: "center" }}>
-                  <div className="gold-text" style={{ fontSize: "26px", fontWeight: 900, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: "12px", color: TEXT2, marginTop: "4px", fontWeight: 500 }}>{s.label}</div>
-                </div>
+        <div style={{ flex: "1 1 520px", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div data-reveal="img" className="halo" style={{ width: "100%", maxWidth: 604 }}>
+            <i />
+            <div data-theme="dark" className="card mono" style={{ position: "relative", padding: 0, overflow: "hidden", border: 0, borderRadius: 13 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, height: 40, padding: "0 14px", borderBottom: "1px solid var(--bd)", fontSize: 12, color: "var(--mut)" }}>
+                <i style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--rd)" }} />
+                <i style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--gt)" }} />
+                <i style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--gr)" }} />
+                <span style={{ marginLeft: 10 }}>main.py — Compiler — DSARunway</span>
               </div>
-            ))}
-          </motion.div>
-
-          {/* Preview card — centered, like product screenshot */}
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.65 }}
-            style={{ position: "relative", maxWidth: "900px", margin: "0 auto" }}
-          >
-            <div style={{ borderRadius: "20px", overflow: "hidden", background: CARD_BG, border: "1px solid rgba(6,182,212,0.15)", boxShadow: "0 0 100px rgba(6,182,212,0.08), 0 0 60px rgba(245,158,11,0.05), 0 40px 80px rgba(0,0,0,0.6)" }}>
-              {/* Titlebar */}
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "12px 16px", background: "rgba(2,8,18,0.8)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ width: "12px", height: "12px", borderRadius: "50%", background: "#ff5f57" }} />
-                <div style={{ width: "12px", height: "12px", borderRadius: "50%", background: "#febc2e" }} />
-                <div style={{ width: "12px", height: "12px", borderRadius: "50%", background: "#28c840" }} />
-                <span style={{ marginLeft: "12px", fontSize: "12px", color: "#475569", fontFamily: "monospace" }}>dsarunway.app — Agent Session</span>
-                <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#10b981" }}>
-                  <span className="animate-pulse" style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#10b981", display: "inline-block" }} />Active
+              <div style={{ padding: "18px 20px", fontSize: 14, lineHeight: 1.9, overflowX: "auto", whiteSpace: "nowrap" }}>
+                <div>
+                  <span style={LINE_NO}>1</span>
+                  <span className="type"><span style={KW}>def</span> <span style={FN}>binary_search</span>(nums, target):</span>
+                  <span className="caret" />
                 </div>
-              </div>
-              {/* Body */}
-              <div className="grid grid-cols-2" style={{ minHeight: "280px" }}>
-                <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "12px", borderRight: "1px solid rgba(255,255,255,0.05)" }}>
-                  <div style={{ borderRadius: "12px", padding: "12px", background: "linear-gradient(135deg,#061828,#0a1e38)", border: "1px solid rgba(6,182,212,0.2)", fontSize: "13px" }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-                      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: "rgba(6,182,212,0.15)", border: "1px solid rgba(6,182,212,0.4)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        <Bot style={{ width: "12px", height: "12px", color: "#06b6d4" }} />
-                      </div>
-                      <p style={{ color: "#cbd5e1", lineHeight: 1.6, margin: 0 }}>Let&apos;s explore <span style={{ color: "#f59e0b", fontWeight: 600 }}>Linked Lists</span>. What&apos;s the key difference vs arrays in memory?</p>
-                    </div>
-                  </div>
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
-                    style={{ borderRadius: "12px", padding: "12px", background: "linear-gradient(135deg,#1a1a3e,#222248)", border: "1px solid rgba(245,158,11,0.2)", fontSize: "13px", marginLeft: "24px" }}>
-                    <p style={{ color: "#cbd5e1", margin: 0 }}>Arrays are contiguous in memory, linked lists use pointers?</p>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.0 }}
-                    style={{ borderRadius: "12px", padding: "12px", background: "linear-gradient(135deg,#061828,#0a1e38)", border: "1px solid rgba(16,185,129,0.2)", fontSize: "13px" }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-                      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.4)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        <Sparkles style={{ width: "12px", height: "12px", color: "#10b981" }} />
-                      </div>
-                      <p style={{ color: "#cbd5e1", lineHeight: 1.6, margin: 0 }}>Exactly! <span style={{ color: "#10b981", fontWeight: 600 }}>Great reasoning.</span> What does that mean for O(1) insertion?</p>
-                    </div>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8 }}
-                    style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <div style={{ display: "flex", gap: "4px" }}>
-                      {[0, 1, 2].map(j => <div key={j} className="typing-dot" style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#06b6d4" }} />)}
-                    </div>
-                    <span style={{ fontSize: "11px", color: "#475569" }}>AI thinking...</span>
-                  </motion.div>
-                </div>
-                <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "12px", alignItems: "center", justifyContent: "center" }}>
-                  <p style={{ fontSize: "11px", color: "#475569", textTransform: "uppercase", letterSpacing: "0.1em", margin: 0 }}>Live Visualization</p>
-                  <LinkedListAnimation />
-                  <div style={{ width: "100%", borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: "14px" }}>
-                    <p style={{ fontSize: "11px", color: "#475569", textTransform: "uppercase", letterSpacing: "0.1em", textAlign: "center", marginBottom: "8px" }}>Graph Traversal</p>
-                    <div style={{ display: "flex", justifyContent: "center" }}><GraphAnimation /></div>
-                  </div>
+                <div><span style={LINE_NO}>2</span>{"    "}low, high = <span style={NUM}>0</span>, <span style={FN}>len</span>(nums) - <span style={NUM}>1</span></div>
+                <div><span style={LINE_NO}>3</span>{"    "}<span style={KW}>while</span> low &lt;= high:</div>
+                <div><span style={LINE_NO}>4</span>{" ".repeat(8)}mid = (low + high) // <span style={NUM}>2</span></div>
+                <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px dashed var(--bd)", color: "var(--gr)", display: "flex", alignItems: "center", gap: 8 }}>
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path className="check-draw" d="M5 12l5 5L20 7" /></svg>
+                  finished in 41ms · exit code 0 <span style={{ color: "var(--gt)", marginLeft: 6 }}>+10 DSR</span>
                 </div>
               </div>
             </div>
-            {/* Floating agent badge */}
-            <AnimatePresence mode="wait">
-              <motion.div key={activeAgent} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="hidden xl:block"
-                style={{ position: "absolute", top: "20px", right: "-16px", borderRadius: "12px", padding: "8px 12px", fontSize: "12px", fontWeight: 500, background: `${AGENTS[activeAgent].color}10`, border: `1px solid ${AGENTS[activeAgent].color}30`, color: AGENTS[activeAgent].color }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span className="animate-pulse" style={{ width: "6px", height: "6px", borderRadius: "50%", background: AGENTS[activeAgent].color, display: "inline-block" }} />
-                  {AGENTS[activeAgent].name} Agent
+          </div>
+
+          {/* Keyboard */}
+          <div aria-hidden="true" data-theme="dark" data-reveal="fade" style={{ ...D(0.2), perspective: 900, marginTop: -6, maxWidth: "100%", overflow: "hidden", padding: "0 0 30px" }}>
+            <div style={{ transform: "rotateX(46deg) scale(.92)", transformOrigin: "50% 0", display: "flex", flexDirection: "column", gap: 7, padding: 16, borderRadius: 14, background: "var(--pan)", border: "1px solid var(--bd)", boxShadow: "0 60px 80px -20px rgba(245,158,11,.2)" }}>
+              {KEY_ROWS.map(r => (
+                <div key={r.pad} style={{ display: "flex", gap: 7, paddingLeft: r.pad }}>
+                  {r.keys.map(k => (
+                    <div key={k.ch} className="key" style={{ animationName: k.an, animationDelay: `${k.dl}s` }}>{k.ch}</div>
+                  ))}
                 </div>
-                <p style={{ color: "#475569", fontSize: "11px", marginTop: "2px", marginBottom: 0 }}>{AGENTS[activeAgent].desc}</p>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Scroll cue */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
-            style={{ marginTop: "48px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontSize: "11px", color: "#334155", textTransform: "uppercase", letterSpacing: "0.15em" }}>Scroll to explore</span>
-            <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}
-              style={{ width: "1px", height: "32px", background: "linear-gradient(to bottom, rgba(6,182,212,0.5), transparent)" }} />
-          </motion.div>
+              ))}
+              <div style={{ display: "flex", gap: 7, paddingLeft: 140 }}>
+                <div className="key" style={{ width: 290, animationName: "lp-press", animationDelay: ".42s" }} />
+              </div>
+            </div>
+          </div>
         </div>
-      </motion.section>
+      </section>
 
-      {/* ════════════════════════════════════ STATS ════════════════════════════════════ */}
-      <section className="stats-section" style={{ padding: "80px 0", borderTop: `1px solid ${DIVIDER}`, borderBottom: `1px solid ${DIVIDER}`, background: SECT_BG }}>
-        <div style={W}>
-          <motion.div initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {STAT_CARDS.map((stat, i) => (
-                <div key={i} className="stat-card" style={{ textAlign: "center", padding: "32px 20px", background: CARD_BG, border: `1px solid ${BORDER}`, borderRadius: "16px", cursor: "default", boxShadow: isDark ? "none" : "0 2px 16px rgba(0,0,0,0.06)" }}>
-                  <div style={{ width: "52px", height: "52px", borderRadius: "14px", background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.2)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-                    <stat.icon style={{ width: "24px", height: "24px", color: "#f59e0b" }} />
+      {/* ── Live visualizations ── */}
+      <section className="wrap sec">
+        <div className="sec-head stagger">
+          <div>
+            <div data-reveal className="eyebrow">Live visualizations</div>
+            <h2 data-reveal className="h" style={{ ...H2, maxWidth: "16ch" }}>Watch algorithms <span className="grad">run</span></h2>
+          </div>
+          <div data-reveal className="mono sec-meta">4 visualizers · 3 previewed · loop 0:06</div>
+        </div>
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", marginTop: 32 }}>
+          <Link data-reveal href="/visualizer" className="card lift card-col" style={{ padding: 12, color: "var(--tx)" }}>
+            <div className="reel" data-theme="dark" data-reveal="img">
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div className="mono" style={{ position: "relative", display: "flex", gap: 26, fontSize: 15 }}>
+                  <div className="hl" style={{ position: "absolute", left: -6, top: -6, width: 64, height: 60, borderRadius: 12, border: "2px solid #f59e0b", boxShadow: "0 0 26px #f59e0b" }} />
+                  {LL_VALUES.map(v => (
+                    <span key={v} style={{ width: 52, height: 48, borderRadius: 9, background: "var(--well)", display: "flex", alignItems: "center", justifyContent: "center" }}>{v}</span>
+                  ))}
+                </div>
+              </div>
+              <span className="mono" style={LOOP_LABEL}>● LOOP · 0:06</span>
+              <div className="scrub" />
+            </div>
+            <ReelCaption {...REELS[0]} />
+          </Link>
+
+          <Link data-reveal href="/visualizer" className="card lift card-col" style={{ padding: 12, color: "var(--tx)" }}>
+            <div className="reel" data-theme="dark" data-reveal="img">
+              <svg aria-hidden="true" viewBox="0 0 320 180" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+                <g stroke="#3a4a80" strokeWidth="2" fill="none" strokeLinecap="round">
+                  <path className="draw" pathLength={1} d="M160 34 L96 84 M160 34 L224 84 M96 84 L56 140 M96 84 L130 140 M224 84 L190 140 M224 84 L264 140 M56 140 L130 140" />
+                </g>
+                <g fill="#1b2347" stroke="#5a6a99" strokeWidth="1.5">
+                  {BFS_NODES.map(([n, x, y], i) => (
+                    <circle key={n} className="node" style={i ? { animationDelay: `${(i * 0.7).toFixed(1)}s` } : undefined} cx={x} cy={y} r="15" />
+                  ))}
+                </g>
+                <g fill="#ffffff" fontSize="12" fontWeight="700" textAnchor="middle" style={{ fontFamily: "var(--font-mono)" }}>
+                  {BFS_NODES.map(([n, x, y]) => <text key={n} x={x} y={y + 4}>{n}</text>)}
+                </g>
+              </svg>
+              <span className="mono" style={LOOP_LABEL}>● LOOP · 0:06</span>
+              <div className="scrub" />
+            </div>
+            <ReelCaption {...REELS[1]} />
+          </Link>
+
+          <Link data-reveal href="/visualizer" className="card lift card-col" style={{ padding: 12, color: "var(--tx)" }}>
+            <div className="reel" data-theme="dark" data-reveal="img">
+              <div style={{ position: "absolute", inset: "26px 26px 14px", display: "flex", alignItems: "flex-end", gap: 8 }}>
+                {BARS.map(b => (
+                  <div key={b.h} className="bar" style={{ height: `${b.h}%`, "--s": b.s, animationDelay: `${b.dl}s` } as CSSProperties} />
+                ))}
+              </div>
+              <span className="mono" style={LOOP_LABEL}>● LOOP · 0:06</span>
+              <div className="scrub" />
+            </div>
+            <ReelCaption {...REELS[2]} />
+          </Link>
+        </div>
+      </section>
+
+      {/* ── Features ── */}
+      <section className="wrap sec">
+        <div className="sec-head stagger">
+          <div>
+            <div data-reveal className="eyebrow">Why DSARunway</div>
+            <h2 data-reveal className="h" style={{ ...H2, maxWidth: "18ch" }}>Everything you need to <span className="grad">master DSA</span></h2>
+            <p data-reveal className="mut" style={{ ...LEAD, maxWidth: "60ch" }}>
+              Built for engineering students who want more than just answers — a system that teaches you to think.
+            </p>
+          </div>
+          <div data-reveal className="mono sec-meta">06 capabilities</div>
+        </div>
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", marginTop: 32 }}>
+          {FEATURES.map((f, i) => (
+            <article data-reveal key={f.t} className="card lift card-col" style={{ padding: 24, gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ width: 44, height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: f.bg }}>
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: f.c, display: "block" }} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={f.d} /></svg>
+                </div>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <h3 className="h" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.2 }}>{f.t}</h3>
+              <p className="mut" style={{ margin: 0, fontSize: 14.5 }}>{f.p}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Architecture ── */}
+      <section className="wrap sec" style={{ display: "flex", flexWrap: "wrap", gap: "40px 56px", alignItems: "center" }}>
+        <div style={{ flex: "1 1 420px", minWidth: 0 }}>
+          <div className="stagger">
+            <div data-reveal className="eyebrow">Architecture</div>
+            <h2 data-reveal className="h" style={H2}>5 AI Agents, <span className="grad">One Goal</span></h2>
+            <p data-reveal className="mut" style={LEAD}>
+              Our multi-agent orchestrator routes your queries to specialized agents — each trained with a specific pedagogical role.
+            </p>
+          </div>
+          <div data-reveal className="card" style={{ marginTop: 22, overflow: "hidden" }}>
+            <div className="stagger">
+              {AGENTS.map((a, i) => (
+                <div key={a.n} data-reveal="fade" className="row-hover agent-row">
+                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: a.c, flex: "none" }} />
+                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "0 10px" }}>
+                    <span style={{ fontWeight: 600 }}>{a.n} Agent</span>
+                    <span className="mut" style={{ fontSize: 14 }}>{a.p}</span>
                   </div>
-                  <div className="gold-text" style={{ fontSize: "40px", fontWeight: 900, lineHeight: 1, marginBottom: "8px" }}>{stat.value}</div>
-                  <div style={{ fontSize: "13px", color: TEXT2, fontWeight: 500 }}>{stat.label}</div>
+                  <span style={{ color: "var(--faint)" }}>›</span>
                 </div>
               ))}
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════ FEATURES ════════════════════════════════════ */}
-      <section ref={featuresRef} style={{ padding: "100px 0", position: "relative" }}>
-        <div style={{ position: "absolute", width: "600px", height: "600px", borderRadius: "50%", filter: "blur(120px)", background: "#8b5cf6", opacity: 0.06, top: "10%", right: "-100px", pointerEvents: "none" }} />
-        <div style={W}>
-          <div style={{ textAlign: "center", marginBottom: "72px" }}>
-            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-              style={{ display: "inline-block", color: "#06b6d4", fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.15em", padding: "4px 14px", borderRadius: "999px", background: "rgba(6,182,212,0.08)", border: "1px solid rgba(6,182,212,0.2)", marginBottom: "16px" }}>
-              Why DSARunway
-            </motion.div>
-            <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-              style={{ fontSize: "clamp(28px, 3.5vw, 50px)", fontWeight: 900, lineHeight: 1.1, marginBottom: "16px" }}>
-              Everything you need to <span className="gold-text">master DSA</span>
-            </motion.h2>
-            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-              style={{ color: TEXT2, maxWidth: "480px", margin: "0 auto", fontSize: "17px", lineHeight: 1.75 }}>
-              Built for engineering students who want more than just answers — a system that teaches you to think.
-            </motion.p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {FEATURES.map((f, i) => (
-              <motion.div key={i} className="feature-card"
-                whileHover={{ y: -6, boxShadow: `0 24px 60px ${f.color}18`, borderColor: `${f.color}30` }}
-                style={{ padding: "28px", borderRadius: "20px", background: CARD_BG, border: `1px solid ${BORDER}`, cursor: "default", boxShadow: isDark ? "none" : "0 2px 12px rgba(0,0,0,0.05)" }}
-              >
-                <div style={{ width: "50px", height: "50px", borderRadius: "14px", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "20px", background: `${f.color}10`, border: `1px solid ${f.color}25` }}>
-                  <f.icon style={{ width: "24px", height: "24px", color: f.color }} />
-                </div>
-                <h3 style={{ fontWeight: 700, fontSize: "16px", color: TEXT1, marginBottom: "10px" }}>{f.title}</h3>
-                <p style={{ color: TEXT2, fontSize: "14px", lineHeight: 1.75, margin: 0 }}>{f.desc}</p>
-              </motion.div>
+        </div>
+        <div aria-hidden="true" data-reveal="scale" style={{ flex: "0 1 380px", minWidth: 280, aspectRatio: "1", position: "relative", margin: "0 auto" }}>
+          <div className="orbit" style={{ position: "absolute", inset: 0, border: "2px dashed var(--bd2)", borderRadius: "50%" }}>
+            {ORBIT.map(o => (
+              <div key={o.label} className="unspin" style={{ position: "absolute", ...o.pos, width: 68, height: 68, borderRadius: "50%", background: o.bg, border: `2px solid ${o.c}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, color: "var(--tx)" }}>
+                {o.label}
+              </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════ ARCHITECTURE ════════════════════════════════════ */}
-      <section style={{ padding: "100px 0", borderTop: `1px solid ${DIVIDER}`, background: SECT_BG, position: "relative" }}>
-        <div style={{ position: "absolute", width: "700px", height: "700px", borderRadius: "50%", filter: "blur(120px)", background: "#06b6d4", opacity: 0.04, top: "-10%", left: "-150px", pointerEvents: "none" }} />
-        <div style={W}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}>
-              <div style={{ display: "inline-block", color: "#06b6d4", fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.15em", padding: "4px 14px", borderRadius: "999px", background: "rgba(6,182,212,0.08)", border: "1px solid rgba(6,182,212,0.2)", marginBottom: "16px" }}>
-                Architecture
-              </div>
-              <h2 style={{ fontSize: "clamp(28px, 3.5vw, 50px)", fontWeight: 900, lineHeight: 1.1, marginBottom: "16px" }}>
-                5 AI Agents, <span className="gold-text">One Goal</span>
-              </h2>
-              <p style={{ color: TEXT2, fontSize: "17px", lineHeight: 1.75, marginBottom: "36px" }}>
-                Our multi-agent orchestrator routes your queries to specialized agents — each trained with a specific pedagogical role.
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                {AGENTS.map((agent, i) => (
-                  <motion.div key={i} whileHover={{ x: 6 }}
-                    style={{ display: "flex", alignItems: "center", gap: "16px", padding: "14px 16px", borderRadius: "14px", background: CARD_BG, border: `1px solid ${agent.color}20`, cursor: "default", boxShadow: isDark ? "none" : "0 1px 8px rgba(0,0,0,0.05)" }}
-                  >
-                    <div style={{ width: "38px", height: "38px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: `${agent.color}10`, border: `1px solid ${agent.color}30` }}>
-                      <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: agent.color, boxShadow: `0 0 8px ${agent.color}` }} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: "14px", color: TEXT1 }}>{agent.name} Agent</div>
-                      <div style={{ fontSize: "12px", color: TEXT2, marginTop: "2px" }}>{agent.desc}</div>
-                    </div>
-                    <ChevronRight style={{ width: "16px", height: "16px", color: isDark ? "#334155" : "#94a3b8", flexShrink: 0 }} />
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-            {/* Orbital diagram */}
-            <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ position: "relative", width: "340px", height: "340px" }}>
-                {/* Orbit ring + connector spokes */}
-                <svg width="340" height="340" viewBox="0 0 340 340" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-                  <circle cx="170" cy="170" r="118" fill="none" stroke={isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.10)"} strokeWidth="1" strokeDasharray="4 6" />
-                  {AGENTS.slice(1).map((agent, i) => {
-                    const angle = (i / 4) * 2 * Math.PI - Math.PI / 2;
-                    return (
-                      <line key={i}
-                        x1={170 + 52 * Math.cos(angle)} y1={170 + 52 * Math.sin(angle)}
-                        x2={170 + 84 * Math.cos(angle)} y2={170 + 84 * Math.sin(angle)}
-                        stroke={agent.color} strokeWidth="1.5" strokeOpacity="0.45" strokeDasharray="3 4" />
-                    );
-                  })}
-                </svg>
-                <motion.div
-                  animate={{ boxShadow: ["0 0 20px rgba(245,158,11,0.3)", "0 0 50px rgba(245,158,11,0.6)", "0 0 20px rgba(245,158,11,0.3)"] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "96px", height: "96px", borderRadius: "50%", border: "2px solid #f59e0b", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 10, background: "radial-gradient(ellipse, rgba(245,158,11,0.2), rgba(217,119,6,0.05))" }}
-                >
-                  <Brain style={{ width: "32px", height: "32px", color: "#f59e0b" }} />
-                  <span style={{ fontSize: "10px", color: "#f59e0b", fontWeight: 700, marginTop: "4px" }}>Orchestrator</span>
-                </motion.div>
-                {AGENTS.slice(1).map((agent, i) => {
-                  const angle = (i / 4) * 2 * Math.PI - Math.PI / 2;
-                  const x = 170 + 118 * Math.cos(angle);
-                  const y = 170 + 118 * Math.sin(angle);
-                  return (
-                    <motion.div key={i} style={{ position: "absolute", left: `${x}px`, top: `${y}px`, marginLeft: "-34px", marginTop: "-34px" }}
-                      animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, delay: i * 0.4, repeat: Infinity }}>
-                      <div style={{ width: "68px", height: "68px", borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: isDark ? `${agent.color}15` : "#ffffff", border: `1.5px solid ${agent.color}55`, boxShadow: `0 0 15px ${agent.color}25` }}>
-                        <span style={{ fontSize: "9.5px", fontWeight: 700, lineHeight: 1.3, padding: "0 6px", color: agent.color }}>{agent.name}</span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
+          <div className="lp-core" style={{ position: "absolute", left: "50%", top: "50%", width: 124, height: 124, margin: "-62px 0 0 -62px", borderRadius: "50%", background: "radial-gradient(circle at 35% 30%,#ffd27a,#f59e0b 60%,#b45309)", display: "flex", alignItems: "center", justifyContent: "center", color: "#060913", fontWeight: 700, fontSize: 13 }}>
+            Orchestrator
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════ TOPICS ════════════════════════════════════ */}
-      <section style={{ padding: "80px 0 60px", borderTop: `1px solid ${DIVIDER}`, position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, background: SECT_BG, pointerEvents: "none" }} />
-        <div style={{ position: "relative", ...W, textAlign: "center" }}>
-          <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}>
-            <div style={{ display: "inline-block", color: "#06b6d4", fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.15em", padding: "4px 14px", borderRadius: "999px", background: "rgba(6,182,212,0.08)", border: "1px solid rgba(6,182,212,0.2)", marginBottom: "16px" }}>
-              Curriculum
+      {/* ── Curriculum marquee ── */}
+      <section className="sec">
+        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: "28px 48px", alignItems: "flex-start" }}>
+          <div className="stagger" style={{ flex: "1 1 380px", minWidth: 0 }}>
+            <div data-reveal className="eyebrow">Curriculum</div>
+            <h2 data-reveal className="h" style={H2}>Full DSA <span className="grad">Curriculum</span> Coverage</h2>
+            <p data-reveal className="mut" style={LEAD}>
+              The syllabus, in order. Every pill below is a topic you can open today.
+            </p>
+            <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
+              <span className="badge" style={{ background: "var(--tgold)", color: "var(--gt)" }}>13 topics</span>
+              <span className="badge" style={{ background: "var(--tvi)", color: "var(--vi)" }}>261 subtopics</span>
+              <span className="badge" style={{ background: "var(--tgr)", color: "var(--gr)" }}>249 lessons</span>
             </div>
-            <h2 style={{ fontSize: "clamp(26px, 3.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, marginBottom: "52px" }}>
-              Full DSA <span className="gold-text">Curriculum</span> Coverage
-            </h2>
-          </motion.div>
-          {/* Inline flex-wrap — guaranteed to wrap regardless of Tailwind */}
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "12px", maxWidth: "1000px", margin: "0 auto" }}>
-            {TOPICS.map((topic, i) => (
-              <motion.div key={i}
-                initial={{ opacity: 0, scale: 0.85 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.04 }}
-                whileHover={{ scale: 1.08, borderColor: "rgba(6,182,212,0.4)", color: "#fff" }}
-                style={{ padding: "10px 20px", borderRadius: "999px", fontSize: "14px", color: TEXT3, cursor: "default", background: CARD_BG, border: `1px solid ${BORDER}`, fontWeight: 500, boxShadow: isDark ? "none" : "0 1px 6px rgba(0,0,0,0.05)" }}
-              >
-                {topic}
-              </motion.div>
-            ))}
           </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════ CTA — VIDEO BG ════════════════════════════════════ */}
-      <section style={{ position: "relative", overflow: "hidden", minHeight: "600px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-
-        {/* ── Video background ── */}
-        <video
-          autoPlay muted loop playsInline
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: isDark ? "blur(3px) brightness(0.28) saturate(0.6)" : "blur(3px) brightness(0.75) saturate(0.3)" }}
-        >
-          <source src="/typing.mp4" type="video/mp4" />
-        </video>
-
-        {/* ── Dark overlay ── */}
-        <div style={{ position: "absolute", inset: 0, background: isDark ? "rgba(2,8,18,0.55)" : "rgba(241,245,249,0.65)" }} />
-
-        {/* ── Gradient blend: fade into page bg at top & bottom ── */}
-        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to bottom, ${PAGE_BG} 0%, transparent 18%, transparent 82%, ${PAGE_BG} 100%)`, pointerEvents: "none" }} />
-
-        {/* ── Gold glow behind content ── */}
-        <div style={{ position: "absolute", width: "600px", height: "300px", borderRadius: "50%", filter: "blur(100px)", background: "#f59e0b", opacity: 0.07, top: "50%", left: "50%", transform: "translate(-50%,-50%)", pointerEvents: "none" }} />
-
-        {/* ── Content ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          style={{ position: "relative", zIndex: 10, textAlign: "center", padding: "80px 32px", maxWidth: "700px", width: "100%", margin: "0 auto" }}
-        >
-          {/* Label */}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 18px", borderRadius: "999px", background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.3)", color: "#f59e0b", fontSize: "13px", fontWeight: 600, marginBottom: "28px", backdropFilter: "blur(10px)" }}>
-            <Sparkles style={{ width: "14px", height: "14px" }} />
-            Your Journey Starts Here
-          </div>
-
-          {/* Heading */}
-          <h2 style={{ fontSize: "clamp(36px, 5.5vw, 72px)", fontWeight: 900, lineHeight: 1.0, letterSpacing: "-2px", marginBottom: "20px" }}>
-            Ready to master <span className="gold-text">DSA?</span>
-          </h2>
-
-          {/* Subtext */}
-          <p style={{ color: isDark ? "#94a3b8" : "#334155", marginBottom: "44px", fontSize: "18px", lineHeight: 1.7, maxWidth: "480px", margin: "0 auto 44px" }}>
-            Join thousands of engineers learning DSA the smarter way — with a tutor that adapts to you.
-          </p>
-
-          {/* Buttons */}
-          <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/learn">
-              <motion.button
-                whileHover={{ scale: 1.05, boxShadow: "0 0 60px rgba(245,158,11,0.6), 0 0 120px rgba(245,158,11,0.25)" }}
-                whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "10px", padding: "16px 36px", background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#000", fontWeight: 700, fontSize: "16px", borderRadius: "999px", border: "none", cursor: "pointer", boxShadow: "0 0 30px rgba(245,158,11,0.35)" }}
-              >
-                <Play style={{ width: "18px", height: "18px" }} />
-                Start Free Session
-                <ArrowRight style={{ width: "18px", height: "18px" }} />
-              </motion.button>
-            </Link>
-            <Link href="/dashboard">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.97 }}
-                style={{ display: "flex", alignItems: "center", gap: "10px", padding: "16px 32px", background: isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.9)", color: isDark ? "#fff" : "#0f172a", fontWeight: 600, fontSize: "16px", borderRadius: "999px", border: isDark ? "1px solid rgba(255,255,255,0.18)" : "1px solid rgba(15,23,42,0.15)", cursor: "pointer", backdropFilter: "blur(12px)" }}
-              >
-                <BarChart3 style={{ width: "18px", height: "18px", color: "#f59e0b" }} />
-                View Dashboard
-              </motion.button>
-            </Link>
-          </div>
-
-          {/* Trust indicators */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "28px", marginTop: "36px", fontSize: "13px", color: isDark ? "#64748b" : "#475569", flexWrap: "wrap" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}><Star style={{ width: "13px", height: "13px", color: "#f59e0b" }} />Curriculum-Aligned</span>
-            <span style={{ width: "1px", height: "14px", background: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.15)" }} />
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}><Users style={{ width: "13px", height: "13px", color: "#f59e0b" }} />Multi-Agent AI</span>
-            <span style={{ width: "1px", height: "14px", background: isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.15)" }} />
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}><Layers style={{ width: "13px", height: "13px", color: "#f59e0b" }} />RAG-Powered</span>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ════════════════════════════════════ FOOTER ════════════════════════════════════ */}
-      <footer style={{ padding: "72px 0 0", borderTop: `1px solid ${DIVIDER}`, background: isDark ? "rgba(2,8,18,0.95)" : "rgba(241,245,249,0.95)", overflow: "hidden" }}>
-        <div style={W}>
-
-          {/* ── Footer card (100xDevs style) ── */}
-          <div style={{ borderRadius: "20px", border: `1px solid ${BORDER}`, background: CARD_BG, padding: "44px 48px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "40px", boxShadow: isDark ? "none" : "0 2px 16px rgba(0,0,0,0.06)" }}>
-
-            {/* Col 1 — Brand */}
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
-                <div style={{ position: "relative", width: "36px", height: "36px" }}>
-                  <div style={{ position: "absolute", inset: 0, background: "#f59e0b", borderRadius: "9px", opacity: 0.25, filter: "blur(6px)" }} />
-                  <div style={{ position: "relative", width: "36px", height: "36px", background: "linear-gradient(135deg, #f59e0b, #d97706)", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <Brain style={{ width: "19px", height: "19px", color: "#000" }} />
+          <div data-reveal="right" className="card" style={{ flex: "1 1 380px", minWidth: 0, overflow: "hidden" }}>
+            <div className="index-head mono">
+              <span>#</span><span>What you get</span><span style={{ textAlign: "right" }}>Count</span>
+            </div>
+            <div className="stagger">
+              {INDEX.map((r, i) => (
+                <div key={r.k} data-reveal="fade" className="index-row row-hover">
+                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600 }}>{r.k}</div>
+                    <div className="mut" style={{ fontSize: 13 }}>{r.d}</div>
                   </div>
+                  <span className="mono count" style={{ fontSize: 15, fontWeight: 600, color: "var(--gt)", textAlign: "right" }}>{r.v}</span>
                 </div>
-                <span style={{ fontWeight: 800, fontSize: "20px", color: TEXT1 }}>DSA<span style={{ color: "#f59e0b" }}>Runway</span></span>
-              </div>
-              <p style={{ fontSize: "14px", color: TEXT2, lineHeight: 1.8, margin: 0, maxWidth: "280px" }}>
-                Learn DSA through Socratic AI tutoring, live visualizations, and
-                personalized learning paths — built by the DSARunway team at
-                Thapar Institute.
-              </p>
-            </div>
-
-            {/* Col 2 — Learn links */}
-            <div>
-              <div style={{ fontWeight: 700, fontSize: "15px", color: TEXT1, marginBottom: "20px" }}>Learn</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                {[
-                  { href: "/learn", label: "AI Tutor Session" },
-                  { href: "/visualizer", label: "Algorithm Visualizer" },
-                  { href: "/topics", label: "DSA Topics" },
-                  { href: "/dashboard", label: "Progress Dashboard" },
-                ].map(item => (
-                  <Link key={item.label} href={item.href} style={{ textDecoration: "none" }}>
-                    <span style={{ fontSize: "14px", color: TEXT2, fontWeight: 500, transition: "color 0.2s" }}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = "#f59e0b"}
-                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = isDark ? "#64748b" : "#475569"}
-                    >{item.label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Col 3 — DSARunway links */}
-            <div>
-              <div style={{ fontWeight: 700, fontSize: "15px", color: TEXT1, marginBottom: "20px" }}>DSARunway</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                {[
-                  { href: "/", label: "Home" },
-                  { href: "/login", label: "Learner Login" },
-                  { href: "/signup", label: "Create Account" },
-                  { href: "/profile", label: "My Profile" },
-                ].map(item => (
-                  <Link key={item.label} href={item.href} style={{ textDecoration: "none" }}>
-                    <span style={{ fontSize: "14px", color: TEXT2, fontWeight: 500, transition: "color 0.2s" }}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = "#f59e0b"}
-                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = isDark ? "#64748b" : "#475569"}
-                    >{item.label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Col 4 — Socials + copyright */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "20px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                {[
-                  { Icon: Youtube, label: "YouTube" },
-                  { Icon: Twitter, label: "Twitter" },
-                  { Icon: Instagram, label: "Instagram" },
-                  { Icon: Linkedin, label: "LinkedIn" },
-                ].map(({ Icon, label }) => (
-                  <motion.a key={label} href="#" aria-label={label}
-                    whileHover={{ scale: 1.1, borderColor: "rgba(245,158,11,0.45)", color: "#f59e0b" }}
-                    style={{ width: "44px", height: "44px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", background: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.05)", border: isDark ? "1px solid rgba(255,255,255,0.09)" : "1px solid rgba(15,23,42,0.10)", color: TEXT2, cursor: "pointer" }}
-                  >
-                    <Icon style={{ width: "18px", height: "18px" }} />
-                  </motion.a>
-                ))}
-              </div>
-              <div style={{ fontSize: "13px", color: isDark ? "#475569" : "#64748b", lineHeight: 1.7 }}>
-                © 2025–26 DSARunway. All rights reserved.
-                <br />
-                <span style={{ color: isDark ? "#334155" : "#94a3b8", fontSize: "12px" }}>
-                  Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi
-                </span>
-              </div>
+              ))}
             </div>
           </div>
         </div>
-
-        {/* ── Giant brand watermark (100xDevs style) ── */}
-        <div style={{ position: "relative", marginTop: "48px", paddingBottom: "0", userSelect: "none", pointerEvents: "none" }}>
-          <div
-            aria-hidden="true"
-            style={{
-              fontSize: "clamp(72px, 15.5vw, 250px)",
-              fontWeight: 900,
-              lineHeight: 0.95,
-              letterSpacing: "-0.04em",
-              textAlign: "center",
-              whiteSpace: "nowrap",
-              backgroundImage: isDark
-                ? "linear-gradient(to bottom, rgba(245,158,11,0.34) 0%, rgba(139,92,246,0.14) 60%, rgba(2,8,18,0) 100%)"
-                : "linear-gradient(to bottom, rgba(15,23,42,0.22) 0%, rgba(139,92,246,0.10) 60%, rgba(241,245,249,0) 100%)",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              color: "transparent",
-              transform: "translateY(8%)",
-            }}
-          >
-            DSARunway
+        <div data-reveal="fade" style={{ overflow: "hidden", marginTop: 40, display: "flex", flexDirection: "column", gap: 12, WebkitMaskImage: MARQ_MASK, maskImage: MARQ_MASK }}>
+          <div className="marq">
+            {[...PILLS_A, ...PILLS_A].map((t, i) => (
+              <Link key={i} href="/topics" style={PILL_LINK} tabIndex={i >= PILLS_A.length ? -1 : undefined} aria-hidden={i >= PILLS_A.length || undefined}>{t}</Link>
+            ))}
           </div>
+          <div className="marq" style={{ animationDirection: "reverse" }}>
+            {[...PILLS_B, ...PILLS_B].map((t, i) => (
+              <Link key={i} href="/topics" style={PILL_LINK} tabIndex={i >= PILLS_B.length ? -1 : undefined} aria-hidden={i >= PILLS_B.length || undefined}>{t}</Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="wrap sec" style={{ paddingBottom: 72 }}>
+        <div data-reveal="scale" data-theme="dark" style={{ position: "relative", overflow: "hidden", borderRadius: 16, border: "1px solid var(--bgold)", background: "radial-gradient(90% 120% at 50% 110%,#5a3a05,#150f06 55%,var(--pan))", padding: "clamp(40px,7vw,88px) 24px", textAlign: "center" }}>
+          <div className="blob" style={{ width: 420, height: 300, background: "#f59e0b", left: "50%", bottom: -200, marginLeft: -210, opacity: 0.45 }} />
+          <div className="stagger" style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+            <div data-reveal className="eyebrow">Your Journey Starts Here</div>
+            <h2 data-reveal className="h" style={{ fontSize: "clamp(40px,6vw,84px)", fontWeight: 800, lineHeight: 0.98, letterSpacing: "-0.045em" }}>
+              Ready to master <span className="grad">DSA?</span>
+            </h2>
+            <p data-reveal style={{ margin: 0, maxWidth: "52ch", fontSize: 18, color: "#d9cdb6", textWrap: "balance" }}>
+              Learn DSA the smarter way — with a tutor that adapts to you.
+            </p>
+            <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+              <Link className="btn" href="/learn">Start Free Session</Link>
+              <Link className="ghost" href="/dashboard">View Dashboard</Link>
+            </div>
+            <div data-reveal className="mono" style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", justifyContent: "center", fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "#d9cdb6" }}>
+              <span>Curriculum-Aligned</span><span>Multi-Agent AI</span><span>RAG-Powered</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Footer ── */}
+      <footer style={{ borderTop: "1px solid var(--bd)", position: "relative", overflow: "hidden" }}>
+        <div className="wrap stagger" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 32, paddingTop: 44, paddingBottom: 30 }}>
+          <div data-reveal>
+            <Logo />
+            <p className="mut" style={{ fontSize: 14, margin: "12px 0 0", maxWidth: "36ch" }}>
+              Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.
+            </p>
+          </div>
+          <div data-reveal className="foot-col">
+            <div className="eyebrow">Learn</div>
+            <Link className="nav" href="/learn">AI Tutor Session</Link>
+            <Link className="nav" href="/visualizer">Algorithm Visualizer</Link>
+            <Link className="nav" href="/topics">DSA Topics</Link>
+            <Link className="nav" href="/dashboard">Progress Dashboard</Link>
+          </div>
+          <div data-reveal className="foot-col">
+            <div className="eyebrow">DSARunway</div>
+            <Link className="nav" href="/">Home</Link>
+            <Link className="nav" href="/login">Learner Login</Link>
+            <Link className="nav" href="/signup">Create Account</Link>
+            <Link className="nav" href="/profile">My Profile</Link>
+          </div>
+          <div data-reveal className="foot-col">
+            <div className="eyebrow">Follow</div>
+            <a className="nav" href="#">YouTube</a>
+            <a className="nav" href="#">Twitter</a>
+            <a className="nav" href="#">Instagram</a>
+            <a className="nav" href="#">LinkedIn</a>
+          </div>
+        </div>
+        <div className="wrap mut" style={{ display: "flex", flexWrap: "wrap", gap: "8px 24px", justifyContent: "space-between", fontSize: 13, paddingBottom: 10, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+          <span>© 2025–26 DSARunway. All rights reserved.</span>
+          <span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi — TIET–UQ Centre of Excellence in Data Science and AI</span>
+        </div>
+        <div aria-hidden="true" data-reveal="wipe" className="h" style={{ fontSize: "clamp(72px,15.5vw,250px)", fontWeight: 800, lineHeight: 0.8, textAlign: "center", whiteSpace: "nowrap", marginBottom: "-0.12em", background: "linear-gradient(180deg,rgba(245,158,11,.5),rgba(109,77,255,.2) 60%,transparent)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
+          DSARunway
         </div>
       </footer>
-    </div>
+    </PageShell>
   );
 }

@@ -1,0 +1,72 @@
+/* Dashboard-only styles. Every selector is scoped under .pg-dashboard — global CSS leaks across routes.
+   Cards use the shared .card scale (14px radius, 1px hairline); only the padding is set here. */
+
+.pg-dashboard .blob { filter: blur(110px); }
+
+.pg-dashboard .card { padding: 20px 22px; }
+/* Revealed cards still lift on hover (the reveal's `transform: none` would otherwise win). */
+.pg-dashboard .card.lift[data-reveal].in:hover { transform: translateY(-3px); }
+
+/* ─── Section header: title left, meta right, one 32px line ─── */
+.pg-dashboard .ct { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
+.pg-dashboard .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 14px; }
+.pg-dashboard .eyebrow { letter-spacing: .14em; color: var(--mut); font-size: 11px; }
+
+/* ─── Stat tiles: equal height, numbers on one baseline, footnote pinned ─── */
+.pg-dashboard .stat { gap: 8px; }
+.pg-dashboard .stat-n { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 4px; }
+.pg-dashboard .stat-n small { font-size: 22px; color: var(--faint); font-weight: 600; }
+.pg-dashboard .stat-f { font-size: 13px; min-height: 20px; }
+
+/* ─── Progress bars: fill from 0 once the enclosing [data-reveal] is in view ─── */
+.pg-dashboard .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.pg-dashboard .bar > div { height: 100%; width: 0; border-radius: 99px; transition: width 1.1s cubic-bezier(.2, .7, .2, 1) .25s; }
+.pg-dashboard [data-reveal].in .bar > div { width: var(--w, 0%); }
+
+/* ─── Charts: line draws, area fades up, donut arcs sweep in ─── */
+.pg-dashboard .chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pg-dashboard [data-reveal].in .chart-line { animation: draw 1.6s cubic-bezier(.2, .7, .2, 1) .2s forwards; }
+.pg-dashboard .chart-fill { opacity: 0; transition: opacity .8s ease 1s; }
+.pg-dashboard [data-reveal].in .chart-fill { opacity: 1; }
+.pg-dashboard .chart-dot { opacity: 0; transition: opacity .3s ease 1.7s; }
+.pg-dashboard [data-reveal].in .chart-dot { opacity: 1; }
+.pg-dashboard .donut { stroke-dasharray: 0 377; transition: stroke-dasharray 1s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+.pg-dashboard [data-reveal].in .donut { stroke-dasharray: var(--f) 377; }
+.pg-dashboard .legend-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; min-height: 28px; font-size: 13px; }
+
+/* ─── Recent sessions table ─── */
+.pg-dashboard .table td, .pg-dashboard .table th { padding: 10px 10px; }
+.pg-dashboard .table td:first-child, .pg-dashboard .table th:first-child { padding-left: 4px; width: 2ch; }
+.pg-dashboard .table td:last-child, .pg-dashboard .table th:last-child { padding-right: 4px; text-align: right; }
+.pg-dashboard .table tbody tr { transition: background .18s; }
+.pg-dashboard .table tbody tr:hover { background: var(--well); }
+
+/* ─── Achievements / reward tiers ─── */
+.pg-dashboard .tile { padding: 16px; border-radius: 10px; gap: 6px; }
+.pg-dashboard .tile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.pg-dashboard .tier-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--bd2); font-size: 12px; }
+
+/* ─── Heatmap: cells fade in column by column (delay capped at .6s) ─── */
+.pg-dashboard .hm-cell { width: 14px; height: 14px; border-radius: 3px; opacity: 0; }
+.pg-dashboard [data-reveal].in .hm-cell { animation: pg-hm-in .45s ease both; animation-delay: var(--d, 0s); }
+/* Check marks draw only once their section is revealed */
+.pg-dashboard .check-draw { animation: none; }
+.pg-dashboard [data-reveal].in .check-draw { animation: check .5s ease-out forwards; }
+.pg-dashboard .hm-col { display: flex; flex-direction: column; gap: 3px; }
+
+/* ─── Buttons / quick actions ─── */
+.pg-dashboard .btn { color: #0a0f1e; }
+.pg-dashboard .btn:hover { background: #ffb938; color: #0a0f1e; }
+.pg-dashboard .qa {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--bd2);
+  color: var(--tx); font-weight: 600; font-size: 14px; background: transparent;
+  transition: border-color .2s, background .2s;
+}
+.pg-dashboard .qa:hover { border-color: #f59e0b; color: var(--tx); background: var(--well); }
+.pg-dashboard main a:not(.btn):not(.qa):hover { color: #ffd27a; }
+
+/* Rows in "AI recommends": one 48px line each */
+.pg-dashboard .rec { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 10px; }
+
+@keyframes pg-hm-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
