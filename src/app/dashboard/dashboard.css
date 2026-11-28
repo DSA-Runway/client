@@ -1,0 +1,62 @@
+/* Dashboard-only overrides of the shared design classes.
+   Every selector is scoped under .pg-dashboard — global CSS leaks across routes. */
+
+.pg-dashboard .blob { filter: blur(110px); }
+
+.pg-dashboard .card {
+  padding: 22px;
+  animation: pg-dashboard-rise .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+.pg-dashboard .card:hover {
+  transform: translateY(-4px);
+  border-color: #f59e0b;
+  box-shadow: 0 24px 60px -24px rgba(245, 158, 11, .45);
+}
+
+.pg-dashboard main > *:nth-child(2) { animation-delay: .08s; }
+.pg-dashboard main > *:nth-child(3) .card,
+.pg-dashboard main > *:nth-child(3) { animation-delay: .16s; }
+.pg-dashboard main > *:nth-child(n+4) { animation-delay: .24s; }
+
+.pg-dashboard .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.pg-dashboard .bar > div {
+  transform-origin: left;
+  animation: pg-dashboard-fill 1.4s cubic-bezier(.2, .7, .2, 1) both .3s;
+  box-shadow: 0 0 14px rgba(245, 158, 11, .5);
+}
+
+.pg-dashboard main svg path[fill="none"] {
+  stroke-dasharray: 1200;
+  animation: pg-dashboard-draw 2.2s ease-out both .3s;
+  filter: drop-shadow(0 0 8px #f59e0b);
+}
+
+.pg-dashboard .btn {
+  min-height: 44px; padding: 0 20px; border-radius: 10px;
+  color: #0a0f1e;
+}
+.pg-dashboard .btn:hover { background: #ffb938; color: #0a0f1e; }
+
+.pg-dashboard .eyebrow { letter-spacing: .14em; color: var(--mut); }
+
+.pg-dashboard .ct { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin: 0; }
+
+.pg-dashboard .qa {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px; border-radius: 10px; border: 1px solid var(--bd2);
+  color: var(--tx); font-weight: 600; font-size: 14px;
+}
+.pg-dashboard .qa:hover { border-color: #f59e0b; color: var(--tx); }
+
+.pg-dashboard main a:not(.btn):not(.qa):hover { color: #ffd27a; }
+
+@keyframes pg-dashboard-rise { from { opacity: .01; transform: translateY(24px); } }
+@keyframes pg-dashboard-fill { from { transform: scaleX(0); } }
+@keyframes pg-dashboard-draw { from { stroke-dashoffset: 1200; } }
+
+.pg-dashboard .dash-skel {
+  background: linear-gradient(90deg, var(--well) 0%, var(--line) 50%, var(--well) 100%);
+  background-size: 200% 100%;
+  animation: pg-dashboard-skel 1.4s ease-in-out infinite;
+}
+@keyframes pg-dashboard-skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
