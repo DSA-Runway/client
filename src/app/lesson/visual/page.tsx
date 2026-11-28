@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import PageShell from "@/components/layout/PageShell";
-import Studio from "./Studio";
+import StudioClient from "./StudioClient";
 import "./studio.css";
 
 export const metadata: Metadata = {
@@ -12,10 +11,7 @@ export const metadata: Metadata = {
 export default function VisualLessonPage() {
   return (
     <PageShell className="pg-studio">
-      {/* useSearchParams needs a Suspense boundary for static rendering. */}
-      <Suspense fallback={null}>
-        <Studio />
-      </Suspense>
+      <StudioClient />
     </PageShell>
   );
 }

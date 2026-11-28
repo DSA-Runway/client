@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * Adds `.in` to every `[data-reveal]` element once it scrolls into view
+ * Adds `data-in` to every `[data-reveal]` element once it scrolls into view
  * (one-shot), including elements rendered later (lists that load, tabs that
  * open). Styles live in globals.css. Mount once per page tree; PageShell does.
  */
@@ -13,18 +13,22 @@ export default function RevealObserver({ root }: { root?: React.RefObject<HTMLEl
   useEffect(() => {
     const scope: ParentNode = root?.current ?? document;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The marker is a data attribute, not a class: React re-applies `className`
+    // during hydration of streamed/suspended subtrees and would flag a class we
+    // added early as a mismatch; an attribute React doesn't own is left alone.
+    const show = (el: Element) => el.setAttribute("data-in", "");
     const io = new IntersectionObserver(entries => {
       for (const e of entries) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
       }
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
 
     const arm = (el: Element) => {
-      if (el.classList.contains("in")) return;
-      if (reduce) { el.classList.add("in"); return; }
+      if (el.hasAttribute("data-in")) return;
+      if (reduce) { show(el); return; }
       // Already on screen at mount → reveal on the next frame so the transition runs.
       const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) requestAnimationFrame(() => el.classList.add("in"));
+      if (r.top < window.innerHeight && r.bottom > 0) requestAnimationFrame(() => show(el));
       else io.observe(el);
     };
     scope.querySelectorAll("[data-reveal]").forEach(arm);

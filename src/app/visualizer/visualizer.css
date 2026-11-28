@@ -1,6 +1,6 @@
 /* Visualizer-only styles. Every selector is scoped under .pg-visualizer. */
 .pg-visualizer .card { min-width: auto; }
-.pg-visualizer .card.lift[data-reveal].in:hover { transform: translateY(-3px); }
+.pg-visualizer .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
 
 /* ─── Tab cards: equal height, dot + title on one line, description pinned ─── */
 .pg-visualizer .tab-card { padding: 16px 18px; text-align: left; gap: 6px; cursor: pointer; }

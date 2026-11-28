@@ -656,8 +656,8 @@ export default function Studio() {
           ) : saved.length === 0 ? (
             <p className="mut" style={{ margin: "12px 0 0", fontSize: 14 }}>No saved lessons yet. Generated lessons are kept here so you can come back to them.</p>
           ) : (
-            <div style={{ maxHeight: 340, overflowY: "auto", overflowX: "auto" }}>
-              <table className="table" style={{ fontSize: 13, minWidth: 520 }}>
+            <div style={{ maxHeight: 340, overflowY: "auto" }}>
+              <table className="table" style={{ fontSize: 13, width: "100%" }}>
                 <thead>
                   <tr><th>#</th><th>Topic</th><th>Status</th><th>Frames</th><th>Opened</th><th>Action</th></tr>
                 </thead>
@@ -668,7 +668,10 @@ export default function Studio() {
                     return (
                       <tr key={s.session_id} className="row-hover" data-reveal="fade">
                         <td className="num">{pad2(i)}</td>
-                        <td style={{ fontWeight: 600, overflowWrap: "anywhere", minWidth: 160 }}>{s.topic}</td>
+                        {/* width:100% + maxWidth:0 lets the topic column absorb all spare width and clamp, so the other columns keep their natural size */}
+                        <td style={{ fontWeight: 600, width: "100%", maxWidth: 0 }}>
+                          <span title={s.topic ?? ""} style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{s.topic}</span>
+                        </td>
                         <td>
                           <span className="badge" style={{ background: ready ? "var(--tgr)" : "var(--tgold)", color: ready ? "var(--gr)" : "var(--gt)" }}>{current && hasLesson ? "open" : ready ? "ready" : s.status}</span>
                         </td>

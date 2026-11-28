@@ -86,7 +86,7 @@
 /* Bespoke loops wait for the reveal so they don't fight the entrance:
    SVG strokes draw and the check ticks only once the figure is on screen. */
 .pg-landing [data-reveal] .draw, .pg-landing [data-reveal] .check-draw { animation-play-state: paused; }
-.pg-landing [data-reveal].in .draw, .pg-landing [data-reveal].in .check-draw { animation-play-state: running; animation-delay: .35s; }
+.pg-landing [data-reveal][data-in] .draw, .pg-landing [data-reveal][data-in] .check-draw { animation-play-state: running; animation-delay: .35s; }
 
 /* Orbit diagram */
 .pg-landing .orbit { animation: spin 26s linear infinite; }

@@ -1,7 +1,7 @@
 /* Topics-only styles. Every selector is scoped under .pg-topics. */
 
 /* Revealed cards still lift on hover (the reveal's `transform: none` would otherwise win). */
-.pg-topics .card.lift[data-reveal].in:hover { transform: translateY(-3px); }
+.pg-topics .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
 
 /* ─── Topic card: header row / footer row pinned to one baseline ─── */
 .pg-topics .tp-card { padding: 18px; gap: 10px; }
@@ -17,11 +17,11 @@
 .pg-topics .tp-score { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 32px; }
 .pg-topics .tp-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .pg-topics .tp-bar > i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1s cubic-bezier(.2, .7, .2, 1) .25s; }
-.pg-topics [data-reveal].in .tp-bar > i { width: var(--w); }
+.pg-topics [data-reveal][data-in] .tp-bar > i { width: var(--w); }
 
 /* ─── Header progress ring: arc draws in once the card is revealed ─── */
 .pg-topics .tp-ring { stroke-dasharray: var(--p) 1; stroke-dashoffset: var(--p); transition: stroke-dashoffset 1.2s cubic-bezier(.2, .7, .2, 1) .2s; }
-.pg-topics [data-reveal].in .tp-ring { stroke-dashoffset: 0; }
+.pg-topics [data-reveal][data-in] .tp-ring { stroke-dashoffset: 0; }
 
 /* ─── Expanded card: three difficulty columns on one grid ─── */
 .pg-topics .tp-sub {
