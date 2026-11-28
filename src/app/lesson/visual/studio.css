@@ -1,0 +1,35 @@
+/* Visual Lesson Studio styles. Every selector is scoped under .pg-studio. */
+.pg-studio main:focus { outline: none; }
+
+.pg-studio .stage-img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain;
+  border-radius: 12px; background: #05070f; border: 1px solid #27335f;
+}
+.pg-studio .stage-empty {
+  aspect-ratio: 16 / 9; border-radius: 12px; border: 1px dashed #3a4a80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: 24px; color: var(--mut);
+}
+
+.pg-studio .chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px;
+  border-radius: 99px; border: 1px solid var(--bd2); background: var(--well);
+  font-family: var(--font-mono); font-size: 12px; color: var(--mut2);
+}
+
+/* Storyboard rail */
+.pg-studio .rail { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+.pg-studio .rail-card {
+  flex: none; width: 176px; padding: 8px; border-radius: 12px; text-align: left;
+  border: 1px solid var(--bd); background: var(--well); scroll-snap-align: start;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.pg-studio .rail-card:hover { border-color: #f59e0b; transform: translateY(-2px); }
+.pg-studio .rail-card[aria-current="step"] { border-color: #f59e0b; box-shadow: 0 10px 30px -14px rgba(245, 158, 11, .8); background: var(--tgold); }
+.pg-studio .rail-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #05070f; }
+
+.pg-studio .saved-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.pg-studio .saved-row:first-child { border-top: 0; }
+
+.pg-studio .busy-dots::after { content: "…"; animation: pg-studio-blink 1.2s steps(4) infinite; }
+@keyframes pg-studio-blink { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }

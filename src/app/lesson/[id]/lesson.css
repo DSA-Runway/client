@@ -1,0 +1,58 @@
+/* Lesson-only styles. Every selector is scoped under .pg-lesson. */
+
+/* ─── Rendered Markdown ─────────────────────────────────────────────────── */
+.pg-lesson .md { line-height: 1.7; overflow-wrap: anywhere; }
+.pg-lesson .md > :first-child { margin-top: 0; }
+.pg-lesson .md > :last-child { margin-bottom: 0; }
+.pg-lesson .md h1,
+.pg-lesson .md h2,
+.pg-lesson .md h3,
+.pg-lesson .md h4 {
+  font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.25;
+  margin: 1.6em 0 .5em; color: var(--tx);
+}
+.pg-lesson .md h1 { font-size: 26px; }
+.pg-lesson .md h2 { font-size: 22px; }
+.pg-lesson .md h3 { font-size: 18px; }
+.pg-lesson .md h4 { font-size: 16px; }
+.pg-lesson .md p { margin: 0 0 1em; }
+.pg-lesson .md ul,
+.pg-lesson .md ol { margin: 0 0 1em; padding-left: 22px; }
+.pg-lesson .md li { margin: .25em 0; }
+.pg-lesson .md strong { color: var(--tx); }
+.pg-lesson .md code {
+  font-family: var(--font-mono); font-size: .88em; padding: 1px 6px; border-radius: 6px;
+  background: var(--well); border: 1px solid var(--line); color: var(--mut2);
+}
+.pg-lesson .md pre {
+  margin: 0 0 1em; padding: 14px 16px; border-radius: 12px; overflow-x: auto;
+  background: #0a0e1d; border: 1px solid #27335f; color: #d4d4d4; line-height: 1.6;
+}
+.pg-lesson .md pre code { padding: 0; border: 0; background: none; color: inherit; font-size: 13px; }
+.pg-lesson .md blockquote {
+  margin: 0 0 1em; padding: 8px 16px; border-left: 3px solid #f59e0b;
+  background: var(--tgold); border-radius: 0 10px 10px 0; color: var(--mut2);
+}
+.pg-lesson .md table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 14px; display: block; overflow-x: auto; }
+.pg-lesson .md th,
+.pg-lesson .md td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; }
+.pg-lesson .md th { background: var(--well); font-weight: 600; }
+.pg-lesson .md hr { border: 0; border-top: 1px solid var(--line); margin: 1.5em 0; }
+.pg-lesson .md-inline,
+.pg-lesson .md-inline p { display: inline; margin: 0; }
+
+/* ─── Common doubts accordion ───────────────────────────────────────────── */
+.pg-lesson .doubt { border-top: 1px solid var(--line); padding: 10px 0; }
+.pg-lesson .doubt:first-of-type { border-top: 0; }
+.pg-lesson .doubt summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; gap: 8px; }
+.pg-lesson .doubt summary::-webkit-details-marker { display: none; }
+.pg-lesson .doubt summary::before { content: "+"; color: var(--gt); font-family: var(--font-mono); flex: none; }
+.pg-lesson .doubt[open] summary::before { content: "−"; }
+.pg-lesson .doubt .md { margin-top: 6px; font-size: 14px; color: var(--mut); }
+
+.pg-lesson .lesson-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--bd2); font-size: 13px; color: var(--tx); }
+.pg-lesson a.lesson-chip:hover { border-color: #f59e0b; color: var(--tx); }
+.pg-lesson .lesson-chip.off { color: var(--faint); border-style: dashed; }
+
+.pg-lesson .frame-fade { animation: pg-lesson-fade .35s ease both; }
+@keyframes pg-lesson-fade { from { opacity: 0; transform: translateY(6px); } }

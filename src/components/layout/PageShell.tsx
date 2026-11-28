@@ -1,4 +1,5 @@
 import Navbar from "./Navbar";
+import RevealObserver from "@/components/motion/RevealObserver";
 
 export type Blob = { color: string; size: number | [number, number]; style: React.CSSProperties; opacity: number };
 
@@ -10,8 +11,8 @@ export const DEFAULT_BLOBS: Blob[] = [
 
 /**
  * Page frame for every content page: themed background, drifting blobs,
- * the floating navbar, then the page. Pass `className` to scope page-specific
- * CSS (e.g. ".pg-dashboard .card { … }").
+ * the floating navbar, scroll-reveal observer, then the page. Pass `className`
+ * to scope page-specific CSS (e.g. ".pg-dashboard .card { … }").
  */
 export default function PageShell({
   children,
@@ -33,6 +34,7 @@ export default function PageShell({
         );
       })}
       {navbar && <Navbar />}
+      <RevealObserver />
       {children}
     </div>
   );
