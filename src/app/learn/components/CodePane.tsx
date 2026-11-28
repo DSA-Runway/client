@@ -109,7 +109,7 @@ export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onC
           : theme.out;
 
   return (
-    <div style={{ height: `${height}px`, flex: "none", borderTop: "2px solid var(--line)", background: theme.bg, display: "flex", flexDirection: "column", position: "relative", transition: "background .25s" }}>
+    <div style={{ height: `${height}px`, flex: "none", borderTop: "1px solid var(--line)", background: theme.bg, display: "flex", flexDirection: "column", position: "relative", transition: "background .25s" }}>
       <div
         onMouseDown={startResize}
         onDoubleClick={() => setHeight(DEFAULT_H)}
@@ -174,7 +174,7 @@ export function TerminalPanel({ theme, tab, setTab, lastRun, lines, running, onC
       {tab === "terminal" && (
         <div onClick={() => inputRef.current?.focus()} style={{ flex: 1, overflowY: "auto", padding: "10px 16px", fontSize: "13px", cursor: "text" }}>
           {lines.map((l, i) => (
-            <div key={i} className="in" style={{ color: lineColor(l), whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{l.text}</div>
+            <div key={i} style={{ color: lineColor(l), whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{l.text}</div>
           ))}
           {running && (
             <div style={{ color: theme.sys, display: "flex", alignItems: "center", gap: "8px" }}>

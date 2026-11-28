@@ -20,9 +20,9 @@ export function DsrPill() {
   const text = state === "earned" ? "+10 DSR earned" : state === "already" ? "Lesson DSR already earned today" : "Watch a lesson +10 DSR";
   return (
     <span
-      className="mono"
+      className="badge"
       aria-live="polite"
-      style={{ fontSize: 12, padding: "4px 12px", borderRadius: 99, background: state === "earned" ? "var(--tgr)" : "var(--tgold)", color: state === "earned" ? "var(--gr)" : "var(--gt)" }}
+      style={{ background: state === "earned" ? "var(--tgr)" : "var(--tgold)", color: state === "earned" ? "var(--gr)" : "var(--gt)" }}
     >
       {text}
     </span>
@@ -49,8 +49,8 @@ export function LessonFinder({ options, currentId }: { options: { id: string; ti
   };
 
   return (
-    <div className="card rise" style={{ padding: 16, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", animationDelay: ".08s" }}>
-      <label htmlFor="lesson-find" className="mono mut" style={{ fontSize: 12 }}>OPEN ANOTHER LESSON</label>
+    <div className="card" data-reveal="up" style={{ "--d": ".12s", padding: 16, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" } as React.CSSProperties}>
+      <label htmlFor="lesson-find" className="lbl" style={{ flex: "none" }}>Open another lesson</label>
       <input
         id="lesson-find"
         className="inp"

@@ -5,6 +5,7 @@ import Link from "next/link";
 import PageShell from "@/components/layout/PageShell";
 import { loadDsr, REWARD_TIERS } from "@/lib/dsr";
 import type { SubtopicDifficulty } from "@/lib/subtopics";
+import "./sheets.css";
 
 export type SheetRow = { id: string; title: string; topic: string; difficulty: SubtopicDifficulty; hasLesson: boolean };
 
@@ -79,121 +80,159 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
 
   return (
     <PageShell className="pg-sheets">
-      <main className="wrap" style={{ paddingTop: 44, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 22 }}>
-        <div className="rise">
+      <main className="wrap" style={{ paddingTop: 32, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 24 }}>
+        <div data-reveal="up" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div className="eyebrow">Practice sheets</div>
-          <h1 className="h" style={{ fontSize: "clamp(40px,5vw,68px)", fontWeight: 800 }}>DSA <span className="grad">Sheets</span></h1>
-          <p className="mut" style={{ margin: "4px 0 0", maxWidth: "64ch" }}>Curated problem lists you tick off as you go. The core sheet is open to everyone; the rest unlock with DSR points.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
+            <h1 className="h tight" style={{ fontSize: "clamp(36px,4.6vw,60px)", fontWeight: 800, lineHeight: 1.02 }}>DSA <span className="grad">Sheets</span></h1>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <span className="badge count" style={{ background: "var(--well)", color: "var(--mut2)" }}>{cards.length} sheets</span>
+              <span className="badge count" style={{ background: "var(--tgr)", color: "var(--gr)" }}>{solved} / {rows.length} solved</span>
+              <span className="badge count" style={{ background: "var(--tgold)", color: "var(--gt)" }}>{points} DSR</span>
+            </div>
+          </div>
+          <p className="mut" style={{ maxWidth: "64ch" }}>Curated problem lists you tick off as you go. The core sheet is open to everyone; the rest unlock with DSR points.</p>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
-          <aside className="rise" style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 12, animationDelay: ".1s" }}>
-            {cards.map(h => (
-              <button
-                key={h.key}
-                className="card lift"
-                aria-pressed={sheet === h.key}
-                onClick={() => setSheet(h.key)}
-                style={{ padding: "16px 18px", textAlign: "left", borderColor: sheet === h.key ? "#f59e0b" : "var(--bd)" }}
-              >
-                <span style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
-                  <span className="h" style={{ fontSize: 18, fontWeight: 600 }}>{h.n}</span>
-                  <span className="mono" style={{ fontSize: 11, padding: "3px 10px", borderRadius: 99, background: h.tbg, color: h.tc }}>{h.tag}</span>
-                </span>
-                <span className="mut" style={{ display: "block", fontSize: 13, marginTop: 4 }}>{h.p}</span>
-                <span style={{ display: "block", height: 6, borderRadius: 99, background: "var(--line)", marginTop: 12 }}>
-                  <span style={{ display: "block", height: "100%", width: `${h.w}%`, borderRadius: 99, background: h.c }} />
-                </span>
-                <span className="mono mut" style={{ display: "block", fontSize: 12, marginTop: 6 }}>{h.meta}</span>
-              </button>
-            ))}
-            <div className="card" style={{ padding: "16px 18px", background: "var(--tgold)", borderColor: "var(--bgold)" }}>
-              <div className="mono" style={{ fontSize: 12, color: "var(--gt)" }}>YOUR BALANCE</div>
-              <div className="h mono" style={{ fontSize: 34, fontWeight: 800 }}>{points} DSR</div>
-              <div className="mut" style={{ fontSize: 13 }}>Daily visit +1 · Solve a problem +10 · Watch a lesson +10</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+          <aside style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="grid-cards stagger" style={{ gridTemplateColumns: "1fr", gap: 12 }}>
+              {cards.map((h, i) => (
+                <button
+                  key={h.key}
+                  className="card card-col lift sheet-card"
+                  data-reveal="up"
+                  aria-pressed={sheet === h.key}
+                  onClick={() => setSheet(h.key)}
+                  style={{ padding: 16, textAlign: "left", borderColor: sheet === h.key ? "#f59e0b" : "var(--bd)", boxShadow: sheet === h.key ? "0 0 0 1px #f59e0b inset" : undefined }}
+                >
+                  <span style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", height: 24 }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="h tight" style={{ fontSize: 17, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.n}</span>
+                    </span>
+                    <span className="badge" style={{ background: h.tbg, color: h.tc }}>{h.tag}</span>
+                  </span>
+                  <span className="mut" style={{ display: "block", fontSize: 13, marginTop: 6, paddingLeft: "calc(2ch + 10px)" }}>{h.p}</span>
+                  <span className="push" style={{ display: "block", paddingTop: 14 }}>
+                    <span style={{ display: "block", height: 4, borderRadius: 2, background: "var(--line)", overflow: "hidden" }}>
+                      <span data-reveal="wipe" style={{ "--d": `${.2 + i * .08}s`, display: "block", height: "100%", width: `${h.w}%`, borderRadius: 2, background: h.c } as React.CSSProperties} />
+                    </span>
+                    <span className="mono mut count" style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 8 }}>
+                      <span>{h.meta}</span><span>{h.w}%</span>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="card" data-reveal="up" style={{ "--d": ".32s", padding: 16, background: "var(--tgold)", borderColor: "var(--bgold)" } as React.CSSProperties}>
+              <div className="lbl" style={{ color: "var(--gt)" }}>Your balance</div>
+              <div className="h mono count" style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1, marginTop: 4 }}>{points} <span style={{ fontSize: 14, fontWeight: 600, color: "var(--mut)" }}>DSR</span></div>
+              <div className="mut" style={{ fontSize: 13, marginTop: 6 }}>Daily visit +1 · Solve a problem +10 · Watch a lesson +10</div>
             </div>
           </aside>
 
-          <section className="card rise" style={{ flex: "999 1 620px", padding: 0, overflow: "hidden", animationDelay: ".2s" }}>
+          <section className="card" data-reveal="up" style={{ "--d": ".12s", flex: "999 1 620px", padding: 0, overflow: "hidden" } as React.CSSProperties}>
             {sheet === "core" ? (
               <>
-                <div style={{ padding: "18px 22px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--bd)" }}>
-                  <div>
-                    <h2 className="h" style={{ fontSize: 24, fontWeight: 700 }}>DSARunway Core Sheet</h2>
-                    <div className="mono mut" style={{ fontSize: 13 }}>{solved} / {rows.length} solved · sample rows from the curriculum</div>
+                <div style={{ padding: "16px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--bd)" }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h2 className="h tight" style={{ fontSize: 22, fontWeight: 700 }}>DSARunway Core Sheet</h2>
+                    <div className="mono mut count" style={{ fontSize: 12, marginTop: 2 }}>{solved} / {rows.length} solved · {visible.length} shown · sample rows from the curriculum</div>
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <div role="group" aria-label="Filter by level" style={{ display: "flex", gap: 4, flexWrap: "nowrap", flex: "none" }}>
                     {(["All", "Easy", "Medium", "Hard"] as Filter[]).map(n => {
                       const on = n === filter;
+                      const c = n === "All" ? rows.length : rows.filter(r => r.difficulty === n).length;
                       return (
-                        <button key={n} className="pill" aria-pressed={on} onClick={() => setFilter(n)} style={{ minHeight: 36, fontSize: 13, background: on ? "#f59e0b" : "transparent", color: on ? "#060913" : "var(--tx)", borderColor: on ? "#f59e0b" : "var(--bd2)" }}>{n}</button>
+                        <button key={n} className={`ctl${on ? " on" : ""}`} aria-pressed={on} onClick={() => setFilter(n)}>
+                          {n} <span className="count" style={{ opacity: .65, fontSize: 11 }}>{c}</span>
+                        </button>
                       );
                     })}
                   </div>
                 </div>
-                <div style={{ height: 6, background: "var(--line)" }}>
-                  <div className="sm" style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#f59e0b,#34c98a)" }} />
+                <div role="progressbar" aria-label="Sheet progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 4, background: "var(--line)", overflow: "hidden" }}>
+                  <div className="sm" data-reveal="wipe" style={{ "--d": ".4s", height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#f59e0b,#34c98a)" } as React.CSSProperties} />
                 </div>
                 <div style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", minWidth: 640, borderCollapse: "collapse", fontSize: 14 }}>
+                  <table className="table sheet-table" style={{ minWidth: 680, fontSize: 14 }}>
                     <thead>
-                      <tr className="mono mut" style={{ textAlign: "left", fontSize: 11, letterSpacing: ".1em" }}>
-                        <th style={{ padding: "12px 22px", fontWeight: 500, width: 56 }}>DONE</th>
-                        <th style={{ padding: "12px 8px", fontWeight: 500 }}>PROBLEM</th>
-                        <th style={{ padding: "12px 8px", fontWeight: 500 }}>TOPIC</th>
-                        <th style={{ padding: "12px 8px", fontWeight: 500 }}>LEVEL</th>
-                        <th style={{ padding: "12px 22px", fontWeight: 500, textAlign: "right" }}>OPEN</th>
+                      <tr>
+                        <th style={{ width: 48 }}>#</th>
+                        <th>Problem</th>
+                        <th>Topic</th>
+                        <th>Level</th>
+                        <th style={{ width: 72, textAlign: "center" }}>Done</th>
+                        <th style={{ textAlign: "right" }}>Open</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {visible.map(r => {
+                    <tbody key={filter} className="stagger">
+                      {visible.map((r, i) => {
                         const on = done.has(r.id);
                         const [dc, dbg] = DC[r.difficulty];
                         return (
-                          <tr key={r.id} style={{ borderTop: "1px solid var(--line)", background: on ? "var(--tgr)" : "transparent" }}>
-                            <td style={{ padding: "6px 22px" }}>
-                              <input type="checkbox" id={`row-${r.id}`} checked={on} onChange={() => tick(r.id)} aria-label={`Mark ${r.title} as done`} style={{ width: 20, height: 20, accentColor: "#f59e0b" }} />
+                          <tr key={r.id} data-reveal="fade" className="row-hover" style={{ background: on ? "var(--tgr)" : undefined }}>
+                            <td className="num">{String(i + 1).padStart(2, "0")}</td>
+                            <td style={{ fontWeight: 600, textDecoration: on ? "line-through" : "none", color: on ? "var(--mut)" : "var(--tx)", transition: "color .25s" }}>
+                              {r.hasLesson ? <Link href={`/lesson/${r.id}`} style={{ color: "inherit" }}>{r.title}</Link> : r.title}
                             </td>
-                            <td style={{ padding: "12px 8px", fontWeight: 600, textDecoration: on ? "line-through" : "none", color: on ? "var(--mut)" : "var(--tx)" }}>
-                              <label htmlFor={`row-${r.id}`}>{r.title}</label>
+                            <td className="mut" style={{ whiteSpace: "nowrap" }}>{r.topic}</td>
+                            <td><span className="badge" style={{ background: dbg, color: dc }}>{r.difficulty}</span></td>
+                            <td style={{ textAlign: "center" }}>
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={on}
+                                aria-label={`Mark ${r.title} as done`}
+                                onClick={() => tick(r.id)}
+                                className="chk"
+                                data-on={on || undefined}
+                              >
+                                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                  {on && <path className="check-draw" d="M4 12.5l5 5L20 7" />}
+                                </svg>
+                              </button>
                             </td>
-                            <td className="mut" style={{ padding: "12px 8px" }}>{r.topic}</td>
-                            <td style={{ padding: "12px 8px" }}>
-                              <span className="mono" style={{ fontSize: 11, padding: "3px 10px", borderRadius: 99, background: dbg, color: dc }}>{r.difficulty}</span>
-                            </td>
-                            <td style={{ padding: "12px 22px", textAlign: "right", whiteSpace: "nowrap" }}>
+                            <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                               {r.hasLesson ? (
-                                <Link href={`/lesson/${r.id}`} style={{ padding: "10px 6px", fontWeight: 600 }}>Lesson</Link>
+                                <Link href={`/lesson/${r.id}`} className="ctl sm" style={{ color: "var(--gt)", marginRight: 6 }}>Lesson</Link>
                               ) : (
-                                <span title="Lesson not authored yet" style={{ padding: "10px 6px", fontWeight: 600, color: "var(--faint)" }}>Lesson</span>
+                                <span className="ctl sm" aria-disabled="true" title="Lesson not authored yet" style={{ color: "var(--faint)", borderStyle: "dashed", marginRight: 6 }}>Lesson</span>
                               )}
-                              <Link href="/learn" style={{ padding: "10px 6px", fontWeight: 600 }}>Solve</Link>
+                              <Link href="/learn" className="ctl sm" style={{ color: "var(--tx)" }}>Solve</Link>
                             </td>
                           </tr>
                         );
                       })}
+                      {visible.length === 0 && (
+                        <tr><td colSpan={6} className="mut" style={{ textAlign: "center", padding: 32 }}>No {filter} problems in this sheet.</td></tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
               </>
             ) : tier && (
-              <div style={{ padding: "64px 28px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-                <div style={{ width: 76, height: 76, borderRadius: "50%", background: unlocked ? "var(--tgr)" : "var(--tgold)", border: `1px solid ${unlocked ? "var(--bgr)" : "var(--bgold)"}`, display: "flex", alignItems: "center", justifyContent: "center", animation: unlocked ? "none" : "pulse 2.6s infinite" }}>
-                  <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={unlocked ? "#34c98a" : "#f59e0b"} strokeWidth="2">
-                    <path d={unlocked ? "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2" : "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"} />
+              <div key={String(sheet)} className="rise" style={{ padding: "56px 28px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+                <div style={{ width: 72, height: 72, borderRadius: 14, background: unlocked ? "var(--tgr)" : "var(--tgold)", border: `1px solid ${unlocked ? "var(--bgr)" : "var(--bgold)"}`, display: "flex", alignItems: "center", justifyContent: "center", animation: unlocked ? "none" : "pulse 2.6s infinite" }}>
+                  <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={unlocked ? "#34c98a" : "#f59e0b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path className="draw" pathLength="1" d={unlocked ? "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2" : "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"} />
                   </svg>
                 </div>
-                <h2 className="h" style={{ fontSize: 30, fontWeight: 700 }}>{tier.title}</h2>
+                <span className="badge" style={{ background: unlocked ? "var(--tgr)" : "var(--tgold)", color: unlocked ? "var(--gr)" : "var(--gt)" }}>{unlocked ? "Unlocked" : `Unlocks at ${tier.at} DSR`}</span>
+                <h2 className="h tight" style={{ fontSize: 28, fontWeight: 700 }}>{tier.title}</h2>
                 <p className="mut" style={{ margin: 0, maxWidth: "46ch" }}>{tier.desc}</p>
                 {unlocked ? (
                   <p className="mono" style={{ margin: 0, fontSize: 13, color: "var(--gr)" }}>Unlocked with {points} DSR. This sheet&apos;s problems aren&apos;t published yet.</p>
                 ) : (
                   <>
                     <div style={{ width: "100%", maxWidth: 420 }}>
-                      <div style={{ height: 10, borderRadius: 99, background: "var(--line)" }}>
-                        <div style={{ height: "100%", width: `${Math.max(3, Math.round((points / tier.at) * 100))}%`, borderRadius: 99, background: "#f59e0b", boxShadow: "0 0 16px #f59e0b" }} />
+                      <div style={{ height: 6, borderRadius: 3, background: "var(--line)", overflow: "hidden" }}>
+                        <div data-reveal="wipe" style={{ height: "100%", width: `${Math.max(2, Math.round((points / tier.at) * 100))}%`, borderRadius: 3, background: "#f59e0b" }} />
                       </div>
-                      <div className="mono mut" style={{ fontSize: 13, marginTop: 8 }}>{points} / {tier.at} DSR · {tier.at - points} DSR to go</div>
+                      <div className="mono mut count" style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 8 }}>
+                        <span>{points} / {tier.at} DSR</span><span>{tier.at - points} to go</span>
+                      </div>
                     </div>
                     <Link className="btn" href="/learn">Earn DSR: solve today&apos;s problem</Link>
                   </>

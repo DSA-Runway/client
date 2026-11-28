@@ -8,6 +8,7 @@ import {
   type FramePayload, type LessonFrame, type LessonOverview, type Progress, type SavedSession,
 } from "@/lib/api";
 import { awardDaily } from "@/lib/dsr";
+import { onMediaLoad } from "@/components/motion/RevealObserver";
 import { useSpeechSupport, useVoiceTeacher } from "./useVoiceTeacher";
 
 const PLAY_MS = 2400;
@@ -16,6 +17,11 @@ const EXAMPLES = ["Binary search", "Dijkstra's algorithm", "BFS traversal on a g
 
 type Msg = { who: string; text: string; tone?: "you" | "teacher" | "system" | "error" };
 type JobView = { pct: number; message: string };
+type Dir = "next" | "prev";
+
+const pad2 = (n: number) => String(n + 1).padStart(2, "0");
+const fmtElapsed = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const dstyle = (d: number) => ({ "--d": `${d}s` } as React.CSSProperties);
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Errors that usually mean the free Render instance is still waking up. */
@@ -62,6 +68,10 @@ export default function Studio() {
   const [savedErr, setSavedErr] = useState<string | null>(null);
   const [regen, setRegen] = useState<{ topic: string | null } | null>(null);
   const [dsr, setDsr] = useState<"idle" | "earned" | "already">("idle");
+  const [dir, setDir] = useState<Dir>("next");
+  /** The last frame image that finished loading; stays underneath while the next one fades in. */
+  const [shown, setShown] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
 
   const abort = useRef<AbortController | null>(null);
   const rewarded = useRef(false);
@@ -70,6 +80,7 @@ export default function Studio() {
   const chatEnd = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const idxRef = useRef(0);
 
   const speech = useSpeechSupport();
   const say = useCallback((...m: Msg[]) => setChat(c => [...c, ...m]), []);
@@ -86,6 +97,7 @@ export default function Studio() {
     if (p.progress) {
       setProgress(p.progress);
       const pr = p.progress;
+      setDir(pr.current_frame >= idxRef.current ? "next" : "prev");
       if (pr.total_frames > 0 && pr.current_frame >= pr.total_frames - 1) {
         setPlaying(false);
         if (!rewarded.current) {
@@ -230,10 +242,18 @@ export default function Studio() {
   }, [qSession, qTopic, resume, generate, withWake, showLesson, loadSaved]);
 
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => { idxRef.current = idx; }, [idx]);
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: "nearest" }); }, [chat]);
   useEffect(() => {
-    railRef.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    railRef.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [idx]);
+  // Elapsed-time counter while a lesson is being generated.
+  useEffect(() => {
+    if (!generating) return;
+    setElapsed(0);
+    const t = setInterval(() => setElapsed(e => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [generating]);
 
   // ─── Navigation ────────────────────────────────────────────────────────────
   const nav = useCallback(async (fn: () => Promise<FramePayload>) => {
@@ -323,92 +343,104 @@ export default function Studio() {
     }
   };
 
-  const pill = (on: boolean) => ({ background: on ? "#f59e0b" : "transparent", color: on ? "#060913" : "var(--tx)", borderColor: on ? "#f59e0b" : "var(--bd2)" });
+
   const concepts = overview ? Object.entries(overview.concepts) : [];
   const chips = frame ? stateChips(frame) : [];
   const pct = total ? Math.round(((idx + 1) / total) * 100) : 0;
   const img = (f: LessonFrame) => (sid ? frameUrl(sid, f.image_path, cacheKey) : "");
   const voiceReady = hasLesson && !!sid;
+  const cur = hasLesson && frame && sid ? img(frame) : null;
+  const stageLabel = waking ? "Waking up the teacher" : job ? job.message : loading ? loading : "Working";
 
   return (
-    <main ref={mainRef} tabIndex={-1} onKeyDown={onKeyDown} className="wrap" style={{ paddingTop: 36, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 20 }}>
-      <div className="rise">
-        <nav aria-label="Breadcrumb" className="mono mut" style={{ fontSize: 13 }}>
-          <Link href="/topics">Topics</Link> › Visual Lesson Studio
+    <main ref={mainRef} tabIndex={-1} onKeyDown={onKeyDown} className="wrap" style={{ paddingTop: 32, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* ─── Header ───────────────────────────────────────────────────────── */}
+      <div data-reveal="up" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <nav aria-label="Breadcrumb" className="lbl" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <Link href="/topics" style={{ color: "var(--mut)" }}>Topics</Link><span aria-hidden="true">/</span><span style={{ color: "var(--gt)" }}>Visual Lesson Studio</span>
         </nav>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginTop: 6 }}>
-          <h1 className="h" style={{ fontSize: "clamp(34px,4.4vw,58px)", fontWeight: 800 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
+          <h1 className="h tight" style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, lineHeight: 1.05 }}>
             {overview?.topic ? <>{overview.topic}</> : <>Visual Lesson <span className="grad">Studio</span></>}
           </h1>
-          {total > 0 && <span className="mono" style={{ fontSize: 12, padding: "4px 12px", borderRadius: 99, background: "var(--tcy)", color: "var(--cy)" }}>{total} frames</span>}
-          <span className="mono" aria-live="polite" style={{ fontSize: 12, padding: "4px 12px", borderRadius: 99, background: dsr === "earned" ? "var(--tgr)" : "var(--tgold)", color: dsr === "earned" ? "var(--gr)" : "var(--gt)" }}>
-            {dsr === "earned" ? "+10 DSR earned" : dsr === "already" ? "Lesson DSR already earned today" : "Finish a lesson +10 DSR"}
-          </span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            {total > 0 && <span className="badge count" style={{ background: "var(--tcy)", color: "var(--cy)" }}>{total} frames</span>}
+            {hasLesson && <span className="badge count" style={{ background: "var(--well)", color: "var(--mut2)" }}>frame {idx + 1} / {total}</span>}
+            <span className="badge" aria-live="polite" style={{ background: dsr === "earned" ? "var(--tgr)" : "var(--tgold)", color: dsr === "earned" ? "var(--gr)" : "var(--gt)" }}>
+              {dsr === "earned" ? "+10 DSR earned" : dsr === "already" ? "Lesson DSR already earned today" : "Finish a lesson +10 DSR"}
+            </span>
+          </div>
         </div>
-        <p className="mut" style={{ margin: "8px 0 0", maxWidth: "70ch" }}>
+        <p className="mut" style={{ maxWidth: "70ch" }}>
           Type any DSA topic. The AI teacher storyboards it, renders every frame, and answers doubts about the exact frame you&apos;re on.
         </p>
       </div>
 
       {/* ─── Generate ─────────────────────────────────────────────────────── */}
-      <div className="card rise" style={{ padding: 16, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", animationDelay: ".08s" }}>
-        <label htmlFor="gen" className="mono mut" style={{ fontSize: 12 }}>GENERATE A VISUAL LESSON</label>
-        <input
-          id="gen"
-          className="inp"
-          value={topic}
-          onChange={e => setTopic(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && !generating) void generate(topic); }}
-          placeholder="Any DSA topic or problem, e.g. Explain Dijkstra's algorithm"
-          style={{ flex: "1 1 280px" }}
-          disabled={generating}
-        />
-        {generating ? (
-          <button className="ghost" onClick={() => abort.current?.abort()}>Cancel</button>
-        ) : (
-          <button className="btn" onClick={() => void generate(topic)}>{hasLesson ? "Generate new lesson" : "Generate lesson"}</button>
-        )}
-        <div style={{ flex: "1 1 100%", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-          <span className="mono mut" style={{ fontSize: 12 }}>TRY</span>
+      <div className="card" data-reveal="up" style={{ ...dstyle(.06), padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+          <label htmlFor="gen" className="lbl" style={{ flex: "none" }}>01 · Generate</label>
+          <input
+            id="gen"
+            className="inp"
+            value={topic}
+            onChange={e => setTopic(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter" && !generating) void generate(topic); }}
+            placeholder="Any DSA topic or problem, e.g. Explain Dijkstra's algorithm"
+            style={{ flex: "1 1 280px" }}
+            disabled={generating}
+          />
+          {generating ? (
+            <button className="ghost" onClick={() => abort.current?.abort()}>Cancel</button>
+          ) : (
+            <button className="btn" onClick={() => void generate(topic)}>{hasLesson ? "Generate new lesson" : "Generate lesson"}</button>
+          )}
+        </div>
+        <div className="stagger" style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+          <span className="lbl" data-reveal="fade" style={{ marginRight: 6 }}>Try</span>
           {EXAMPLES.map(x => (
             <button
               key={x}
-              className="pill"
+              className="ctl sm"
+              data-reveal="fade"
               disabled={generating}
               onClick={() => { const t = `Explain ${x} with a visual example`; setTopic(t); void generate(t); }}
-              style={{ minHeight: 32, fontSize: 12 }}
             >
               {x}
             </button>
           ))}
         </div>
         {(generating || waking || loading) && (
-          <div role="status" aria-live="polite" style={{ flex: "1 1 100%" }}>
-            <div className="mono" style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 12 }}>
-              <span style={{ color: "var(--gt)" }}>
+          <div role="status" aria-live="polite" className="swap" style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 4, borderTop: "1px solid var(--line)" }}>
+            <div className="mono" style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, alignItems: "center" }}>
+              <span style={{ color: "var(--gt)", minWidth: 0 }}>
+                <span className="lbl" style={{ color: "var(--faint)", marginRight: 8 }}>Stage</span>
                 {waking ? <span className="busy-dots">Waking up the teacher (the free server sleeps when idle, this can take ~30s)</span>
                   : job ? job.message : <span className="busy-dots">{loading}</span>}
               </span>
-              {job && <span>{job.pct}%</span>}
+              <span className="count" style={{ display: "flex", gap: 14, flex: "none", color: "var(--mut)" }}>
+                {generating && <span><span className="lbl" style={{ marginRight: 6 }}>Elapsed</span>{fmtElapsed(elapsed)}</span>}
+                {job && <span style={{ color: "var(--tx)", minWidth: "4ch", textAlign: "right", display: "inline-block" }}>{job.pct}%</span>}
+              </span>
             </div>
             {job && (
-              <div style={{ height: 8, borderRadius: 99, background: "var(--line)", marginTop: 6, overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${Math.max(3, job.pct)}%`, borderRadius: 99, background: "linear-gradient(90deg,#f59e0b,#ff8a3d)", boxShadow: "0 0 16px #f59e0b", transition: "width .4s" }} />
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.pct} aria-label="Generation progress" style={{ height: 6, borderRadius: 3, background: "var(--line)", overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${Math.max(2, job.pct)}%`, borderRadius: 3, background: "linear-gradient(90deg,#f59e0b,#ff8a3d)", transition: "width .5s cubic-bezier(.2,.7,.2,1)" }} />
               </div>
             )}
-            {job && <div className="mono mut" style={{ fontSize: 11, marginTop: 6 }}>Storyboard → render frames (with self-repair) → index concepts. Usually 30–90s.</div>}
+            {job && <div className="mono mut" style={{ fontSize: 11 }}>Storyboard → render frames (with self-repair) → index concepts. Usually 30–90s.</div>}
           </div>
         )}
         {genError && !generating && (
-          <div role="alert" style={{ flex: "1 1 100%", display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "var(--tpk)", color: "var(--rd)", fontSize: 14 }}>
+          <div role="alert" className="swap" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 10, background: "var(--tpk)", color: "var(--rd)", fontSize: 14 }}>
             <span style={{ flex: "1 1 240px" }}>{genError}</span>
-            {lastTopic && <button className="pill" onClick={() => void generate(lastTopic)} style={{ minHeight: 34, color: "var(--tx)" }}>Retry</button>}
+            {lastTopic && <button className="ctl sm" onClick={() => void generate(lastTopic)} style={{ color: "var(--tx)" }}>Retry</button>}
           </div>
         )}
       </div>
 
       {regen && (
-        <div role="status" className="card" style={{ padding: 16, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", background: "var(--tgold)", borderColor: "var(--bgold)" }}>
+        <div role="status" className="card swap" style={{ padding: 16, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", background: "var(--tgold)", borderColor: "var(--bgold)" }}>
           <span style={{ flex: "1 1 280px" }}>
             <b>Frames expired.</b> <span className="mut">The saved lesson{regen.topic ? ` “${regen.topic}”` : ""} is still listed, but its frames are gone. Regenerate to continue.</span>
           </span>
@@ -417,57 +449,82 @@ export default function Studio() {
       )}
 
       {/* ─── Player + chat ────────────────────────────────────────────────── */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
-        <section className="card rise" aria-label="Lesson player" style={{ flex: "999 1 620px", padding: 0, overflow: "hidden", animationDelay: ".16s" }}>
-          <div data-theme="dark" style={{ position: "relative", background: "radial-gradient(90% 110% at 50% 100%,#17214a,#05070f 70%)", padding: "18px 18px 22px", color: "var(--tx)" }}>
-            <div className="mono" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--mut)", marginBottom: 12 }}>
-              <span>● FRAME {hasLesson ? idx + 1 : 0} / {total}{frame?.algorithm_step ? ` · ${frame.algorithm_step}` : ""}</span>
-              {frame?.concept && <span style={{ padding: "2px 10px", borderRadius: 99, background: "var(--tvi)", color: "var(--vi)" }}>{frame.concept}</span>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+        <section className="card" data-reveal="up" aria-label="Lesson player" style={{ ...dstyle(.12), flex: "999 1 620px", padding: 0, overflow: "hidden" }}>
+          <div data-theme="dark" style={{ position: "relative", background: "radial-gradient(90% 110% at 50% 100%,#17214a,#05070f 70%)", padding: 16, color: "var(--tx)" }}>
+            <div className="mono" style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--mut)", height: 24, alignItems: "center", marginBottom: 12 }}>
+              <span className="count" style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ color: hasLesson ? "var(--gr)" : "var(--faint)" }}>●</span> FRAME {hasLesson ? pad2(idx) : "00"} / {String(total).padStart(2, "0")}{frame?.algorithm_step ? ` · ${frame.algorithm_step}` : ""}
+              </span>
+              {frame?.concept && <span key={frame.concept} className="badge swap" style={{ background: "var(--tvi)", color: "var(--vi)" }}>{frame.concept}</span>}
             </div>
 
-            {hasLesson && frame && sid ? (
-              // eslint-disable-next-line @next/next/no-img-element -- remote backend PNG, cache-busted per lesson
-              <img key={`${cacheKey}-${frame.image_path}`} className="stage-img" src={img(frame)} alt={`Frame ${idx + 1}: ${frame.title}`} width={1280} height={720} />
+            {cur && frame ? (
+              <div className="stage">
+                {/* Previous frame stays visible until the next one has loaded. */}
+                {shown && shown !== cur && (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote backend PNG
+                  <img className="stage-img" src={shown} alt="" aria-hidden="true" width={1280} height={720} />
+                )}
+                {/* eslint-disable-next-line @next/next/no-img-element -- remote backend PNG, cache-busted per lesson */}
+                <img
+                  key={`${cacheKey}-${frame.id}`}
+                  className={`stage-img img-load from-${dir}`}
+                  src={cur}
+                  alt={`Frame ${idx + 1}: ${frame.title}`}
+                  width={1280}
+                  height={720}
+                  onLoad={e => { onMediaLoad(e); setShown(cur); }}
+                />
+              </div>
+            ) : generating || loading ? (
+              <div className="stage-skel skel" role="status">
+                <span className="lbl" style={{ color: "var(--gt)" }}>{job ? `${job.pct}%` : "Stage"}</span>
+                <span className="h" style={{ fontSize: 20, color: "var(--tx)" }}>{stageLabel}</span>
+                <span style={{ maxWidth: "46ch", fontSize: 13 }}>{generating ? `Frames appear here as soon as the render finishes · ${fmtElapsed(elapsed)}` : "One moment."}</span>
+              </div>
             ) : (
               <div className="stage-empty">
-                <span className="h" style={{ fontSize: 22, color: "var(--tx)" }}>{generating ? "Drawing your lesson…" : loading ? `${loading}…` : "No lesson loaded"}</span>
-                <span style={{ maxWidth: "46ch", fontSize: 14 }}>
-                  {generating ? "Frames appear here as soon as the render finishes." : "Pick an example above or type a topic, and the teacher will draw it frame by frame."}
-                </span>
+                <span className="h" style={{ fontSize: 20, color: "var(--tx)" }}>No lesson loaded</span>
+                <span style={{ maxWidth: "46ch", fontSize: 13 }}>Pick an example above or type a topic, and the teacher will draw it frame by frame.</span>
               </div>
             )}
 
             {frame && hasLesson && (
-              <div key={`${cacheKey}-${idx}`} className="rise" style={{ marginTop: 14 }}>
-                <h2 className="h" style={{ fontSize: 22, fontWeight: 700 }}>{frame.title || `Frame ${idx + 1}`}</h2>
-                <p style={{ margin: "6px 0 0", fontSize: 16 }}>{frame.narration}</p>
-                {frame.why && <p className="mut" style={{ margin: "6px 0 0", fontSize: 14 }}><b style={{ color: "var(--gt)" }}>Why:</b> {frame.why}</p>}
+              <div key={`${cacheKey}-${idx}`} className="swap" style={{ marginTop: 16, display: "flex", gap: 12 }}>
+                <span className="num" style={{ paddingTop: 6 }}>{pad2(idx)}</span>
+                <div style={{ minWidth: 0 }}>
+                  <h2 className="h tight" style={{ fontSize: 22, fontWeight: 700 }}>{frame.title || `Frame ${idx + 1}`}</h2>
+                  <p style={{ margin: "6px 0 0", fontSize: 16 }}>{frame.narration}</p>
+                  {frame.why && <p className="mut" style={{ margin: "6px 0 0", fontSize: 14 }}><b style={{ color: "var(--gt)" }}>Why:</b> {frame.why}</p>}
+                </div>
               </div>
             )}
           </div>
 
-          <div style={{ padding: "14px 18px", display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", borderTop: "1px solid var(--bd)" }}>
-            <button className="pill" onClick={() => { setPlaying(false); prev(); }} disabled={!hasLesson || navBusy || idx === 0} aria-label="Previous frame">◀ Prev</button>
-            <button className="btn" onClick={togglePlay} disabled={!hasLesson} style={{ minHeight: 40 }} aria-pressed={playing}>{playing ? "❚❚ Pause" : atEnd ? "↺ Replay" : "▶ Play"}</button>
-            <button className="pill" onClick={() => { setPlaying(false); next(); }} disabled={!hasLesson || navBusy || atEnd} aria-label="Next frame">Next ▶</button>
-            <button className="pill" onClick={restart} disabled={!hasLesson || navBusy}>Restart</button>
-            <div style={{ flex: "1 1 160px", display: "flex", flexDirection: "column", gap: 4 }}>
-              <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 6, borderRadius: 99, background: "var(--line)", overflow: "hidden" }}>
+          {/* Control bar — one 44px line */}
+          <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", borderTop: "1px solid var(--bd)" }}>
+            <button className="ctl" onClick={() => { setPlaying(false); prev(); }} disabled={!hasLesson || navBusy || idx === 0} aria-label="Previous frame">◀ Prev</button>
+            <button className="btn" onClick={togglePlay} disabled={!hasLesson} style={{ minWidth: 112 }} aria-pressed={playing}>{playing ? "❚❚ Pause" : atEnd ? "↺ Replay" : "▶ Play"}</button>
+            <button className="ctl" onClick={() => { setPlaying(false); next(); }} disabled={!hasLesson || navBusy || atEnd} aria-label="Next frame">Next ▶</button>
+            <button className="ctl" onClick={restart} disabled={!hasLesson || navBusy}>Restart</button>
+            <div style={{ flex: "1 1 160px", height: 44, display: "flex", alignItems: "center", gap: 12, padding: "0 4px" }}>
+              <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ flex: 1, height: 4, borderRadius: 2, background: "var(--line)", overflow: "hidden" }}>
                 <div className="sm" style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#f59e0b,#34c98a)" }} />
               </div>
-              <span className="mono mut" style={{ fontSize: 11 }}>{hasLesson ? `${pct}% · ←/→ to step` : "—"}</span>
+              <span className="mono mut count" style={{ fontSize: 11, flex: "none", minWidth: "9ch", textAlign: "right" }}>{hasLesson ? `${pct}% · ←/→` : "—"}</span>
             </div>
-            <button className="pill" onClick={() => void explain()} disabled={!hasLesson || explaining}>{explaining ? "Explaining…" : "Explain this frame"}</button>
+            <button className="ctl" onClick={() => void explain()} disabled={!hasLesson || explaining}>{explaining ? "Explaining…" : "Explain this frame"}</button>
           </div>
 
           {concepts.length > 0 && (
-            <div style={{ padding: "0 18px 14px", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-              <span className="mono mut" style={{ fontSize: 12 }}>JUMP TO CONCEPT</span>
+            <div style={{ padding: "0 16px 12px", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }} className="stagger">
+              <span className="lbl" data-reveal="fade" style={{ marginRight: 6 }}>Jump to concept</span>
               {concepts.map(([c, n]) => {
                 const on = frame?.concept?.trim().toLowerCase() === c;
                 return (
-                  <button key={c} className="pill" aria-pressed={on} onClick={() => jump(c)} disabled={navBusy} style={{ minHeight: 34, fontSize: 13, ...pill(on) }}>
-                    {c} <span style={{ opacity: .7, fontSize: 11 }}>· {n}</span>
+                  <button key={c} className={`ctl sm${on ? " on" : ""}`} data-reveal="fade" aria-pressed={on} onClick={() => jump(c)} disabled={navBusy}>
+                    {c} <span className="count" style={{ opacity: .7, fontSize: 11 }}>· {n}</span>
                   </button>
                 );
               })}
@@ -475,15 +532,23 @@ export default function Studio() {
           )}
 
           {overview && overview.frames.length > 0 && sid && (
-            <div style={{ padding: "0 18px 14px" }}>
-              <div className="mono mut" style={{ fontSize: 12, marginBottom: 8 }}>STORYBOARD</div>
-              <div ref={railRef} className="rail">
+            <div style={{ padding: "12px 16px 12px", borderTop: "1px solid var(--line)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24, marginBottom: 8 }}>
+                <span className="lbl">Storyboard</span>
+                <span className="lbl count">{overview.frames.length} frames</span>
+              </div>
+              <div ref={railRef} className="rail stagger">
                 {overview.frames.map((f, i) => (
-                  <button key={f.id} className="rail-card" aria-current={f.id === frame?.id ? "step" : undefined} onClick={() => goto(f.id)} aria-label={`Go to frame ${i + 1}: ${f.title}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- remote backend thumbnail */}
-                    <img src={img(f)} alt="" loading="lazy" width={160} height={90} />
-                    <span className="mono" style={{ display: "block", fontSize: 11, color: "var(--gt)", marginTop: 6 }}>{String(i + 1).padStart(2, "0")} · {f.concept}</span>
-                    <span style={{ display: "block", fontSize: 13, fontWeight: 600, lineHeight: 1.3, marginTop: 2 }}>{f.title}</span>
+                  <button key={f.id} className="rail-card" data-reveal="up" aria-current={f.id === frame?.id ? "step" : undefined} onClick={() => goto(f.id)} aria-label={`Go to frame ${i + 1}: ${f.title}`}>
+                    <span className="rail-thumb">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- remote backend thumbnail */}
+                      <img className="img-load" src={img(f)} alt="" loading="lazy" decoding="async" width={160} height={90} onLoad={onMediaLoad} />
+                    </span>
+                    <span className="mono" style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 11, color: "var(--gt)", marginTop: 8, height: 16 }}>
+                      <span className="count">{pad2(i)}</span>
+                      <span style={{ color: "var(--mut)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.concept}</span>
+                    </span>
+                    <span className="rail-t">{f.title}</span>
                   </button>
                 ))}
               </div>
@@ -491,29 +556,26 @@ export default function Studio() {
           )}
         </section>
 
-        <aside className="card rise" style={{ flex: "1 1 340px", padding: 18, display: "flex", flexDirection: "column", gap: 12, animationDelay: ".24s" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <h2 className="h" style={{ fontSize: 20, fontWeight: 700 }}>Ask the teacher</h2>
-            <span className="mono" style={{ fontSize: 11, color: hasLesson ? "var(--gr)" : "var(--faint)" }}>● {hasLesson ? `grounded in frame ${idx + 1}` : "no lesson yet"}</span>
+        <aside className="card" data-reveal="up" style={{ ...dstyle(.18), flex: "1 1 340px", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, height: 24 }}>
+            <h2 className="h tight" style={{ fontSize: 20, fontWeight: 700 }}>Ask the teacher</h2>
+            <span className="lbl" style={{ color: hasLesson ? "var(--gr)" : "var(--faint)" }}>● {hasLesson ? `frame ${pad2(idx)}` : "no lesson"}</span>
           </div>
-          <div aria-live="polite" aria-label="Conversation" style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 360, overflowY: "auto" }}>
-            {chat.map((m, i) => {
-              const u = m.tone === "you";
-              const err = m.tone === "error";
-              return (
-                <div key={i} className="rise" style={{ alignSelf: u ? "flex-end" : "flex-start", maxWidth: "92%", padding: "10px 14px", borderRadius: 14, background: u ? "var(--tgold)" : err ? "var(--tpk)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}`, fontSize: 14, whiteSpace: "pre-wrap" }}>
-                  <div className="mono" style={{ fontSize: 10, letterSpacing: ".1em", color: u ? "var(--gt)" : err ? "var(--rd)" : m.tone === "system" ? "var(--mut)" : "var(--cy)" }}>{m.who}</div>
-                  {m.text}
-                </div>
-              );
-            })}
+          <div className="hr" />
+          <div aria-live="polite" aria-label="Conversation" className="stagger" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto", paddingRight: 2 }}>
+            {chat.map((m, i) => (
+              <div key={i} data-reveal="up" className={`msg${m.tone === "you" ? " you" : m.tone === "error" ? " err" : m.tone === "system" ? " sys" : ""}`}>
+                <div className="who">{m.who}</div>
+                {m.text}
+              </div>
+            ))}
             {(asking || voice.busy) && <div className="mono mut busy-dots" style={{ fontSize: 12 }}>Teacher is thinking</div>}
             <div ref={chatEnd} />
           </div>
           {hasLesson && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {["Why is this step needed?", "What changed from the last frame?", "Go back to the start"].map(t => (
-                <button key={t} onClick={() => void ask(t)} disabled={asking} style={{ minHeight: 34, padding: "4px 12px", borderRadius: 99, border: "1px solid var(--bd2)", background: "transparent", fontSize: 12 }}>{t}</button>
+                <button key={t} className="ctl sm" onClick={() => void ask(t)} disabled={asking} style={{ fontWeight: 500 }}>{t}</button>
               ))}
             </div>
           )}
@@ -526,23 +588,22 @@ export default function Studio() {
           <div style={{ borderTop: "1px solid var(--line)", paddingTop: 12, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
             {speech.recognition && (
               <button
-                className="pill"
+                className={`ctl sm${voice.micOn ? " on" : ""}`}
                 onClick={() => (voice.micOn ? voice.stopMic() : void voice.startMic())}
                 disabled={!voiceReady}
                 aria-pressed={voice.micOn}
-                style={{ display: "inline-flex", alignItems: "center", gap: 8, ...(voice.micOn ? { background: "var(--tgold)", borderColor: "#f59e0b", color: "var(--gt)" } : {}) }}
               >
                 {voice.micOn ? (
-                  <span aria-hidden="true" style={{ display: "inline-flex", gap: 3, alignItems: "center", height: 24 }}>
-                    <i className="eq" /><i className="eq" style={{ animationDelay: ".2s" }} /><i className="eq" style={{ animationDelay: ".4s" }} />
+                  <span aria-hidden="true" style={{ display: "inline-flex", gap: 3, alignItems: "center", height: 20 }}>
+                    <i className="eq" style={{ background: "#060913" }} /><i className="eq" style={{ animationDelay: ".2s", background: "#060913" }} /><i className="eq" style={{ animationDelay: ".4s", background: "#060913" }} />
                   </span>
                 ) : (
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
                 )}
                 {voice.micOn ? "Stop Voice" : "Start Voice"}
               </button>
             )}
-            <button className="pill" onClick={() => void voice.send({ type: "sync_frame" })} disabled={!voiceReady || voice.busy}>Read this frame</button>
+            <button className="ctl sm" onClick={() => void voice.send({ type: "sync_frame" })} disabled={!voiceReady || voice.busy}>Read this frame</button>
             <p className="mut mono" role="status" style={{ fontSize: 11, margin: 0, flex: "1 1 100%" }}>
               {heard ? `Heard: ${heard}` : voice.speaking ? "Teacher is speaking…" : speech.recognition ? voice.status : speech.synthesis ? "Voice questions need Chrome or Edge; replies are still read aloud." : "Voice isn't supported in this browser."}
             </p>
@@ -551,62 +612,80 @@ export default function Studio() {
       </div>
 
       {/* ─── Notes + saved lessons ─────────────────────────────────────────── */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))", gap: 20 }}>
-        <section className="card" style={{ padding: 22 }}>
-          <div className="eyebrow">Teacher notes</div>
+      <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))", gap: 24 }}>
+        <section className="card card-col" data-reveal="up" style={{ padding: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24 }}>
+            <div className="eyebrow">Teacher notes</div>
+            {frame && hasLesson && <span className="lbl count">frame {pad2(idx)}</span>}
+          </div>
+          <div className="hr" style={{ margin: "12px 0" }} />
           {frame && hasLesson ? (
-            <>
-              <p style={{ margin: "8px 0 12px", whiteSpace: "pre-wrap" }}>{notes ?? frame.teacher_prompt ?? frame.narration}</p>
-              <div className="mono mut" style={{ fontSize: 11, marginBottom: 6 }}>CURRENT STATE</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {chips.length ? chips.map(c => <span key={c} className="chip">{c}</span>) : <span className="chip">no pointers on this frame</span>}
+            <div key={`${cacheKey}-${idx}-${notes ? 1 : 0}`} className="swap">
+              <p style={{ margin: "0 0 12px", whiteSpace: "pre-wrap" }}>{notes ?? frame.teacher_prompt ?? frame.narration}</p>
+              <div className="lbl" style={{ marginBottom: 6 }}>Current state</div>
+              <div className="stagger" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {chips.length ? chips.map(c => <span key={c} className="chip" data-reveal="fade">{c}</span>) : <span className="chip" data-reveal="fade">no pointers on this frame</span>}
               </div>
               {frame.visual_state?.notes && <p className="mut" style={{ margin: "10px 0 0", fontSize: 14 }}>{frame.visual_state.notes}</p>}
               {frame.keywords && frame.keywords.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
-                  {frame.keywords.map(k => <span key={k} className="chip" style={{ color: "var(--cy)" }}>#{k}</span>)}
+                <div className="stagger" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                  {frame.keywords.map(k => <span key={k} className="chip" data-reveal="fade" style={{ color: "var(--cy)" }}>#{k}</span>)}
                 </div>
               )}
-            </>
+            </div>
           ) : (
-            <p className="mut" style={{ margin: "8px 0 0" }}>Notes, pointers and highlights for the current frame show up here.</p>
+            <p className="mut">Notes, pointers and highlights for the current frame show up here.</p>
           )}
         </section>
 
-        <section className="card" style={{ padding: 22 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <div className="eyebrow">My lessons</div>
+        <section className="card card-col" data-reveal="up" style={{ padding: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, height: 24 }}>
+            <div className="eyebrow">My lessons{saved && saved.length > 0 ? <span className="count" style={{ color: "var(--faint)", marginLeft: 8 }}>{saved.length}</span> : null}</div>
             <div style={{ display: "flex", gap: 6 }}>
-              <button className="pill" onClick={() => void loadSaved()} style={{ minHeight: 32, fontSize: 12 }}>Refresh</button>
-              {sid && (hasLesson || regen) && <button className="pill" onClick={() => void deleteCurrent()} style={{ minHeight: 32, fontSize: 12, color: "var(--rd)" }}>Delete current</button>}
+              <button className="ctl sm" onClick={() => void loadSaved()} style={{ height: 24, minHeight: 24, padding: "0 10px", fontSize: 11 }}>Refresh</button>
+              {sid && (hasLesson || regen) && <button className="ctl sm" onClick={() => void deleteCurrent()} style={{ height: 24, minHeight: 24, padding: "0 10px", fontSize: 11, color: "var(--rd)" }}>Delete current</button>}
             </div>
           </div>
+          <div className="hr" style={{ margin: "12px 0 0" }} />
           {savedErr ? (
-            <p className="mut" style={{ margin: "10px 0 0", fontSize: 14 }}>{savedErr}</p>
+            <p className="mut" style={{ margin: "12px 0 0", fontSize: 14 }}>{savedErr}</p>
           ) : saved === null ? (
-            <p className="mut busy-dots" style={{ margin: "10px 0 0", fontSize: 14 }}>Loading</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }} aria-busy="true">
+              {[0, 1, 2].map(i => <div key={i} className="skel" style={{ height: 36 }} />)}
+            </div>
           ) : saved.length === 0 ? (
-            <p className="mut" style={{ margin: "10px 0 0", fontSize: 14 }}>No saved lessons yet. Generated lessons are kept here so you can come back to them.</p>
+            <p className="mut" style={{ margin: "12px 0 0", fontSize: 14 }}>No saved lessons yet. Generated lessons are kept here so you can come back to them.</p>
           ) : (
-            <div style={{ marginTop: 8, maxHeight: 340, overflowY: "auto" }}>
-              {saved.map(s => {
-                const current = s.session_id === sid;
-                return (
-                  <div key={s.session_id} className="saved-row">
-                    <div style={{ minWidth: 0, flex: "1 1 200px" }}>
-                      <div style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{s.topic}</div>
-                      <div className="mono mut" style={{ fontSize: 11 }}>
-                        {s.total_frames ? `frame ${Math.min(s.current_frame + 1, s.total_frames)} / ${s.total_frames}` : s.status} · {new Date(s.last_accessed * 1000).toLocaleString()}
-                      </div>
-                    </div>
-                    {current && hasLesson ? (
-                      <span className="mono" style={{ fontSize: 11, color: "var(--gr)" }}>● open</span>
-                    ) : (
-                      <button className="pill" onClick={() => void resume(s.session_id)} disabled={!!loading || generating} style={{ minHeight: 32, fontSize: 12 }}>Resume</button>
-                    )}
-                  </div>
-                );
-              })}
+            <div style={{ maxHeight: 340, overflowY: "auto", overflowX: "auto" }}>
+              <table className="table" style={{ fontSize: 13, minWidth: 520 }}>
+                <thead>
+                  <tr><th>#</th><th>Topic</th><th>Status</th><th>Frames</th><th>Opened</th><th>Action</th></tr>
+                </thead>
+                <tbody className="stagger">
+                  {saved.map((s, i) => {
+                    const current = s.session_id === sid;
+                    const ready = s.status === "ready" || s.total_frames > 0;
+                    return (
+                      <tr key={s.session_id} className="row-hover" data-reveal="fade">
+                        <td className="num">{pad2(i)}</td>
+                        <td style={{ fontWeight: 600, overflowWrap: "anywhere", minWidth: 160 }}>{s.topic}</td>
+                        <td>
+                          <span className="badge" style={{ background: ready ? "var(--tgr)" : "var(--tgold)", color: ready ? "var(--gr)" : "var(--gt)" }}>{current && hasLesson ? "open" : ready ? "ready" : s.status}</span>
+                        </td>
+                        <td className="mono mut count" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{s.total_frames ? `${Math.min(s.current_frame + 1, s.total_frames)} / ${s.total_frames}` : "—"}</td>
+                        <td className="mono mut count" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{new Date(s.last_accessed * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · {new Date(s.last_accessed * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</td>
+                        <td>
+                          {current && hasLesson ? (
+                            <span className="lbl" style={{ color: "var(--gr)" }}>● open</span>
+                          ) : (
+                            <button className="ctl sm" onClick={() => void resume(s.session_id)} disabled={!!loading || generating} style={{ height: 28, minHeight: 28 }}>Resume</button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </section>

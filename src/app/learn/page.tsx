@@ -308,7 +308,7 @@ export default function LearnPage() {
 
         <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
           {/* ── Activity bar ── */}
-          <nav aria-label="Workspace" style={{ width: "52px", flex: "none", background: "var(--pan2)", borderRight: "1px solid var(--line)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <nav aria-label="Workspace" style={{ width: "48px", flex: "none", background: "var(--pan2)", borderRight: "1px solid var(--line)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <div>
               {views.map(v => {
                 const on = activeView === v.id;
@@ -394,7 +394,7 @@ export default function LearnPage() {
               </div>
 
               {/* breadcrumb + actions */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "6px 16px", borderBottom: "1px solid var(--line)", flex: "none" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "0 16px", height: "44px", borderBottom: "1px solid var(--line)", flex: "none" }}>
                 <span style={{ fontSize: "12px", color: "var(--mut)" }}>Playground › <span style={{ color: "var(--gt)" }}>{activeFile?.name ?? "—"}</span></span>
                 <div style={{ display: "flex", gap: "8px" }}>
                   <button className="ghost-btn" title="Reset to starter code" disabled={!activeFile} onClick={resetActiveFile}>Reset</button>
@@ -421,9 +421,9 @@ export default function LearnPage() {
         </div>
 
         {/* ── Status bar ── */}
-        <footer style={{ height: "26px", flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "0 12px", background: "var(--pan2)", borderTop: "1px solid var(--line)", fontSize: "11px", color: "var(--mut)" }}>
+        <footer style={{ height: "24px", flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "0 12px", background: "var(--pan2)", borderTop: "1px solid var(--line)", fontSize: "11px", color: "var(--mut)" }}>
           <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-            <span style={{ padding: "1px 10px", borderRadius: "4px", background: accent, color: "var(--bg)", fontWeight: 600 }}>{chip}</span>
+            <span style={{ height: "18px", display: "inline-flex", alignItems: "center", padding: "0 8px", borderRadius: "4px", background: accent, color: "var(--bg)", fontWeight: 600 }}>{chip}</span>
             <span>{statusMid}</span>
             {health.state === "checking" && <span style={{ color: "var(--mut)" }}>○ Connecting…</span>}
             {health.state === "online" && <span style={{ color: "var(--gr)" }} title="DSA Runway backend reachable">● Online</span>}

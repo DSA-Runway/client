@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageShell, { type Blob } from "@/components/layout/PageShell";
@@ -35,10 +35,13 @@ const COPY = {
   },
 } as const;
 
-const LABEL: React.CSSProperties = { fontSize: 13, fontWeight: 600 };
 const LIGHTS =
   "radial-gradient(circle at 50% 8px,#7fe3ff 0 6px,transparent 7px) 0 0/16px 70px";
 const RUNWAY_MASK = "linear-gradient(to top,#000 30%,transparent 95%)";
+
+/* The card entrance plays on the first auth screen of the session only; switching
+   login ↔ signup ↔ forgot (separate routes) then cross-fades just the form area. */
+let seenAuth = false;
 
 /** One auth card for /login, /signup and /forgot-password; switching modes navigates between the routes. */
 export default function AuthScreen({ mode }: { mode: AuthMode }) {
@@ -46,6 +49,9 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const { isDark, toggleTheme } = useTheme();
   const { signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, available } = useAuthActions();
   const unavailable = available === false;
+
+  const [first] = useState(() => !seenAuth);
+  useEffect(() => { seenAuth = true; }, []);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -63,6 +69,10 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const isForgot = mode === "forgot";
   const c = COPY[mode];
   const pwType = showPassword ? "text" : "password";
+  /* Reveal attributes only on the first visit; later mounts use the .au-swap cross-fade. */
+  const rv = (kind = "up") => (first ? kind : undefined);
+  /* Form rows continue the header cascade (the header occupies the first three stagger slots). */
+  const dl = (i: number) => (first ? ({ "--d": `${(0.18 + i * 0.06).toFixed(2)}s` } as React.CSSProperties) : undefined);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,9 +136,9 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
       </div>
 
       <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "72px 16px 40px", position: "relative" }}>
-        <div className="card rise" style={{ width: "100%", maxWidth: 1040, display: "flex", flexWrap: "wrap", overflow: "hidden", boxShadow: "0 50px 120px -40px rgba(0,0,0,.6)" }}>
+        <div data-reveal={rv("scale")} className="card" style={{ width: "100%", maxWidth: 1040, display: "flex", flexWrap: "wrap", overflow: "hidden", boxShadow: "0 50px 120px -40px rgba(0,0,0,.6)" }}>
           {/* Left panel */}
-          <div data-theme="dark" style={{ flex: "1 1 420px", minHeight: 420, position: "relative", overflow: "hidden", background: "radial-gradient(120% 80% at 50% 0%,#2a1f6b,#05070f 70%)", padding: 36, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div data-theme="dark" className="au-panel" style={{ flex: "1 1 420px", minHeight: 440, position: "relative", overflow: "hidden", background: "radial-gradient(120% 80% at 50% 0%,#2a1f6b,#05070f 70%)", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 40 }}>
             <div aria-hidden="true" style={{ position: "absolute", inset: "auto 0 0 0", height: "60%", perspective: 420, overflow: "hidden" }}>
               <div style={{ position: "absolute", left: "50%", bottom: 0, width: 700, height: 700, marginLeft: -350, transform: "rotateX(72deg)", transformOrigin: "50% 100%", overflow: "hidden", WebkitMaskImage: RUNWAY_MASK, maskImage: RUNWAY_MASK }}>
                 <div className="strip" style={{ left: "50%", width: 12, marginLeft: -6, background: "repeating-linear-gradient(to bottom,#f59e0b 0 70px,transparent 70px 140px)", boxShadow: "0 0 30px #f59e0b" }} />
@@ -136,13 +146,13 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
                 <div className="strip" style={{ right: 70, width: 16, background: LIGHTS }} />
               </div>
             </div>
-            <div className="eyebrow" style={{ position: "relative", display: "flex", alignItems: "center", gap: 12 }}>
+            <div className="eyebrow" style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, height: 20, lineHeight: "20px" }}>
               {c.label}
               <span style={{ flex: 1, height: 1, background: "var(--bd2)" }} />
             </div>
-            <div style={{ position: "relative" }}>
-              <h2 className="h" style={{ fontSize: "clamp(40px,4.4vw,60px)", fontWeight: 300, lineHeight: 1.02, whiteSpace: "pre-line" }}>{c.head}</h2>
-              <p style={{ margin: "16px 0 0", color: "var(--mut2)", maxWidth: "40ch" }}>{c.quote}</p>
+            <div key={mode} style={{ position: "relative" }}>
+              <h2 data-reveal="wipe" className="h" style={{ fontSize: "clamp(40px,4.4vw,60px)", fontWeight: 300, lineHeight: 1.02, letterSpacing: "-0.035em", whiteSpace: "pre-line" }}>{c.head}</h2>
+              <p className="au-swap" style={{ margin: "16px 0 0", color: "var(--mut2)", maxWidth: "40ch", fontSize: 15 }}>{c.quote}</p>
             </div>
           </div>
 
@@ -150,120 +160,121 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
           <form
             noValidate
             onSubmit={handleSubmit}
-            style={{ flex: "1 1 400px", padding: "clamp(24px,4vw,48px)", display: "flex", flexDirection: "column", gap: 14, justifyContent: "center" }}
+            className="au-panel"
+            style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}
           >
-            <Link href="/" className="serif" style={{ fontWeight: 700, fontSize: 17, color: "var(--tx)", padding: "12px 0", alignSelf: "flex-start" }}>
-              DSA<span style={{ color: "#f59e0b" }}>Runway</span>
-            </Link>
-            <h1 className="h" style={{ fontSize: 34, fontWeight: 700 }}>{showSent ? "Check Your Email" : c.title}</h1>
-            {!showSent && <p className="mut" style={{ margin: "-8px 0 4px" }}>{c.sub}</p>}
-
-            {unavailable && (
-              <div role="status" style={{ padding: "12px 14px", borderRadius: 10, background: "var(--tgold)", border: "1px solid var(--bgold)", fontSize: 14, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, justifyContent: "space-between" }}>
-                <span>Sign-in isn&apos;t configured on this server — continue as guest</span>
-                <button type="button" className="btn" onClick={() => router.push("/dashboard")} style={{ minHeight: 38, padding: "0 16px" }}>Continue as guest</button>
+            <div className={first ? "stagger" : "au-swap"} key={mode} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <Link data-reveal={rv()} href="/" className="serif" style={{ fontWeight: 700, fontSize: 17, color: "var(--tx)", height: 20, lineHeight: "20px", alignSelf: "flex-start", marginBottom: 14 }}>
+                DSA<span style={{ color: "#f59e0b" }}>Runway</span>
+              </Link>
+              <div data-reveal={rv()}>
+                <h1 className="h" style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.1 }}>{showSent ? "Check Your Email" : c.title}</h1>
+                <p className="au-help" style={{ margin: "6px 0 0", minHeight: 20 }}>{showSent ? "A reset link is on its way" : c.sub}</p>
               </div>
-            )}
 
-            {notice && (
-              <div role="status" style={{ padding: "10px 14px", borderRadius: 10, background: "var(--tgr)", border: "1px solid var(--gr)", color: "var(--gr)", fontSize: 14 }}>
-                {notice}
-              </div>
-            )}
-
-            {error && (
-              <div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "var(--tpk)", border: "1px solid var(--rd)", color: "var(--rd)", fontSize: 14 }}>
-                {error}
-              </div>
-            )}
-
-            {showSent ? (
-              <>
-                <p style={{ margin: 0 }}>
-                  We sent a password reset link to <b>{email}</b>. Check your inbox and click the link to reset your password.
-                </p>
-                <p className="mut" style={{ margin: 0 }}>
-                  Didn&apos;t receive it?{" "}
-                  <button type="button" className="lnk" style={{ padding: 0 }} onClick={() => { setSent(false); setError(""); }}>
-                    Resend
-                  </button>
-                </p>
-              </>
-            ) : (
-              <fieldset disabled={unavailable} style={{ border: 0, margin: 0, padding: 0, minWidth: 0, display: "flex", flexDirection: "column", gap: 14, opacity: unavailable ? 0.55 : 1 }}>
-                {isSignup && (
-                  <div>
-                    <label htmlFor="au-name" style={LABEL}>Full Name</label>
-                    <input id="au-name" className="inp" autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Enter your full name" style={{ marginTop: 6 }} />
-                  </div>
-                )}
-
-                <div>
-                  <label htmlFor="au-email" style={LABEL}>Email</label>
-                  <input
-                    id="au-email" className="inp" type="email" autoComplete="email" value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder={isForgot ? "Enter your registered email" : "Enter your email"}
-                    style={{ marginTop: 6 }}
-                  />
+              {unavailable && (
+                <div data-reveal={rv()} role="status" style={{ padding: "10px 14px", borderRadius: 10, background: "var(--tgold)", border: "1px solid var(--bgold)", fontSize: 14, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, justifyContent: "space-between" }}>
+                  <span>Sign-in isn&apos;t configured on this server — continue as guest</span>
+                  <button type="button" className="btn" onClick={() => router.push("/dashboard")} style={{ minHeight: 36, padding: "0 14px", fontSize: 14 }}>Continue as guest</button>
                 </div>
+              )}
 
-                {!isForgot && (
-                  <div>
-                    <label htmlFor="au-pw" style={LABEL}>Password</label>
-                    <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                      <input
-                        id="au-pw" className="inp" type={pwType} value={password}
-                        autoComplete={isSignup ? "new-password" : "current-password"}
-                        onChange={e => setPassword(e.target.value)}
-                        placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
-                      />
-                      <button type="button" className="ghost" onClick={() => setShowPassword(s => !s)} aria-label="Show or hide password" aria-pressed={showPassword} style={{ padding: "0 14px" }}>
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
+              {/* Reserved status slot: an error or notice fills it without moving the form */}
+              <div data-reveal={rv("fade")} className="au-status" aria-live="polite">
+                {error ? (
+                  <div key="err" role="alert" style={{ background: "var(--tpk)", border: "1px solid var(--rd)", color: "var(--rd)" }}>{error}</div>
+                ) : notice ? (
+                  <div key="ok" role="status" style={{ background: "var(--tgr)", border: "1px solid var(--gr)", color: "var(--gr)" }}>{notice}</div>
+                ) : null}
+              </div>
+
+              {showSent ? (
+                <div data-reveal={rv()} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  <p style={{ margin: 0 }}>
+                    We sent a password reset link to <b>{email}</b>. Check your inbox and click the link to reset your password.
+                  </p>
+                  <p className="mut" style={{ margin: 0, display: "flex", alignItems: "center", gap: 2 }}>
+                    Didn&apos;t receive it?
+                    <button type="button" className="lnk" onClick={() => { setSent(false); setError(""); }}>
+                      Resend
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                <fieldset disabled={unavailable} style={{ border: 0, margin: 0, padding: 0, minWidth: 0, display: "flex", flexDirection: "column", gap: 14, opacity: unavailable ? 0.55 : 1 }}>
+                  {isSignup && (
+                    <div data-reveal={rv()} style={dl(0)}>
+                      <label htmlFor="au-name" className="au-label">Full Name</label>
+                      <input id="au-name" className="inp" autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Enter your full name" />
                     </div>
+                  )}
+
+                  <div data-reveal={rv()} style={dl(1)}>
+                    <label htmlFor="au-email" className="au-label">Email</label>
+                    <input
+                      id="au-email" className="inp" type="email" autoComplete="email" value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      placeholder={isForgot ? "Enter your registered email" : "Enter your email"}
+                    />
                   </div>
-                )}
 
-                {isSignup && (
-                  <div>
-                    <label htmlFor="au-pw2" style={LABEL}>Confirm Password</label>
-                    <input id="au-pw2" className="inp" type={pwType} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Repeat your password" style={{ marginTop: 6 }} />
-                  </div>
-                )}
+                  {!isForgot && (
+                    <div data-reveal={rv()} style={dl(2)}>
+                      <label htmlFor="au-pw" className="au-label">Password</label>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <input
+                          id="au-pw" className="inp" type={pwType} value={password}
+                          autoComplete={isSignup ? "new-password" : "current-password"}
+                          onChange={e => setPassword(e.target.value)}
+                          placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
+                        />
+                        <button type="button" className="ghost" onClick={() => setShowPassword(s => !s)} aria-label="Show or hide password" aria-pressed={showPassword} style={{ width: 72, padding: 0, flex: "none", fontSize: 14 }}>
+                          {showPassword ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
-                {isLogin && (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
-                    <label htmlFor="au-rem" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
-                      <input id="au-rem" type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: 18, height: 18, accentColor: "#f59e0b" }} />
-                      Remember me
-                    </label>
-                    <Link href="/forgot-password" style={{ fontWeight: 600, padding: "12px 0" }}>Forgot Password</Link>
-                  </div>
-                )}
+                  {isSignup && (
+                    <div data-reveal={rv()} style={dl(3)}>
+                      <label htmlFor="au-pw2" className="au-label">Confirm Password</label>
+                      <input id="au-pw2" className="inp" type={pwType} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Repeat your password" />
+                    </div>
+                  )}
 
-                <button type="submit" className="btn" disabled={isLoading} style={{ width: "100%" }}>
-                  {isLoading ? c.busy : c.cta}
-                </button>
+                  {isLogin && (
+                    <div data-reveal={rv()} style={{ ...dl(4), display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14, minHeight: 36 }}>
+                      <label htmlFor="au-rem" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 36 }}>
+                        <input id="au-rem" type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: 16, height: 16, margin: 0, accentColor: "#f59e0b" }} />
+                        Remember me
+                      </label>
+                      <Link href="/forgot-password" style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", minHeight: 36 }}>Forgot Password</Link>
+                    </div>
+                  )}
 
-                {!isForgot && (
-                  <button type="button" className="ghost" onClick={async () => {
-                    setError("");
-                    const { error: err } = await signInWithGoogle(`${window.location.origin}/dashboard`);
-                    if (err) setError(err);
-                  }} style={{ width: "100%" }}>
-                    <b aria-hidden="true" style={{ fontSize: 17, color: "#4285F4" }}>G</b>
-                    {isSignup ? "Sign Up with Google" : "Sign In with Google"}
+                  <button data-reveal={rv()} type="submit" className="btn" disabled={isLoading} style={{ ...dl(5), width: "100%" }}>
+                    {isLoading ? c.busy : c.cta}
                   </button>
-                )}
-              </fieldset>
-            )}
 
-            <p className="mut" style={{ margin: "6px 0 0", fontSize: 14, textAlign: "center" }}>
-              {isLogin && <>Don&apos;t have an account? <Link href="/signup" style={{ fontWeight: 700, padding: "12px 4px" }}>Sign Up</Link></>}
-              {isSignup && <>Already have an account? <Link href="/login" style={{ fontWeight: 700, padding: "12px 4px" }}>Sign In</Link></>}
-              {isForgot && <Link href="/login" style={{ fontWeight: 700, padding: "12px 4px" }}>← Back to Sign In</Link>}
-            </p>
+                  {!isForgot && (
+                    <button data-reveal={rv()} type="button" className="ghost" onClick={async () => {
+                      setError("");
+                      const { error: err } = await signInWithGoogle(`${window.location.origin}/dashboard`);
+                      if (err) setError(err);
+                    }} style={{ ...dl(6), width: "100%" }}>
+                      <b aria-hidden="true" style={{ fontSize: 17, color: "#4285F4", lineHeight: 1 }}>G</b>
+                      {isSignup ? "Sign Up with Google" : "Sign In with Google"}
+                    </button>
+                  )}
+                </fieldset>
+              )}
+
+              <p data-reveal={rv("fade")} className="mut" style={{ ...dl(7), margin: "6px 0 0", fontSize: 14, textAlign: "center", minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                {isLogin && <>Don&apos;t have an account? <Link href="/signup" style={{ fontWeight: 700, padding: "12px 4px" }}>Sign Up</Link></>}
+                {isSignup && <>Already have an account? <Link href="/login" style={{ fontWeight: 700, padding: "12px 4px" }}>Sign In</Link></>}
+                {isForgot && <Link href="/login" style={{ fontWeight: 700, padding: "12px 4px" }}>← Back to Sign In</Link>}
+              </p>
+            </div>
           </form>
         </div>
       </main>

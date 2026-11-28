@@ -133,6 +133,8 @@ button { cursor: pointer; }
 [data-reveal="wipe"] { transform: none; clip-path: inset(0 100% 0 0); }
 [data-reveal="img"] { transform: scale(1.04); clip-path: inset(8% 6% 8% 6% round 14px); filter: blur(8px); }
 [data-reveal].in { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 0); filter: none; }
+.lift[data-reveal].in:hover { transform: translateY(-3px); }
+.stagger-fast > [data-reveal] { --d: calc(var(--i, 0) * .03s); }
 .stagger > [data-reveal]:nth-child(1) { --d: 0s; } .stagger > [data-reveal]:nth-child(2) { --d: .06s; } .stagger > [data-reveal]:nth-child(3) { --d: .12s; } .stagger > [data-reveal]:nth-child(4) { --d: .18s; } .stagger > [data-reveal]:nth-child(5) { --d: .24s; } .stagger > [data-reveal]:nth-child(6) { --d: .3s; } .stagger > [data-reveal]:nth-child(7) { --d: .36s; } .stagger > [data-reveal]:nth-child(8) { --d: .42s; } .stagger > [data-reveal]:nth-child(n+9) { --d: .48s; }
 
 /* Media that fades in once loaded (add .img-in via onLoad) */
@@ -142,6 +144,14 @@ button { cursor: pointer; }
 /* SVG stroke draw-in: set pathLength="1" on the path and add .draw */
 .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s cubic-bezier(.2, .7, .2, 1) forwards; }
 .check-draw { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check 0.5s ease-out forwards; }
+/* Inside a revealed container, strokes wait until the container is on screen. */
+[data-reveal] .draw, [data-reveal] .check-draw { animation-play-state: paused; }
+[data-reveal].in .draw, [data-reveal].in .check-draw { animation-play-state: running; animation-delay: .35s; }
+/* Section rhythm shared by content pages */
+.sec { padding-top: 96px; padding-bottom: 0; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.badge-lg { height: 32px; padding: 0 14px; font-size: 12px; border-radius: 10px; }
+@media (max-width: 760px) { .sec { padding-top: 64px; } }
 .count { font-variant-numeric: tabular-nums; }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }

@@ -12,6 +12,8 @@ export type LessonRef = { id: string; title: string; linked: boolean };
 type Msg = { who: string; text: string; href?: string };
 
 const FRAME_MS = 1700;
+const pad2 = (n: number) => String(n + 1).padStart(2, "0");
+const dstyle = (d: number) => ({ "--d": `${d}s` } as React.CSSProperties);
 
 // ─── Sample input → something drawable ───────────────────────────────────────
 // sampleInput is free-form JSON per lesson. We only draw what is unambiguous:
@@ -85,6 +87,7 @@ export default function LessonBody({
 
   const [ai, setAi] = useState(Math.max(0, optimalIdx));
   const [frame, setFrame] = useState(0);
+  const [dir, setDir] = useState<"next" | "prev">("next");
   const [playing, setPlaying] = useState(false);
   const [lang, setLang] = useState<CodeLanguage>("python");
   const [ex, setEx] = useState(0);
@@ -123,6 +126,7 @@ export default function LessonBody({
   const go = (k: number) => {
     stop();
     const n = Math.max(0, Math.min(count - 1, k));
+    setDir(n >= f ? "next" : "prev");
     setFrame(n);
     reached(n);
   };
@@ -130,6 +134,7 @@ export default function LessonBody({
   const toggle = () => {
     if (playing) { stop(); return; }
     let cur = f >= count - 1 ? 0 : f;
+    setDir("next");
     setFrame(cur);
     setPlaying(true);
     tm.current = setInterval(() => {
@@ -139,7 +144,7 @@ export default function LessonBody({
     }, FRAME_MS);
   };
 
-  const pickApproach = (i: number) => { stop(); setAi(i); setFrame(0); };
+  const pickApproach = (i: number) => { stop(); setAi(i); setDir("next"); setFrame(0); };
 
   const say = (...m: Msg[]) => setChat(c => [...c, ...m]);
 
@@ -179,23 +184,19 @@ export default function LessonBody({
   const annotations = sampleCode?.annotations ? Object.entries(sampleCode.annotations).sort((a, b) => +a[0] - +b[0]) : [];
   const example = examples[Math.min(ex, examples.length - 1)];
 
-  const pill = (on: boolean) => ({
-    background: on ? "#f59e0b" : "transparent", color: on ? "#060913" : "var(--tx)", borderColor: on ? "#f59e0b" : "var(--bd2)",
-  });
-
   return (
     <>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
         {count > 0 && (
-          <section className="card rise" aria-label="Step-through player" style={{ flex: "999 1 620px", padding: 0, overflow: "hidden", animationDelay: ".16s" }}>
-            <div data-theme="dark" style={{ position: "relative", background: "radial-gradient(90% 110% at 50% 100%,#17214a,#05070f 70%)", padding: "22px 22px 26px", overflowX: "auto" }}>
-              <div className="mono" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--mut)" }}>
-                <span>● FRAME {f + 1} / {count} · {approach.name}</span>
+          <section className="card" data-reveal="up" aria-label="Step-through player" style={{ ...dstyle(.16), flex: "999 1 620px", padding: 0, overflow: "hidden" }}>
+            <div data-theme="dark" style={{ position: "relative", background: "radial-gradient(90% 110% at 50% 100%,#17214a,#05070f 70%)", padding: 16, overflowX: "auto", color: "var(--tx)" }}>
+              <div className="mono count" style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--mut)", height: 24, alignItems: "center" }}>
+                <span><span style={{ color: "var(--gr)" }}>●</span> FRAME {pad2(f)} / {String(count).padStart(2, "0")} · {approach.name}</span>
                 {complexity && <span>{complexity}</span>}
               </div>
 
               {sample ? (
-                <div style={{ margin: "36px auto 6px", width: "fit-content", maxWidth: "100%" }}>
+                <div style={{ margin: "32px auto 6px", width: "fit-content", maxWidth: "100%" }}>
                   <div className="mono" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: sample.kind === "chain" ? 10 : 8 }}>
                     {sample.kind === "chain" && <span style={{ color: "var(--gt)", fontSize: 12 }}>HEAD →</span>}
                     {sample.values.map((v, k) => (
@@ -204,85 +205,103 @@ export default function LessonBody({
                           <div
                             className="sm"
                             style={{
-                              minWidth: 54, height: 54, padding: "0 8px", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center",
+                              minWidth: 54, height: 54, padding: "0 8px", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center",
                               fontSize: 18, fontWeight: 600, border: "2px solid var(--cy)", background: "var(--well)", color: "var(--tx)",
                             }}
                           >
                             {v}
                           </div>
-                          <span style={{ fontSize: 11, color: "var(--faint)" }}>{k}</span>
+                          <span className="num" style={{ minWidth: 0 }}>{k}</span>
                         </div>
                         {sample.kind === "chain" && <span style={{ color: "var(--faint)", marginBottom: 18 }}>→</span>}
                       </div>
                     ))}
                     {sample.kind === "chain" && <span className="mut" style={{ marginBottom: 18 }}>null</span>}
                   </div>
-                  <div className="mono" style={{ textAlign: "center", fontSize: 11, color: "var(--faint)", marginTop: 6 }}>sample input · {sample.path}</div>
+                  <div className="lbl" style={{ textAlign: "center", marginTop: 8 }}>sample input · {sample.path}</div>
                 </div>
               ) : (
-                <div className="mono" style={{ display: "flex", justifyContent: "center", gap: 8, margin: "36px auto 6px", flexWrap: "wrap" }}>
+                <div className="mono" style={{ display: "flex", justifyContent: "center", gap: 8, margin: "32px auto 6px", flexWrap: "wrap" }}>
                   {steps.map((_, k) => (
                     <span
                       key={k}
-                      className="sm"
+                      className="sm count"
                       style={{
-                        width: 40, height: 40, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600,
-                        border: `2px solid ${k === f ? "#f59e0b" : k < f ? "#34c98a" : "var(--bd2)"}`,
+                        width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 13,
+                        border: `1px solid ${k === f ? "#f59e0b" : k < f ? "#34c98a" : "var(--bd2)"}`,
                         background: k === f ? "#f59e0b" : "var(--well)", color: k === f ? "#060913" : "var(--tx)",
-                        transform: k === f ? "translateY(-8px) scale(1.1)" : "none",
-                        boxShadow: k === f ? "0 0 30px rgba(245,158,11,.7)" : "none",
+                        transform: k === f ? "translateY(-6px)" : "none",
+                        boxShadow: k === f ? "0 10px 24px -10px rgba(245,158,11,.7)" : "none",
                       }}
                     >
-                      {k + 1}
+                      {pad2(k)}
                     </span>
                   ))}
                 </div>
               )}
 
-              <div key={`${ai}-${f}`} className="frame-fade" aria-live="polite" style={{ maxWidth: "60ch", margin: "18px auto 0", textAlign: "center", fontSize: 16, minHeight: 50 }}>
+              <div key={`${ai}-${f}`} className={`frame-fade from-${dir}`} aria-live="polite" style={{ maxWidth: "60ch", margin: "16px auto 0", textAlign: "center", fontSize: 16, minHeight: 50 }}>
                 <Md inline>{steps[f]}</Md>
                 {alignedHighlight && <div className="mut" style={{ fontSize: 13, marginTop: 8 }}><Md inline>{alignedHighlight}</Md></div>}
               </div>
             </div>
 
-            <div style={{ padding: "14px 18px", display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", borderTop: "1px solid var(--bd)" }}>
-              <button className="pill" onClick={() => go(f - 1)} disabled={f === 0}>◀ Prev</button>
-              <button className="btn" onClick={toggle} style={{ minHeight: 40 }}>{playing ? "❚❚ Pause" : "▶ Play"}</button>
-              <button className="pill" onClick={() => go(f + 1)} disabled={f >= count - 1}>Next ▶</button>
-              <div style={{ flex: "1 1 160px", display: "flex", gap: 6, alignItems: "center" }}>
+            {/* Control bar — one 44px line */}
+            <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", borderTop: "1px solid var(--bd)" }}>
+              <button className="ctl" onClick={() => go(f - 1)} disabled={f === 0}>◀ Prev</button>
+              <button className="btn" onClick={toggle} style={{ minWidth: 112 }}>{playing ? "❚❚ Pause" : "▶ Play"}</button>
+              <button className="ctl" onClick={() => go(f + 1)} disabled={f >= count - 1}>Next ▶</button>
+              <div style={{ flex: "1 1 160px", height: 44, display: "flex", gap: 4, alignItems: "center", padding: "0 4px" }}>
                 {steps.map((_, k) => (
-                  <button key={k} onClick={() => go(k)} aria-label={`Go to frame ${k + 1}`} aria-current={k === f ? "step" : undefined} style={{ flex: 1, height: 24, padding: "9px 0", background: "none", border: 0 }}>
-                    <span style={{ display: "block", height: 6, borderRadius: 99, background: k === f ? "#f59e0b" : k < f ? "var(--gr)" : "var(--bd2)" }} />
+                  <button key={k} onClick={() => go(k)} aria-label={`Go to frame ${k + 1}`} aria-current={k === f ? "step" : undefined} style={{ flex: 1, height: 24, padding: "10px 0", background: "none", border: 0 }}>
+                    <span style={{ display: "block", height: 4, borderRadius: 2, background: k === f ? "#f59e0b" : k < f ? "var(--gr)" : "var(--bd2)", transition: "background .25s" }} />
                   </button>
                 ))}
               </div>
-              <button className="pill" onClick={explain}>Explain this frame</button>
+              <button className="ctl" onClick={explain}>Explain this frame</button>
             </div>
 
             {approaches.length > 1 && (
-              <div style={{ padding: "0 18px 16px", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                <span className="mono mut" style={{ fontSize: 12 }}>JUMP TO APPROACH</span>
+              <div className="stagger" style={{ padding: "0 16px 12px", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                <span className="lbl" data-reveal="fade" style={{ marginRight: 6 }}>Jump to approach</span>
                 {approaches.map((a, i) => (
-                  <button key={i} className="pill" aria-pressed={i === ai} onClick={() => pickApproach(i)} style={{ minHeight: 36, fontSize: 13, ...pill(i === ai) }}>
-                    {i + 1} · {a.name}
+                  <button key={i} className={`ctl sm${i === ai ? " on" : ""}`} data-reveal="fade" aria-pressed={i === ai} onClick={() => pickApproach(i)}>
+                    <span className="count" style={{ opacity: .7 }}>{pad2(i)}</span> {a.name}
                   </button>
                 ))}
               </div>
             )}
+
+            {/* Steps of the active approach, numbered */}
+            <div style={{ padding: "12px 16px 16px", borderTop: "1px solid var(--line)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24, marginBottom: 4 }}>
+                <span className="lbl">Steps · {approach.name}</span>
+                <span className="lbl count">{count} steps</span>
+              </div>
+              <ol key={ai} className="steps stagger">
+                {steps.map((st, k) => (
+                  <li key={k} data-reveal="fade" className="row-hover" style={{ cursor: "pointer", color: k === f ? "var(--tx)" : "var(--mut)" }} onClick={() => go(k)} aria-current={k === f ? "step" : undefined}>
+                    <span className="num" style={{ color: k === f ? "var(--gt)" : undefined }}>{pad2(k)}</span>
+                    <span style={{ fontSize: 14, minWidth: 0 }}><Md inline>{st}</Md></span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
         )}
 
-        <aside className="card rise" style={{ flex: "1 1 340px", padding: 18, display: "flex", flexDirection: "column", gap: 12, animationDelay: ".24s" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <h2 className="h" style={{ fontSize: 20, fontWeight: 700 }}>Ask a doubt</h2>
-            <span className="mono" style={{ fontSize: 11, color: "var(--gr)" }}>● grounded in {count ? `frame ${f + 1}` : "this lesson"}</span>
+        <aside className="card" data-reveal="up" style={{ ...dstyle(.22), flex: "1 1 340px", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, height: 24 }}>
+            <h2 className="h tight" style={{ fontSize: 20, fontWeight: 700 }}>Ask a doubt</h2>
+            <span className="lbl" style={{ color: "var(--gr)" }}>● {count ? `frame ${pad2(f)}` : "this lesson"}</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 330, overflowY: "auto" }}>
+          <div className="hr" />
+          <div className="stagger" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 330, overflowY: "auto", paddingRight: 2 }}>
             {chat.map((m, i) => {
               const u = m.who === "YOU";
               return (
-                <div key={i} className="rise" style={{ alignSelf: u ? "flex-end" : "flex-start", maxWidth: "92%", padding: "10px 14px", borderRadius: 14, background: u ? "var(--tgold)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}`, fontSize: 14 }}>
-                  <div className="mono" style={{ fontSize: 10, letterSpacing: ".1em", color: u ? "var(--gt)" : "var(--cy)" }}>{m.who}</div>
+                <div key={i} data-reveal="up" style={{ alignSelf: u ? "flex-end" : "flex-start", maxWidth: "92%", padding: "10px 14px", borderRadius: 10, background: u ? "var(--tgold)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}`, fontSize: 14 }}>
+                  <div className="mono" style={{ fontSize: 10, letterSpacing: ".1em", color: u ? "var(--gt)" : "var(--cy)", marginBottom: 2 }}>{m.who}</div>
                   {u ? m.text : <Md>{m.text}</Md>}
                   {m.href && <Link href={m.href} style={{ display: "inline-block", marginTop: 6, fontWeight: 600 }}>Ask the AI teacher in the visual studio →</Link>}
                 </div>
@@ -293,7 +312,7 @@ export default function LessonBody({
           {doubts.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {doubts.slice(0, 3).map(d => (
-                <button key={d.question} onClick={() => ask(d.question)} style={{ minHeight: 36, padding: "6px 12px", borderRadius: 99, border: "1px solid var(--bd2)", background: "transparent", fontSize: 12, textAlign: "left" }}>
+                <button key={d.question} className="ctl sm" onClick={() => ask(d.question)} style={{ fontWeight: 500, height: "auto", minHeight: 32, padding: "6px 12px", whiteSpace: "normal", textAlign: "left" }}>
                   {d.question}
                 </button>
               ))}
@@ -304,15 +323,15 @@ export default function LessonBody({
             <input id="doubt" className="inp" value={doubt} onChange={e => setDoubt(e.target.value)} onKeyDown={e => { if (e.key === "Enter") ask(); }} placeholder={doubts[0]?.question ?? "Ask about this lesson"} />
             <button className="btn" onClick={() => ask()} style={{ padding: "0 16px" }}>Ask</button>
           </div>
-          <p className="mut mono" style={{ fontSize: 11, margin: 0 }}>
+          <p className="lbl" style={{ margin: 0, textTransform: "none", letterSpacing: 0 }}>
             Answers come from {doubts.length} authored doubt{doubts.length === 1 ? "" : "s"} for this lesson.
           </p>
         </aside>
       </div>
 
-      <section className="card" style={{ padding: 22, display: "flex", flexWrap: "wrap", gap: "20px 32px" }}>
+      <section className="card" data-reveal="up" style={{ padding: 24, display: "flex", flexWrap: "wrap", gap: "20px 32px" }}>
         <article style={{ flex: "999 1 560px", minWidth: 0 }}>
-          <div className="eyebrow" style={{ marginBottom: 10 }}>Theory</div>
+          <div className="eyebrow" style={{ marginBottom: 12 }}>Theory</div>
           {theory}
         </article>
         {(prereqs.length > 0 || related.length > 0) && (
@@ -323,116 +342,134 @@ export default function LessonBody({
         )}
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))", gap: 20 }}>
-        <section className="card" style={{ padding: 22 }}>
+      <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))", gap: 24 }}>
+        <section className="card card-col" data-reveal="up" style={{ padding: 24 }}>
           {intuition && (
             <>
               <div className="eyebrow">Intuition</div>
-              <div style={{ margin: "8px 0 16px" }}>{intuition}</div>
+              <div style={{ margin: "8px 0 20px" }}>{intuition}</div>
             </>
           )}
           {approaches.length > 0 && (
             <>
-              <div className="eyebrow">Approaches</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "8px 0 16px" }}>
-                {approaches.map((a, i) => {
-                  const on = i === ai;
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => pickApproach(i)}
-                      aria-pressed={on}
-                      style={{ textAlign: "left", padding: "12px 14px", borderRadius: 12, background: on ? "var(--tgold)" : "var(--well)", border: `1px solid ${on ? "var(--bgold)" : "transparent"}` }}
-                    >
-                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }}>
-                        <b>{i + 1} · {a.name}</b>
-                        {a.complexity && <span className="mono" style={{ fontSize: 12, color: "var(--gt)" }}>{a.complexity.time} · {a.complexity.space}</span>}
-                      </div>
-                      <div className="mut" style={{ fontSize: 14 }}><Md inline>{a.idea}</Md></div>
-                      {on && a.complexity?.note && <div className="mono mut" style={{ fontSize: 12, marginTop: 6 }}>{a.complexity.note}</div>}
-                    </button>
-                  );
-                })}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24 }}>
+                <div className="eyebrow">Approaches</div>
+                <span className="lbl"><span style={{ color: "var(--gt)" }}>time</span> · <span style={{ color: "var(--vi)" }}>space</span></span>
+              </div>
+              <div style={{ margin: "8px 0 20px", overflowX: "auto" }}>
+                <table className="table" style={{ fontSize: 14 }}>
+                  <thead>
+                    <tr><th>#</th><th>Approach</th><th>Time</th><th>Space</th></tr>
+                  </thead>
+                  <tbody>
+                    {approaches.map((a, i) => {
+                      const on = i === ai;
+                      return (
+                        <tr key={i} className="row-hover" aria-selected={on}>
+                          <td className="num" style={{ color: on ? "var(--gt)" : undefined }}>{pad2(i)}</td>
+                          <td style={{ minWidth: 200 }}>
+                            <button className="pick" onClick={() => pickApproach(i)} aria-pressed={on}>
+                              <b style={{ display: "block", color: on ? "var(--tx)" : undefined }}>{a.name}</b>
+                              <span className="mut" style={{ fontSize: 13, display: "block" }}><Md inline>{a.idea}</Md></span>
+                              {on && a.complexity?.note && <span className="mono mut" style={{ fontSize: 12, display: "block", marginTop: 4 }}>{a.complexity.note}</span>}
+                            </button>
+                          </td>
+                          <td className="mono count" style={{ fontSize: 12, color: "var(--gt)", whiteSpace: "nowrap", verticalAlign: "top", paddingTop: 14 }}>{a.complexity?.time ?? "—"}</td>
+                          <td className="mono count" style={{ fontSize: 12, color: "var(--vi)", whiteSpace: "nowrap", verticalAlign: "top", paddingTop: 14 }}>{a.complexity?.space ?? "—"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </>
           )}
           {example && (
             <>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, height: 24 }}>
                 <div className="eyebrow">Worked example</div>
                 {examples.length > 1 && (
                   <div style={{ display: "flex", gap: 4 }}>
                     {examples.map((_, i) => (
-                      <button key={i} className="pill" aria-pressed={i === ex} aria-label={`Example ${i + 1}`} onClick={() => setEx(i)} style={{ minHeight: 30, padding: "0 10px", fontSize: 12, ...pill(i === ex) }}>{i + 1}</button>
+                      <button key={i} className={`ctl sm count${i === ex ? " on" : ""}`} aria-pressed={i === ex} aria-label={`Example ${i + 1}`} onClick={() => setEx(i)} style={{ height: 24, minHeight: 24, padding: "0 8px", fontSize: 11 }}>{pad2(i)}</button>
                     ))}
                   </div>
                 )}
               </div>
-              <div className="mono" style={{ fontSize: 13, marginTop: 8, padding: "12px 14px", borderRadius: 12, background: "var(--well)", overflowWrap: "anywhere" }}>
-                <div>Input: {example.input}</div>
-                <div>Output: {example.output}</div>
+              <div key={ex} className="mono code-swap" style={{ fontSize: 13, marginTop: 8, padding: "12px 14px", borderRadius: 10, background: "var(--well)", border: "1px solid var(--line)", overflowWrap: "anywhere" }}>
+                <div><span className="lbl" style={{ marginRight: 8 }}>in</span>{example.input}</div>
+                <div><span className="lbl" style={{ marginRight: 8 }}>out</span>{example.output}</div>
                 {example.walkthrough.length > 0 && (
-                  <ol className="mut" style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-                    {example.walkthrough.map((w, i) => <li key={i}><Md inline>{w}</Md></li>)}
+                  <ol className="steps mut" style={{ marginTop: 10, borderTop: "1px solid var(--line)" }}>
+                    {example.walkthrough.map((w, i) => <li key={i}><span className="num">{pad2(i)}</span><span style={{ minWidth: 0 }}><Md inline>{w}</Md></span></li>)}
                   </ol>
                 )}
-                {example.why && <div style={{ marginTop: 8, color: "var(--gt)" }}>Why this one: <Md inline>{example.why}</Md></div>}
+                {example.why && <div style={{ marginTop: 10, color: "var(--gt)" }}>Why this one: <Md inline>{example.why}</Md></div>}
               </div>
             </>
           )}
         </section>
 
         {approach && (
-          <section className="card" style={{ padding: 22, minWidth: 0 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+          <section className="card card-col" data-reveal="up" style={{ padding: 24, minWidth: 0 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 24 }}>
               <div className="eyebrow">Code</div>
-              <div style={{ display: "flex", gap: 6 }}>
+              <div style={{ display: "flex", gap: 4 }}>
                 {LANGUAGES.map(l => (
-                  <button key={l} className="pill" aria-pressed={l === lang} onClick={() => setLang(l)} style={{ minHeight: 36, fontSize: 13, ...pill(l === lang) }}>{LANGUAGE_LABELS[l]}</button>
+                  <button key={l} className={`ctl sm${l === lang ? " on" : ""}`} aria-pressed={l === lang} onClick={() => setLang(l)} style={{ height: 28, minHeight: 28, padding: "0 10px" }}>{LANGUAGE_LABELS[l]}</button>
                 ))}
               </div>
             </div>
-            <div className="mono mut" style={{ fontSize: 12, marginTop: 8 }}>
+            <div className="lbl" style={{ marginTop: 10 }}>
               {approach.name}
               {sampleCode && sampleCode.language !== lang && ` · no ${LANGUAGE_LABELS[lang]} sample, showing ${LANGUAGE_LABELS[sampleCode.language]}`}
             </div>
             {sampleCode ? (
-              <pre data-theme="dark" className="mono" style={{ margin: "12px 0 0", padding: 16, borderRadius: 12, background: "#0a0e1d", color: "#d4d4d4", fontSize: 13, lineHeight: 1.7, whiteSpace: "pre", overflowX: "auto", border: "1px solid #27335f" }}>
+              <pre key={`${ai}-${sampleCode.language}`} data-theme="dark" className="mono code-swap" style={{ margin: "10px 0 0", padding: 16, borderRadius: 10, background: "#0a0e1d", color: "#d4d4d4", fontSize: 13, lineHeight: 1.7, whiteSpace: "pre", overflowX: "auto", border: "1px solid #27335f" }}>
                 {sampleCode.code}
               </pre>
             ) : (
               <p className="mut" style={{ marginTop: 12 }}>No code authored for this approach.</p>
             )}
             {annotations.length > 0 && (
-              <ul className="mut" style={{ margin: "12px 0 0", paddingLeft: 0, listStyle: "none", fontSize: 13, display: "flex", flexDirection: "column", gap: 6 }}>
+              <ul key={`${ai}-${sampleCode?.language}-notes`} className="steps mut code-swap" style={{ marginTop: 12, fontSize: 13 }}>
                 {annotations.map(([line, note]) => (
-                  <li key={line}><span className="mono" style={{ color: "var(--gt)", marginRight: 8 }}>L{line}</span><Md inline>{note}</Md></li>
+                  <li key={line}><span className="num" style={{ color: "var(--gt)", minWidth: "4ch" }}>L{line}</span><span style={{ minWidth: 0 }}><Md inline>{note}</Md></span></li>
                 ))}
               </ul>
             )}
           </section>
         )}
 
-        <section className="card" style={{ padding: 22 }}>
+        <section className="card card-col" data-reveal="up" style={{ padding: 24 }}>
           {content.edgeCases && content.edgeCases.length > 0 && (
             <>
-              <div className="eyebrow">Edge cases</div>
-              <ul className="mut" style={{ margin: "8px 0 16px", paddingLeft: 18 }}>
-                {content.edgeCases.map((e, i) => <li key={i}><Md inline>{e}</Md></li>)}
-              </ul>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24 }}>
+                <div className="eyebrow">Edge cases</div>
+                <span className="lbl count">{content.edgeCases.length}</span>
+              </div>
+              <ol className="steps mut" style={{ margin: "8px 0 20px", fontSize: 14 }}>
+                {content.edgeCases.map((e, i) => <li key={i}><span className="num">{pad2(i)}</span><span style={{ minWidth: 0 }}><Md inline>{e}</Md></span></li>)}
+              </ol>
             </>
           )}
           {content.pitfalls && content.pitfalls.length > 0 && (
             <>
-              <div className="eyebrow">Pitfalls</div>
-              <ul className="mut" style={{ margin: "8px 0 16px", paddingLeft: 18 }}>
-                {content.pitfalls.map((p, i) => <li key={i}><Md inline>{p}</Md></li>)}
-              </ul>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24 }}>
+                <div className="eyebrow">Pitfalls</div>
+                <span className="lbl count">{content.pitfalls.length}</span>
+              </div>
+              <ol className="steps mut" style={{ margin: "8px 0 20px", fontSize: 14 }}>
+                {content.pitfalls.map((p, i) => <li key={i}><span className="num">{pad2(i)}</span><span style={{ minWidth: 0 }}><Md inline>{p}</Md></span></li>)}
+              </ol>
             </>
           )}
           {doubts.length > 0 && (
             <>
-              <div className="eyebrow">Common doubts</div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24 }}>
+                <div className="eyebrow">Common doubts</div>
+                <span className="lbl count">{doubts.length}</span>
+              </div>
               <div style={{ marginTop: 8 }}>
                 {doubts.map((d, i) => (
                   <details key={d.question} className="doubt" open={i < 2}>
@@ -443,7 +480,7 @@ export default function LessonBody({
               </div>
             </>
           )}
-          <Link className="btn" href="/learn" style={{ marginTop: 18 }}>Practice in the compiler</Link>
+          <Link className="btn push" href="/learn" style={{ marginTop: 20, alignSelf: "flex-start" }}>Practice in the compiler</Link>
         </section>
       </div>
     </>
@@ -453,7 +490,7 @@ export default function LessonBody({
 function RefList({ label, refs }: { label: string; refs: LessonRef[] }) {
   return (
     <div>
-      <div className="eyebrow" style={{ marginBottom: 8 }}>{label}</div>
+      <div className="eyebrow" style={{ marginBottom: 8 }}>{label}<span className="count" style={{ color: "var(--faint)", marginLeft: 8 }}>{refs.length}</span></div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {refs.map(r =>
           r.linked ? (

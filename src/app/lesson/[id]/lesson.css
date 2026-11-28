@@ -41,18 +41,53 @@
 .pg-lesson .md-inline,
 .pg-lesson .md-inline p { display: inline; margin: 0; }
 
-/* ─── Common doubts accordion ───────────────────────────────────────────── */
-.pg-lesson .doubt { border-top: 1px solid var(--line); padding: 10px 0; }
-.pg-lesson .doubt:first-of-type { border-top: 0; }
-.pg-lesson .doubt summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; gap: 8px; }
-.pg-lesson .doubt summary::-webkit-details-marker { display: none; }
-.pg-lesson .doubt summary::before { content: "+"; color: var(--gt); font-family: var(--font-mono); flex: none; }
-.pg-lesson .doubt[open] summary::before { content: "−"; }
-.pg-lesson .doubt .md { margin-top: 6px; font-size: 14px; color: var(--mut); }
+/* ─── Formal scale: mono micro-labels, 44px controls, 10px radii ─────────── */
+.pg-lesson .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.pg-lesson .ctl { min-height: 44px; height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--bd2); background: transparent; font-size: 13px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s, color .2s; }
+.pg-lesson .ctl:hover:not(:disabled) { border-color: #f59e0b; }
+.pg-lesson .ctl:disabled { opacity: .45; cursor: not-allowed; }
+.pg-lesson .ctl.on { background: #f59e0b; color: #060913; border-color: #f59e0b; }
+.pg-lesson .ctl.sm { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; }
+.pg-lesson .md pre { border-radius: 10px; }
 
-.pg-lesson .lesson-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--bd2); font-size: 13px; color: var(--tx); }
+/* Approaches as a numbered table; the selected row is tinted */
+.pg-lesson .table td { padding: 10px 12px; }
+.pg-lesson .table th:first-child, .pg-lesson .table td:first-child { padding-left: 0; }
+.pg-lesson .table th:last-child, .pg-lesson .table td:last-child { padding-right: 0; }
+.pg-lesson .table tr[aria-selected="true"] td { background: var(--tgold); }
+.pg-lesson .table tr[aria-selected="true"] td:first-child { border-radius: 8px 0 0 8px; }
+.pg-lesson .table tr[aria-selected="true"] td:last-child { border-radius: 0 8px 8px 0; }
+.pg-lesson .pick { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.pg-lesson .pick:hover b { color: var(--gt); }
+
+/* Numbered step list */
+.pg-lesson .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pg-lesson .steps li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.pg-lesson .steps li:first-child { border-top: 0; }
+.pg-lesson .steps .num { padding-top: 2px; }
+
+/* ─── Common doubts accordion (height animates where supported) ──────────── */
+.pg-lesson .doubt { border-top: 1px solid var(--line); padding: 10px 0; interpolate-size: allow-keywords; }
+.pg-lesson .doubt:first-of-type { border-top: 0; }
+.pg-lesson .doubt summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; gap: 10px; align-items: baseline; min-height: 24px; }
+.pg-lesson .doubt summary::-webkit-details-marker { display: none; }
+.pg-lesson .doubt summary::before { content: "+"; color: var(--gt); font-family: var(--font-mono); flex: none; width: 1ch; transition: transform .25s; display: inline-block; }
+.pg-lesson .doubt[open] summary::before { content: "−"; }
+.pg-lesson .doubt::details-content { block-size: 0; overflow: clip; transition: block-size .32s cubic-bezier(.2, .7, .2, 1), content-visibility .32s allow-discrete; }
+.pg-lesson .doubt[open]::details-content { block-size: auto; }
+.pg-lesson .doubt .md { margin-top: 6px; padding-left: calc(1ch + 10px); font-size: 14px; color: var(--mut); }
+.pg-lesson .doubt[open] .md { animation: pg-lesson-fade .35s ease both; }
+
+.pg-lesson .lesson-chip { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--bd2); font-size: 13px; color: var(--tx); }
 .pg-lesson a.lesson-chip:hover { border-color: #f59e0b; color: var(--tx); }
 .pg-lesson .lesson-chip.off { color: var(--faint); border-style: dashed; }
 
-.pg-lesson .frame-fade { animation: pg-lesson-fade .35s ease both; }
+/* Frame caption / code block cross-fade; direction follows the step change */
+.pg-lesson .frame-fade { animation: pg-lesson-fade .35s cubic-bezier(.2, .7, .2, 1) both; }
+.pg-lesson .frame-fade.from-next { animation-name: pg-lesson-next; }
+.pg-lesson .frame-fade.from-prev { animation-name: pg-lesson-prev; }
+.pg-lesson .code-swap { animation: pg-lesson-code .3s ease both; }
 @keyframes pg-lesson-fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pg-lesson-next { from { opacity: 0; transform: translateX(14px); } }
+@keyframes pg-lesson-prev { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes pg-lesson-code { from { opacity: 0; filter: blur(3px); } }

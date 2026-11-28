@@ -1,4 +1,49 @@
 /* Topics-only styles. Every selector is scoped under .pg-topics. */
-.pg-topics .sub-row { transition: background-color .2s; }
-.pg-topics a.sub-row:hover { background: var(--well); color: var(--tx); }
-.pg-topics .prob-row:hover { background: var(--well); color: var(--tx); }
+
+/* Revealed cards still lift on hover (the reveal's `transform: none` would otherwise win). */
+.pg-topics .card.lift[data-reveal].in:hover { transform: translateY(-3px); }
+
+/* ─── Topic card: header row / footer row pinned to one baseline ─── */
+.pg-topics .tp-card { padding: 18px; gap: 10px; }
+.pg-topics .tp-head {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  background: none; border: 0; padding: 0; text-align: left; color: inherit;
+}
+.pg-topics .tp-title {
+  flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pg-topics .tp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; font-size: 13px; }
+.pg-topics .tp-score { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 32px; }
+.pg-topics .tp-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.pg-topics .tp-bar > i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1s cubic-bezier(.2, .7, .2, 1) .25s; }
+.pg-topics [data-reveal].in .tp-bar > i { width: var(--w); }
+
+/* ─── Header progress ring: arc draws in once the card is revealed ─── */
+.pg-topics .tp-ring { stroke-dasharray: var(--p) 1; stroke-dashoffset: var(--p); transition: stroke-dashoffset 1.2s cubic-bezier(.2, .7, .2, 1) .2s; }
+.pg-topics [data-reveal].in .tp-ring { stroke-dashoffset: 0; }
+
+/* ─── Expanded card: three difficulty columns on one grid ─── */
+.pg-topics .tp-sub {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bd);
+}
+.pg-topics .tp-group { min-width: 0; }
+.pg-topics .tp-ghead {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 32px; padding: 0 8px; border-bottom: 1px solid var(--line);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+}
+.pg-topics .tp-row {
+  display: grid; grid-template-columns: 2ch 1fr 12px; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--tx); font-size: 14px;
+}
+.pg-topics .tp-row.off { color: var(--mut2); }
+.pg-topics .tp-row > .tp-dot { width: 8px; height: 8px; border-radius: 50%; justify-self: center; background: var(--gr); box-shadow: 0 0 10px var(--gr); }
+.pg-topics .tp-list > [data-reveal] { --d: calc(var(--i, 0) * .03s); }
+
+/* ─── Flat problems list (topics without subtopics yet) ─── */
+.pg-topics .tp-prob {
+  display: grid; grid-template-columns: 2ch 1fr 12px; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--tx); font-size: 14px;
+}

@@ -50,32 +50,40 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <PageShell className="pg-lesson">
-      <main className="wrap" style={{ paddingTop: 36, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 20 }}>
-        <div className="rise">
-          <nav aria-label="Breadcrumb" className="mono mut" style={{ fontSize: 13 }}>
-            <Link href="/topics">Topics</Link> › {content.topic} › {content.title}
+      <main className="wrap" style={{ paddingTop: 32, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 24 }}>
+        <div data-reveal="up" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <nav aria-label="Breadcrumb" className="lbl" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            <Link href="/topics" style={{ color: "var(--mut)" }}>Topics</Link>
+            <span aria-hidden="true">/</span>
+            <span style={{ color: "var(--mut)" }}>{content.topic}</span>
+            <span aria-hidden="true">/</span>
+            <span style={{ color: "var(--gt)" }}>{content.title}</span>
           </nav>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginTop: 6 }}>
-            <h1 className="h" style={{ fontSize: "clamp(34px,4.4vw,58px)", fontWeight: 800 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
+            <h1 className="h tight" style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, lineHeight: 1.05 }}>
               {head}<span className="grad">{tail}</span>
             </h1>
-            <span className="mono" style={{ fontSize: 12, padding: "4px 12px", borderRadius: 99, background: dbg, color: dc }}>{content.difficulty}</span>
-            <DsrPill />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+              <span className="badge" style={{ background: dbg, color: dc }}>{content.difficulty}</span>
+              <span className="badge count" style={{ background: "var(--well)", color: "var(--mut2)" }}>{content.approaches.length} approach{content.approaches.length === 1 ? "" : "es"}</span>
+              <DsrPill />
+            </div>
           </div>
-          <p className="mut" style={{ margin: "8px 0 0", maxWidth: "70ch" }}>{content.summary}</p>
+          <p className="mut" style={{ maxWidth: "70ch" }}>{content.summary}</p>
         </div>
 
         <Link
           href={studioHref}
-          className="card lift rise"
-          style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", color: "var(--tx)", background: "linear-gradient(120deg,var(--tgold),var(--pan) 70%)", borderColor: "var(--bgold)", animationDelay: ".04s" }}
+          className="card lift"
+          data-reveal="scale"
+          style={{ "--d": ".08s", padding: "16px 20px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", color: "var(--tx)", background: "linear-gradient(120deg,var(--tgold),var(--pan) 70%)", borderColor: "var(--bgold)" } as React.CSSProperties}
         >
-          <span aria-hidden="true" style={{ width: 48, height: 48, flex: "none", borderRadius: 14, background: "#f59e0b", color: "#060913", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, animation: "pulse 2.6s infinite" }}>▶</span>
+          <span aria-hidden="true" style={{ width: 44, height: 44, flex: "none", borderRadius: 10, background: "#f59e0b", color: "#060913", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, animation: "pulse 2.6s infinite" }}>▶</span>
           <span style={{ flex: "1 1 280px" }}>
-            <span className="h" style={{ display: "block", fontSize: 20, fontWeight: 700 }}>Watch it as a visual lesson</span>
+            <span className="h tight" style={{ display: "block", fontSize: 20, fontWeight: 700 }}>Watch it as a visual lesson</span>
             <span className="mut" style={{ fontSize: 14 }}>The AI teacher draws this algorithm step by step, then answers doubts about the frame you&apos;re on.</span>
           </span>
-          <span className="btn" style={{ minHeight: 42 }}>Open in the studio →</span>
+          <span className="btn">Open in the studio →</span>
         </Link>
 
         <LessonFinder options={finderOptions} currentId={content.id} />

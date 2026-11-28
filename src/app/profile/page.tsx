@@ -6,6 +6,9 @@ import PageShell from "@/components/layout/PageShell";
 import { useSession, signOut } from "@/lib/fakeAuth";
 import { useProfileName } from "@/lib/useProfileName";
 
+const label: React.CSSProperties = { display: "block", fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--mut)", marginBottom: 8 };
+const help: React.CSSProperties = { fontSize: 13, marginTop: 8, minHeight: 20 };
+
 export default function ProfilePage() {
   const { data: session, status } = useSession();
   const { name: profileName, updateName } = useProfileName();
@@ -41,56 +44,74 @@ export default function ProfilePage() {
 
   if (status === "loading") {
     return (
-      <PageShell>
-        <div className="mut" style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>Loading…</div>
+      <PageShell className="pg-profile">
+        <main className="wrap" style={{ maxWidth: 720, paddingTop: 56, display: "flex", flexDirection: "column", gap: 18 }} aria-busy="true" aria-label="Loading profile">
+          <div className="skel" style={{ height: 44, width: 280 }} />
+          <div className="skel" style={{ height: 120, borderRadius: 14 }} />
+          <div className="skel" style={{ height: 300, borderRadius: 14 }} />
+        </main>
       </PageShell>
     );
   }
 
   return (
     <PageShell className="pg-profile">
-      <main className="wrap" style={{ maxWidth: 720, paddingTop: 56, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 18 }}>
-        <div className="rise">
-          <h1 className="h" style={{ fontSize: 44, fontWeight: 800 }}>Profile <span className="grad">Settings</span></h1>
-          <p className="mut" style={{ margin: "4px 0 0" }}>Manage your display name and account info</p>
+      <main className="wrap stagger" style={{ maxWidth: 720, paddingTop: 56, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div data-reveal>
+          <div className="eyebrow">Account</div>
+          <h1 className="h tight" style={{ fontSize: 44, fontWeight: 800, lineHeight: 1.05 }}>Profile <span className="grad">Settings</span></h1>
+          <p className="mut" style={{ margin: "8px 0 0" }}>Manage your display name and account info.</p>
         </div>
 
-        <div className="card rise" style={{ padding: 24, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18, animationDelay: ".1s" }}>
-          <div aria-hidden="true" style={{ width: 72, height: 72, flex: "none", borderRadius: "50%", background: "linear-gradient(135deg,#ffd27a,#f59e0b)", color: "#060913", fontWeight: 800, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", animation: "pulse 2.6s infinite" }}>
+        <div className="card" data-reveal style={{ padding: 24, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
+          <div aria-hidden="true" data-reveal="scale" style={{ width: 72, height: 72, flex: "none", borderRadius: "50%", background: "linear-gradient(135deg,#ffd27a,#f59e0b)", color: "#060913", fontWeight: 800, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", "--d": ".15s" } as React.CSSProperties}>
             {initials}
           </div>
           <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-            <div className="h" style={{ fontSize: 24, fontWeight: 700 }}>{shown || " "}</div>
-            <div className="mut" style={{ overflowWrap: "anywhere" }}>{email}</div>
+            <div className="h" style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{shown || " "}</div>
+            <div className="mut" style={{ overflowWrap: "anywhere", marginTop: 4 }}>{email || " "}</div>
           </div>
-          <span className="mono" style={{ fontSize: 12, padding: "6px 14px", borderRadius: 99, background: "var(--tgold)", color: "var(--gt)", border: "1px solid var(--bgold)" }}>DSARunway Member</span>
+          <span className="badge" style={{ background: "var(--tgold)", color: "var(--gt)", border: "1px solid var(--bgold)" }}>DSARunway Member</span>
         </div>
 
-        <form onSubmit={handleSave} className="card rise" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16, animationDelay: ".2s" }}>
-          <div className="eyebrow">Edit info</div>
+        <form onSubmit={handleSave} className="card" data-reveal style={{ padding: 24, display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 24, paddingBottom: 12, borderBottom: "1px solid var(--bd)" }}>
+            <div className="h" style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em" }}>Edit info</div>
+            <span className="mono" style={{ fontSize: 11, color: "var(--faint)", letterSpacing: ".1em", textTransform: "uppercase" }}>2 fields</span>
+          </div>
           <div>
-            <label htmlFor="pf-name" style={{ fontSize: 13, fontWeight: 600 }}>Display Name</label>
+            <label htmlFor="pf-name" style={label}>Display Name</label>
             <input id="pf-name" className="inp" value={displayName} onChange={e => setDisplayName(e.target.value)} required
-              placeholder="Your name" autoComplete="name" aria-describedby="pf-name-help" style={{ marginTop: 6 }} />
-            <div id="pf-name-help" className="mut" style={{ fontSize: 13, marginTop: 6 }}>This name appears on your dashboard and navbar.</div>
+              placeholder="Your name" autoComplete="name" aria-describedby="pf-name-help" />
+            <div id="pf-name-help" className="mut" style={help}>This name appears on your dashboard and navbar.</div>
           </div>
           <div>
-            <label htmlFor="pf-email" style={{ fontSize: 13, fontWeight: 600 }}>Email</label>
-            <input id="pf-email" className="inp" value={email} readOnly aria-describedby="pf-email-help" style={{ marginTop: 6, opacity: 0.6, cursor: "not-allowed" }} />
-            <div id="pf-email-help" className="mut" style={{ fontSize: 13, marginTop: 6 }}>Email is managed by your sign-in provider and cannot be changed here.</div>
+            <label htmlFor="pf-email" style={label}>Email</label>
+            <input id="pf-email" className="inp" value={email} readOnly aria-describedby="pf-email-help" style={{ opacity: 0.6, cursor: "not-allowed" }} />
+            <div id="pf-email-help" className="mut" style={help}>Email is managed by your sign-in provider and cannot be changed here.</div>
           </div>
-          <button type="submit" className="btn" style={{ alignSelf: "flex-start", background: saved ? "#34c98a" : "#f59e0b" }}>
-            {saved ? "✓ Saved!" : "Save Changes"}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <button type="submit" className="btn" style={{ minWidth: 160, background: saved ? "#34c98a" : "#f59e0b", transition: "background .3s, transform .2s, box-shadow .2s" }}>
+              {saved ? (
+                <>
+                  <svg key="saved" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  Saved
+                </>
+              ) : "Save Changes"}
+            </button>
+            <span className="mono mut" style={{ fontSize: 12, minHeight: 20 }}>{saved ? "Display name updated." : " "}</span>
+          </div>
           <span className="sr-only" role="status">{saved ? "Saved" : ""}</span>
         </form>
 
-        <div className="card" style={{ padding: "20px 24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <div className="card" data-reveal style={{ padding: "20px 24px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <div>
-            <b>Sign Out</b>
-            <div className="mut" style={{ fontSize: 13 }}>End this session on this device.</div>
+            <div style={{ fontWeight: 600 }}>Sign Out</div>
+            <div className="mut" style={{ fontSize: 13, marginTop: 2 }}>End this session on this device.</div>
           </div>
-          <Link className="ghost" href="/login" onClick={() => signOut()} style={{ color: "var(--rd)", borderColor: "var(--rd)" }}>Sign Out</Link>
+          <Link className="ghost" href="/login" onClick={() => signOut()} style={{ color: "var(--rd)", borderColor: "var(--rd)", minWidth: 160 }}>Sign Out</Link>
         </div>
       </main>
     </PageShell>

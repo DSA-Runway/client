@@ -23,8 +23,7 @@ function relativeTime(unixSeconds: number): string {
   return "just now";
 }
 
-const th: React.CSSProperties = { padding: "10px 8px", fontWeight: 500 };
-const td: React.CSSProperties = { padding: "13px 8px" };
+const pad = (n: number) => (n < 10 ? "0" : "") + n;
 
 /** "Recent Sessions" card: the learner's saved visual lessons from the backend. Loads independently of the rest of the dashboard. */
 export default function RecentSessions() {
@@ -50,13 +49,23 @@ export default function RecentSessions() {
   }, [load]);
 
   return (
-    <section className="card" style={{ flex: "999 1 560px" }} aria-busy={state.kind === "loading"}>
-      <h2 className="ct" style={{ marginBottom: 12 }}>Recent Sessions</h2>
+    <section className="card" data-reveal style={{ flex: "999 1 560px" }} aria-busy={state.kind === "loading"}>
+      <div className="sec-head">
+        <h2 className="ct">Recent Sessions</h2>
+        {state.kind === "ok" && <span className="mono count" style={{ fontSize: 12, color: "var(--faint)" }}>{state.sessions.length} saved</span>}
+      </div>
 
       {state.kind === "loading" && (
-        <div aria-label="Loading saved lessons" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div aria-label="Loading saved lessons" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
           {[0, 1, 2, 3].map(i => (
-            <div key={i} className="dash-skel" style={{ height: 40, borderRadius: 10, animationDelay: `${i * 0.12}s` }} />
+            <div key={i} style={{ display: "grid", gridTemplateColumns: "2ch 1fr 80px 56px 72px 64px", alignItems: "center", gap: 10, height: 46, borderBottom: i < 3 ? "1px solid var(--line)" : 0, padding: "0 4px" }}>
+              <span className="num">{pad(i + 1)}</span>
+              <div className="skel" style={{ height: 12, width: `${55 + (i % 3) * 15}%`, animationDelay: `${i * 0.1}s` }} />
+              <div className="skel" style={{ height: 20, width: 64, animationDelay: `${i * 0.1}s` }} />
+              <div className="skel" style={{ height: 12, animationDelay: `${i * 0.1}s` }} />
+              <div className="skel" style={{ height: 12, animationDelay: `${i * 0.1}s` }} />
+              <div className="skel" style={{ height: 12, justifySelf: "end", width: 52, animationDelay: `${i * 0.1}s` }} />
+            </div>
           ))}
         </div>
       )}
@@ -64,7 +73,7 @@ export default function RecentSessions() {
       {state.kind === "error" && (
         <div role="alert" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", borderRadius: 10, border: "1px dashed var(--bd2)" }}>
           <span className="mut" style={{ fontSize: 14 }}>{state.message}</span>
-          <button className="qa" onClick={() => void load()} style={{ minHeight: 40, padding: "0 16px", background: "transparent" }}>Retry</button>
+          <button className="qa" onClick={() => void load()} style={{ minHeight: 40, padding: "0 16px" }}>Retry</button>
         </div>
       )}
 
@@ -77,38 +86,36 @@ export default function RecentSessions() {
 
       {state.kind === "ok" && state.sessions.length > 0 && (
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", fontSize: 14 }}>
+          <table className="table" style={{ minWidth: 560, fontSize: 14 }}>
             <thead>
-              <tr className="eyebrow" style={{ textAlign: "left", fontSize: 11 }}>
-                <th style={th}>Topic</th>
-                <th style={th}>Status</th>
-                <th style={th}>Frames</th>
-                <th style={th}>Last opened</th>
-                <th style={{ ...th, textAlign: "right" }}><span className="sr-only">Action</span></th>
+              <tr>
+                <th aria-label="Row" />
+                <th>Topic</th>
+                <th>Status</th>
+                <th>Frames</th>
+                <th>Last opened</th>
+                <th><span className="sr-only">Action</span></th>
               </tr>
             </thead>
-            <tbody>
-              {state.sessions.map(s => {
+            <tbody className="stagger">
+              {state.sessions.map((s, i) => {
                 const st = STATUS_STYLE[s.status] ?? { fg: "var(--mut)", bg: "var(--well)" };
                 const isCurrent = s.session_id === state.current;
                 const frames = s.total_frames > 0 ? `${Math.min(s.current_frame + 1, s.total_frames)}/${s.total_frames}` : "—";
                 return (
-                  <tr key={s.session_id} style={{ borderTop: "1px solid var(--line)" }}>
-                    <td style={{ ...td, fontWeight: 600, maxWidth: 260 }}>
+                  <tr key={s.session_id} data-reveal="fade">
+                    <td className="num">{pad(i + 1)}</td>
+                    <td style={{ fontWeight: 600, maxWidth: 260 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                         <span title={s.topic ?? ""} style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.topic}</span>
-                        {isCurrent && (
-                          <span className="mono" style={{ flex: "none", fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 99, border: "1px solid var(--bgold)", color: "var(--gt)" }}>current</span>
-                        )}
+                        {isCurrent && <span className="badge" style={{ height: 20, border: "1px solid var(--bgold)", color: "var(--gt)", fontSize: 10 }}>current</span>}
                       </div>
                     </td>
-                    <td style={td}>
-                      <span className="mono" style={{ fontSize: 11, padding: "3px 10px", borderRadius: 99, background: st.bg, color: st.fg }}>{s.status}</span>
-                    </td>
-                    <td className="mono" style={{ ...td, fontSize: 13 }}>{frames}</td>
-                    <td className="mono mut" style={{ ...td, fontSize: 13 }} title={new Date(s.last_accessed * 1000).toLocaleString()}>{relativeTime(s.last_accessed)}</td>
-                    <td style={{ ...td, textAlign: "right" }}>
-                      <Link href={`/lesson/visual?session=${encodeURIComponent(s.session_id)}`} style={{ fontWeight: 700, fontSize: 13, padding: "10px 0" }}>Resume ›</Link>
+                    <td><span className="badge" style={{ background: st.bg, color: st.fg }}>{s.status}</span></td>
+                    <td className="mono count" style={{ fontSize: 13 }}>{frames}</td>
+                    <td className="mono mut" style={{ fontSize: 13 }} title={new Date(s.last_accessed * 1000).toLocaleString()}>{relativeTime(s.last_accessed)}</td>
+                    <td>
+                      <Link href={`/lesson/visual?session=${encodeURIComponent(s.session_id)}`} style={{ fontWeight: 700, fontSize: 13, padding: "8px 0", whiteSpace: "nowrap" }}>Resume ›</Link>
                     </td>
                   </tr>
                 );

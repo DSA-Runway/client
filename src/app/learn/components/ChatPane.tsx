@@ -30,8 +30,8 @@ export function renderContent(content: string) {
 function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div data-theme="dark" style={{ marginTop: "12px", borderRadius: "10px", overflow: "hidden", border: "1px solid var(--line)", background: "var(--bg)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 12px", borderBottom: "1px solid var(--line)", fontFamily: "var(--font-mono), monospace" }}>
+    <div data-theme="dark" className="code-in" style={{ marginTop: "12px", borderRadius: "10px", overflow: "hidden", border: "1px solid var(--line)", background: "var(--bg)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", height: "32px", borderBottom: "1px solid var(--line)", fontFamily: "var(--font-mono), monospace" }}>
         <span style={{ fontSize: "11px", color: "var(--mut)" }}>python</span>
         <button
           className="copy-btn"
@@ -97,7 +97,7 @@ export function ChatMain({ messages, isTyping, input, setInput, onSend, selected
       </div>
 
       {/* breadcrumb */}
-      <div style={{ padding: "6px 16px", fontSize: "12px", color: "var(--mut)", borderBottom: "1px solid var(--line)", flex: "none" }}>
+      <div style={{ padding: "0 16px", height: "32px", display: "flex", alignItems: "center", fontSize: "12px", color: "var(--mut)", borderBottom: "1px solid var(--line)", flex: "none" }}>
         DSA › {activeCategory} › <span style={{ color: "var(--cy)" }}>{toSlug(activeTopic)}.dsa</span>
       </div>
 
@@ -119,19 +119,21 @@ export function ChatMain({ messages, isTyping, input, setInput, onSend, selected
           </div>
         )}
 
-        {messages.map(m => {
+        {messages.map((m, i) => {
           const u = m.role === "user";
+          // Stagger the opening messages; later ones arrive one at a time and animate immediately.
+          const delay = i < 4 ? `${i * 0.07}s` : undefined;
           if (m.kind === "system") {
             return (
               <div key={m.id} className="in" role="status"
-                style={{ alignSelf: "stretch", padding: "8px 12px", borderRadius: "10px", border: "1px dashed var(--rd)", color: "var(--rd)", fontFamily: "var(--font-mono), monospace", fontSize: "12px" }}>
+                style={{ animationDelay: delay, alignSelf: "stretch", padding: "8px 12px", borderRadius: "10px", border: "1px dashed var(--rd)", color: "var(--rd)", fontFamily: "var(--font-mono), monospace", fontSize: "12px" }}>
                 ⚠ {m.content}
               </div>
             );
           }
           return (
             <div key={m.id} className="in"
-              style={{ alignSelf: u ? "flex-end" : "flex-start", maxWidth: "78%", padding: "12px 16px", borderRadius: "14px", background: u ? "var(--tgold)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}` }}>
+              style={{ animationDelay: delay, alignSelf: u ? "flex-end" : "flex-start", maxWidth: "78%", padding: "12px 16px", borderRadius: "12px", background: u ? "var(--tgold)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}` }}>
               <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: "11px", letterSpacing: ".1em", color: u ? "var(--gt)" : (m.agentColor ?? "var(--gt)"), marginBottom: "4px" }}>
                 {u ? "YOU" : `${(m.agent ?? "Orchestrator").toUpperCase()} AGENT`}
               </div>
@@ -218,7 +220,8 @@ export function OutlinePanel({ lesson, lessonStatus, activeTopic, busy, onExplai
   return (
     <aside aria-label="Outline" style={{ width: "250px", flex: "none", background: "var(--pan2)", borderLeft: "1px solid var(--line)", overflowY: "auto", fontSize: "12px" }}>
       <div className="lab" style={{ color: "var(--mut2)" }}>Outline</div>
-      <div style={{ margin: "0 14px 4px", padding: "10px 12px", borderRadius: "10px", border: `1px solid ${lesson ? "var(--bgr)" : "var(--line)"}`, background: lesson ? "var(--tgr)" : "transparent" }}>
+      <div className={`side-card${lesson ? " ok" : ""}`}>
+        <div className="lab">Grounding</div>
         {lessonStatus === "checking" ? (
           <span style={{ color: "var(--mut)" }}><i className="spin" style={{ width: "10px", height: "10px", marginRight: "6px" }} />Checking for a visual lesson…</span>
         ) : lesson ? (
@@ -241,27 +244,30 @@ export function OutlinePanel({ lesson, lessonStatus, activeTopic, busy, onExplai
           </>
         )}
       </div>
-      <div className="lab">Concept summary</div>
-      <div style={{ padding: "0 14px", color: "var(--mut)" }}>
-        {["Node structure", "Head pointer", "Traversal", "Insertion", "Deletion"].map(c => <div key={c}>· {c}</div>)}
-      </div>
-      <div className="lab">Complexity <span style={{ color: "var(--gt)" }}>time</span> / <span style={{ color: "var(--vi)" }}>space</span></div>
-      <div style={{ padding: "0 14px", display: "grid", gridTemplateColumns: "1fr auto auto", gap: "3px 12px", color: "var(--mut)" }}>
-        {[["Access", "O(n)", "O(1)"], ["Search", "O(n)", "O(1)"], ["Insert (head)", "O(1)", "O(1)"], ["Insert (tail)", "O(n)", "O(1)"], ["Delete", "O(n)", "O(1)"]].map(([op, t, s]) => (
-          <span key={op} style={{ display: "contents" }}>
-            <span>{op}</span><span style={{ color: "var(--gt)" }}>{t}</span><span style={{ color: "var(--vi)" }}>{s}</span>
-          </span>
+      <div className="lab">Concept summary <span style={{ marginLeft: "auto", color: "var(--faint)" }}>05</span></div>
+      <div style={{ color: "var(--mut)" }}>
+        {["Node structure", "Head pointer", "Traversal", "Insertion", "Deletion"].map((c, i) => (
+          <div key={c} className="row" style={{ gap: "10px" }}><span className="num">{String(i + 1).padStart(2, "0")}</span>{c}</div>
         ))}
       </div>
+      <div className="lab">Complexity</div>
+      <table className="table" aria-label="Linked list complexity">
+        <thead><tr><th>Op</th><th style={{ color: "var(--gt)" }}>time</th><th style={{ color: "var(--vi)" }}>space</th></tr></thead>
+        <tbody>
+          {[["Access", "O(n)", "O(1)"], ["Search", "O(n)", "O(1)"], ["Insert (head)", "O(1)", "O(1)"], ["Insert (tail)", "O(n)", "O(1)"], ["Delete", "O(n)", "O(1)"]].map(([op, t, s]) => (
+            <tr key={op} className="row-hover"><td>{op}</td><td style={{ color: "var(--gt)" }}>{t}</td><td style={{ color: "var(--vi)" }}>{s}</td></tr>
+          ))}
+        </tbody>
+      </table>
       <div className="lab">Code skeleton</div>
-      <div data-theme="dark" style={{ margin: "0 14px", padding: "10px", borderRadius: "8px", background: "var(--bg)", border: "1px solid var(--line)", whiteSpace: "pre", overflowX: "auto", color: "#d4d4d4" }}>
+      <div data-theme="dark" className="side-card code" style={{ marginTop: 0 }}>
         <span className="k">class</span> <span className="t">Node</span>:{"\n"}
         {"  "}<span className="k">def</span> <span className="f">__init__</span>(self, val):{"\n"}
         {"    "}self.val = val{"\n"}
         {"    "}self.next = <span className="k">None</span>
       </div>
-      <div style={{ margin: "14px", padding: "12px", borderRadius: "10px", background: "var(--tgold)", border: "1px solid var(--bgold)", color: isDark ? "#f3dfb4" : "var(--mut2)", fontFamily: "var(--font-sans), sans-serif", fontSize: "13px" }}>
-        <b style={{ color: "var(--gt)" }}>Pro Tip</b><br />
+      <div className="side-card gold" style={{ color: isDark ? "#f3dfb4" : "var(--mut2)", fontFamily: "var(--font-sans), sans-serif", fontSize: "13px" }}>
+        <div className="lab" style={{ color: "var(--gt)" }}>Pro tip</div>
         Draw the linked list on paper while coding. Visualizing pointer changes prevents bugs.
       </div>
     </aside>

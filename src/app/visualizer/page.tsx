@@ -262,39 +262,48 @@ export default function VisualizerPage() {
     setStep(-1); setFrames(null);
   };
 
+  const dly = (i: number, step = 0.05): CSSProperties => ({ "--d": `${(i * step).toFixed(2)}s` } as CSSProperties);
+  const pad = (n: number) => (n < 10 ? "0" : "") + n;
+
   return (
     <PageShell blobs={BLOBS} className="pg-visualizer">
-      <main className="wrap" style={{ paddingTop: 44, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 20 }}>
-        <div className="rise">
-          <h1 className="h" style={{ fontSize: "clamp(36px,4.6vw,60px)", fontWeight: 800 }}>DSA Visualizer</h1>
-          <p className="mut" style={{ margin: "6px 0 0", fontSize: 17 }}>Watch algorithms run step-by-step</p>
+      <main className="wrap" style={{ paddingTop: 44, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div data-reveal style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
+          <div>
+            <div className="eyebrow">Interactive</div>
+            <h1 className="h tight" style={{ fontSize: "clamp(36px,4.6vw,60px)", fontWeight: 800, lineHeight: 1.02 }}>DSA Visualizer</h1>
+            <p className="mut" style={{ margin: "8px 0 0", fontSize: 16 }}>Watch algorithms run step by step.</p>
+          </div>
+          <span className="mono" style={{ fontSize: 12, color: "var(--faint)", letterSpacing: ".1em", textTransform: "uppercase" }}>{TABS.length} structures · {Object.values(MODES).flat().length} algorithms</span>
         </div>
 
-        <div className="rise" role="tablist" aria-label="Visualization" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 14, animationDelay: ".1s" }}>
-          {TABS.map(([k, n, p]) => {
+        <div className="grid-cards stagger" role="tablist" aria-label="Visualization" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
+          {TABS.map(([k, n, p], i) => {
             const on = k === tab;
             return (
               <button
                 key={k}
                 role="tab"
                 aria-selected={on}
-                className="card"
+                data-reveal
+                className="card card-col lift tab-card"
                 onClick={() => pickTab(k)}
-                style={{ textAlign: "left", padding: "18px 20px", borderColor: on ? COLS[k] : "var(--bd)", boxShadow: on ? "0 18px 50px -18px " + COLS[k] : "none" }}
+                style={{ borderColor: on ? COLS[k] : "var(--bd)", boxShadow: on ? "0 18px 50px -18px " + COLS[k] : "none" }}
               >
-                <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ width: 12, height: 12, borderRadius: 4, background: COLS[k], boxShadow: "0 0 14px " + COLS[k] }} />
-                  <span className="h" style={{ fontSize: 19, fontWeight: 600 }}>{n}</span>
+                <span className="tab-head">
+                  <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: COLS[k], flex: "none" }} />
+                  <span className="h" style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em" }}>{n}</span>
+                  <span className="tab-idx">{pad(i + 1)}</span>
                 </span>
-                <span className="mut" style={{ display: "block", fontSize: 13, marginTop: 4 }}>{p}</span>
+                <span className="mut push" style={{ display: "block", fontSize: 13 }}>{p}</span>
               </button>
             );
           })}
         </div>
 
-        <section className="card rise" style={{ padding: 0, overflow: "hidden", animationDelay: ".2s" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "16px 22px", borderBottom: "1px solid var(--bd)" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <section className="card" data-reveal style={{ padding: 0, overflow: "hidden" }}>
+          <div className="ctl">
+            <div className="ctl-group">
               {MODES[tab].map((n, i) => {
                 const on = i === mode;
                 return (
@@ -326,124 +335,128 @@ export default function VisualizerPage() {
                 </>
               )}
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-              <span className="mono" aria-live="polite" style={{ fontSize: 13, color: "var(--mut2)" }}>{status}</span>
+            <div className="ctl-group">
+              <span className="mono status" aria-live="polite">{status}</span>
               {tab === "sort" && <button className="pill" onClick={shuffle}>Randomize</button>}
               <button className="pill" onClick={reset} aria-label="Reset">Reset</button>
               <button className="go" onClick={run} disabled={running || (tab === "list" && nodes.length === 0)}>▶ {runLabel}</button>
-              <span className="mono" style={{ fontSize: 12, padding: "5px 12px", borderRadius: 99, background: "var(--tgr)", color: "var(--gr)" }}>● Interactive</span>
             </div>
           </div>
 
-          <div
-            data-theme="dark"
-            style={{ minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", padding: "36px 22px", background: "radial-gradient(90% 100% at 50% 100%,#17214a,var(--pan2) 70%)", overflowX: "auto" }}
-          >
-            <div key={tab} className="viz-fade" style={{ display: "flex", justifyContent: "center", width: "100%" }}>
-              {tab === "list" && (
-                <div className="mono" style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 18, margin: "0 auto" }}>
-                  <span style={{ color: "var(--gt)", fontSize: 12, flex: "none" }}>HEAD →</span>
-                  {nodes.map((n, i) => {
-                    const on = i === step, seen = step > i;
-                    const bd = on ? "#f59e0b" : n.fresh ? "#34c98a" : seen ? "#34c98a" : "var(--bd2)";
-                    return (
-                      <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
-                        <div className="ll-node">
-                          <div
-                            className="sm"
-                            style={{
-                              width: 76, padding: "10px 0", textAlign: "center", borderRadius: 14,
-                              border: `2px solid ${bd}`,
-                              background: on ? "var(--tgold)" : n.fresh ? "var(--tgr)" : "var(--well)",
-                              boxShadow: on ? "0 0 40px rgba(245,158,11,.6)" : "none",
-                              transform: n.leaving ? "scale(.3)" : on ? "translateY(-10px) scale(1.08)" : "none",
-                              opacity: n.leaving ? 0 : 1,
-                            }}
-                          >
-                            <div style={{ fontSize: 10, color: "var(--mut)" }}>val</div>
-                            <div style={{ fontSize: 22, fontWeight: 600, color: on ? "var(--gt)" : n.fresh ? "var(--gr)" : "var(--tx)" }}>{n.v}</div>
-                            <div style={{ fontSize: 10, color: "var(--mut)" }}>next→</div>
+          <div data-theme="dark" style={{ background: "radial-gradient(90% 100% at 50% 100%,#17214a,var(--pan2) 70%)" }}>
+            <div key={tab} data-reveal="img" className="stage">
+              <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+                {tab === "list" && (
+                  <div className="mono" style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 18, margin: "0 auto" }}>
+                    <span className="viz-pop" style={{ color: "var(--gt)", fontSize: 12, flex: "none" }}>HEAD →</span>
+                    {nodes.map((n, i) => {
+                      const on = i === step, seen = step > i;
+                      const bd = on ? "#f59e0b" : n.fresh ? "#34c98a" : seen ? "#34c98a" : "var(--bd2)";
+                      return (
+                        <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
+                          <div className="ll-node" style={dly(i + 1, 0.06)}>
+                            <div
+                              className="sm"
+                              style={{
+                                width: 76, padding: "10px 0", textAlign: "center", borderRadius: 12,
+                                border: `2px solid ${bd}`,
+                                background: on ? "var(--tgold)" : n.fresh ? "var(--tgr)" : "var(--well)",
+                                boxShadow: on ? "0 0 40px rgba(245,158,11,.6)" : "none",
+                                transform: n.leaving ? "scale(.3)" : on ? "translateY(-10px) scale(1.08)" : "none",
+                                opacity: n.leaving ? 0 : 1,
+                              }}
+                            >
+                              <div style={{ fontSize: 10, color: "var(--mut)" }}>val</div>
+                              <div style={{ fontSize: 22, fontWeight: 600, color: on ? "var(--gt)" : n.fresh ? "var(--gr)" : "var(--tx)" }}>{n.v}</div>
+                              <div style={{ fontSize: 10, color: "var(--mut)" }}>next→</div>
+                            </div>
+                            <button className="ll-del" onClick={() => removeNode(n.id)} aria-label={`Delete node ${n.v} at index ${i}`}>×</button>
+                            <div style={{ position: "absolute", left: 0, right: 0, bottom: -22, textAlign: "center", fontSize: 11, color: "var(--faint)" }}>[{i}]</div>
                           </div>
-                          <button className="ll-del" onClick={() => removeNode(n.id)} aria-label={`Delete node ${n.v} at index ${i}`}>×</button>
-                          <div style={{ position: "absolute", left: 0, right: 0, bottom: -22, textAlign: "center", fontSize: 11, color: "var(--faint)" }}>[{i}]</div>
+                          <span className="viz-pop" style={{ color: "var(--faint)", ...dly(i + 1, 0.06) }}>→</span>
                         </div>
-                        <span style={{ color: "var(--faint)" }}>→</span>
+                      );
+                    })}
+                    <span className="mut viz-pop" style={{ flex: "none", ...dly(nodes.length + 1, 0.06) }}>null</span>
+                  </div>
+                )}
+
+                {isSvg && (
+                  <svg role="img" aria-label={tab === "graph" ? "Graph with nodes A to G" : "Binary search tree rooted at 50"} viewBox="0 0 660 340" style={{ width: "100%", maxWidth: 720, height: "auto" }}>
+                    {svgEdges.map((e, i) => (
+                      <line key={e.k} className="viz-edge" pathLength="1" x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
+                        style={{ stroke: e.hot ? "#f59e0b" : "var(--bd2)", strokeWidth: e.hot ? 4 : 2, transition: "stroke .3s, stroke-width .3s", ...dly(i + 2, 0.06) }} />
+                    ))}
+                    {svgNodes.map((n, i) => (
+                      <g key={n.l} className="viz-g" style={dly(i, 0.06)}>
+                        <circle
+                          cx={n.x} cy={n.y} r={n.cur ? 30 : 25} strokeWidth={2.5}
+                          style={{
+                            fill: n.cur ? "#f59e0b" : n.inq ? "var(--tvi)" : n.seen ? "#34c98a" : "var(--well)",
+                            stroke: n.cur ? "#ffd27a" : n.inq ? "var(--vi)" : n.seen ? "var(--gr)" : "var(--faint)",
+                            transition: "all .3s",
+                            filter: n.cur ? "drop-shadow(0 0 18px #f59e0b)" : "none",
+                          }}
+                        />
+                        <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="JetBrains Mono, monospace" style={{ fill: n.cur || (n.seen && !n.inq) ? "#060913" : "var(--tx)" }}>{n.l}</text>
+                      </g>
+                    ))}
+                  </svg>
+                )}
+
+                {tab === "sort" && (
+                  <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 280, width: "100%", maxWidth: 640 }}>
+                    {bars.map((b, i) => (
+                      <div key={b.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%", gap: 6 }}>
+                        <span className="mono count" style={{ fontSize: 13, color: b.cmp ? "var(--gt)" : "var(--mut2)" }}>{b.v}</span>
+                        <div
+                          className="sm viz-bar"
+                          style={{
+                            width: "100%", height: `${b.h}%`, borderRadius: "8px 8px 2px 2px",
+                            background: b.cmp ? "linear-gradient(180deg,#ffd27a,#f59e0b)" : b.dn ? "linear-gradient(180deg,#6cf0b4,#1f9e68)" : "linear-gradient(180deg,#4a5a95,#27325e)",
+                            boxShadow: b.cmp ? "0 0 34px rgba(245,158,11,.7)" : "none",
+                            ...dly(i, 0.04),
+                          }}
+                        />
                       </div>
-                    );
-                  })}
-                  <span className="mut" style={{ flex: "none" }}>null</span>
-                </div>
-              )}
-
-              {isSvg && (
-                <svg role="img" aria-label={tab === "graph" ? "Graph with nodes A to G" : "Binary search tree rooted at 50"} viewBox="0 0 660 340" style={{ width: "100%", maxWidth: 720, height: "auto" }}>
-                  {svgEdges.map(e => (
-                    <line key={e.k} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} style={{ stroke: e.hot ? "#f59e0b" : "var(--bd2)", strokeWidth: e.hot ? 4 : 2, transition: "all .3s" }} />
-                  ))}
-                  {svgNodes.map(n => (
-                    <g key={n.l}>
-                      <circle
-                        cx={n.x} cy={n.y} r={n.cur ? 30 : 25} strokeWidth={2.5}
-                        style={{
-                          fill: n.cur ? "#f59e0b" : n.inq ? "var(--tvi)" : n.seen ? "#34c98a" : "var(--well)",
-                          stroke: n.cur ? "#ffd27a" : n.inq ? "var(--vi)" : n.seen ? "var(--gr)" : "var(--faint)",
-                          transition: "all .3s",
-                          filter: n.cur ? "drop-shadow(0 0 18px #f59e0b)" : "none",
-                        }}
-                      />
-                      <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="JetBrains Mono, monospace" style={{ fill: n.cur || (n.seen && !n.inq) ? "#060913" : "var(--tx)" }}>{n.l}</text>
-                    </g>
-                  ))}
-                </svg>
-              )}
-
-              {tab === "sort" && (
-                <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 280, width: "100%", maxWidth: 640 }}>
-                  {bars.map(b => (
-                    <div key={b.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%", gap: 6 }}>
-                      <span className="mono" style={{ fontSize: 13, color: b.cmp ? "var(--gt)" : "var(--mut2)" }}>{b.v}</span>
-                      <div
-                        className="sm"
-                        style={{
-                          width: "100%", height: `${b.h}%`, borderRadius: "8px 8px 2px 2px",
-                          background: b.cmp ? "linear-gradient(180deg,#ffd27a,#f59e0b)" : b.dn ? "linear-gradient(180deg,#6cf0b4,#1f9e68)" : "linear-gradient(180deg,#4a5a95,#27325e)",
-                          boxShadow: b.cmp ? "0 0 34px rgba(245,158,11,.7)" : "none",
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "10px 24px", padding: "14px 22px", borderTop: "1px solid var(--bd)", fontSize: 13 }}>
-            <div className="mono" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-              <span className="mut">ORDER:</span>
+          <div className="foot">
+            <div className="mono" style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+              <span style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--faint)", marginRight: 4 }}>Order</span>
+              {order.length === 0 && <span className="mut" style={{ fontSize: 12 }}>—</span>}
               {order.map((o, i) => (
-                <span key={i} style={{ minWidth: 30, padding: "3px 8px", textAlign: "center", borderRadius: 99, background: "var(--tgr)", color: "var(--gr)", border: "1px solid var(--bgr)" }}>{o}</span>
+                <span key={i} className="chip count">{o}</span>
               ))}
             </div>
-            <div className="mono mut" style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
+            <div className="mono mut legend">
               <span><i style={dot("#f59e0b", "50%")} />Current / comparing</span>
               <span><i style={dot("#34c98a", 2)} />Visited / sorted</span>
               {tab === "graph" && <span><i style={{ ...dot("var(--tvi)", "50%"), border: "1px solid var(--vi)" }} />In {mode === 0 ? "queue" : "stack"}</span>}
-              <span>{note}</span>
+              <span className="count">{note}</span>
             </div>
           </div>
         </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 14 }}>
-          {[
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))" }}>
+          {([
             ["Linked List", "var(--gt)", ["Insert Head: O(1)", "Insert Tail: O(n)", "Delete: O(n)", "Access: O(n)"]],
             ["Graph (BFS)", "var(--vi)", ["Time: O(V + E)", "Space: O(V)", "Uses: Queue", "Finds: Shortest path"]],
             ["Binary Tree", "var(--cy)", ["Insert: O(log n)", "Search: O(log n)", "Inorder = sorted", "Height: O(log n)"]],
             ["Bubble Sort", "var(--gr)", ["Best: O(n)", "Avg: O(n²)", "Worst: O(n²)", "Space: O(1) in-place"]],
-          ].map(([t, c, lines]) => (
-            <div key={t as string} className="card" style={{ padding: 20 }}>
-              <div className="h" style={{ fontSize: 17, fontWeight: 600, color: c as string }}>{t as string}</div>
-              <div className="mono mut" style={{ fontSize: 13, marginTop: 8 }}>
-                {(lines as string[]).map(l => <div key={l}>{l}</div>)}
+          ] as [string, string, string[]][]).map(([t, c, lines]) => (
+            <div key={t} data-reveal className="card card-col cx">
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 24 }}>
+                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: c, flex: "none" }} />
+                <div className="h" style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.02em" }}>{t}</div>
+              </div>
+              <div className="mono mut">
+                {lines.map((l, i) => <div key={l} className="cx-row"><span className="num">{pad(i + 1)}</span><span>{l}</span></div>)}
               </div>
             </div>
           ))}

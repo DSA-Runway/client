@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
@@ -22,6 +23,41 @@ export function initialsOf(name: string) {
   return name.split(" ").filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
 }
 
+/* The slide-down entrance plays once per session, not on every route change. */
+let seenNav = false;
+
+/* Pill geometry: 56px tall, inner gutter 24px (matches .wrap), so its outer edge sits
+   exactly on the page's .wrap edge at every width. Active item = 2px amber underline. */
+const CSS = `
+.wrap.nb { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; height: 56px; margin-top: 6px;
+  border: 1px solid var(--bd); border-radius: 14px; background: var(--glass);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); position: sticky; top: 6px; z-index: 40; }
+.nb-in { animation: nb-in .6s cubic-bezier(.2, .7, .2, 1) both; }
+.nb-brand { display: inline-flex; align-items: center; height: 100%; font-weight: 700; font-size: 17px; color: var(--tx); flex: none; }
+.nb-brand:hover { color: var(--tx); }
+.nb-nav { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; justify-content: center; height: 100%; min-width: 0; }
+.nb-item { position: relative; display: inline-flex; align-items: center; height: 100%; padding: 0 10px; font-size: 14px; font-weight: 500; color: var(--mut); white-space: nowrap; border-radius: 8px; transition: color .18s; }
+.nb-item:hover { color: var(--tx); }
+.nb-item::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 1px; background: var(--gt); transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.nb-item[aria-current="page"] { color: var(--tx); }
+.nb-item[aria-current="page"]::after { transform: scaleX(1); }
+.nb-item:focus-visible { outline: 2px solid var(--cy); outline-offset: -4px; }
+.nb-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.nb-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--bd2); background: transparent; color: var(--tx);
+  display: inline-flex; align-items: center; justify-content: center; flex: none; transition: border-color .18s, background .18s; }
+.nb-btn:hover { border-color: var(--gt); color: var(--tx); }
+.nb-avatar { background: var(--gt); color: #060913; border-color: transparent; font-weight: 700; font-size: 12px; font-family: var(--font-mono); }
+.nb-avatar:hover { color: #060913; filter: brightness(1.08); }
+@media (max-width: 820px) {
+  .wrap.nb { height: auto; padding-bottom: 0; row-gap: 0; }
+  .nb-brand, .nb-tools { height: 52px; }
+  .nb-nav { order: 3; flex: 1 1 100%; height: 44px; justify-content: flex-start; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .nb-nav::-webkit-scrollbar { display: none; }
+  .nb-item::after { bottom: 0; }
+}
+@keyframes nb-in { from { opacity: 0; transform: translateY(-12px); } }
+`;
+
 /** Floating glass pill header shared by every content page (not /learn or auth). */
 export default function Navbar() {
   const pathname = usePathname();
@@ -29,59 +65,45 @@ export default function Navbar() {
   const { data: session } = useSession();
   const { name } = useProfileName();
   const displayName = name || session?.user?.name || "DSA Learner";
+  const [first] = useState(() => !seenNav);
+  useEffect(() => { seenNav = true; }, []);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header
-      className="wrap"
-      style={{
-        display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 24px",
-        marginTop: 14, paddingTop: 4, paddingBottom: 4, maxWidth: 1200,
-        border: "1px solid var(--bd)", borderRadius: 28, background: "var(--glass)",
-        backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)",
-        position: "sticky", top: 14, zIndex: 40,
-      }}
-    >
-      <Link href="/" className="serif" style={{ fontWeight: 700, fontSize: 17, color: "var(--tx)", padding: "12px 0" }}>
+    <header className={`wrap nb${first ? " nb-in" : ""}`}>
+      <style href="dsr-navbar" precedence="default">{CSS}</style>
+      <Link href="/" className="serif nb-brand">
         DSA<span style={{ color: "#f59e0b" }}>Runway</span>
       </Link>
-      <nav aria-label="Main" style={{ display: "flex", flexWrap: "wrap", gap: "4px 20px", flex: "1 1 auto", justifyContent: "center" }}>
+      <nav aria-label="Main" className="nb-nav">
         {NAV_ITEMS.map(item => (
           <Link
             key={item.href}
             href={item.href}
-            className="nav"
+            className="nb-item"
             aria-current={isActive(item.href) ? "page" : undefined}
-            style={isActive(item.href) ? { color: "var(--gt)" } : undefined}
           >
             {item.label}
           </Link>
         ))}
       </nav>
-      <button
-        onClick={toggleTheme}
-        aria-label="Switch between dark and light theme"
-        title="Switch theme"
-        style={{
-          width: 40, height: 40, flex: "none", borderRadius: "50%", border: "1px solid var(--bd2)",
-          background: "transparent", color: "var(--tx)", display: "flex", alignItems: "center", justifyContent: "center",
-        }}
-      >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d={isDark ? SUN : MOON} />
-        </svg>
-      </button>
-      <Link
-        href="/profile"
-        aria-label="Profile settings"
-        style={{
-          width: 40, height: 40, borderRadius: "50%", background: "#f59e0b", color: "#060913",
-          fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center",
-        }}
-      >
-        {initialsOf(displayName)}
-      </Link>
+      <div className="nb-tools">
+        <button
+          type="button"
+          className="nb-btn"
+          onClick={toggleTheme}
+          aria-label="Switch between dark and light theme"
+          title="Switch theme"
+        >
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
+            <path d={isDark ? SUN : MOON} />
+          </svg>
+        </button>
+        <Link href="/profile" aria-label="Profile settings" className="nb-btn nb-avatar">
+          {initialsOf(displayName)}
+        </Link>
+      </div>
     </header>
   );
 }

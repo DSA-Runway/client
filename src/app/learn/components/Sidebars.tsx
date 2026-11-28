@@ -20,8 +20,7 @@ export function CompilerSidebar({ files, activeId, openIds, activeFile, lastRun,
   onCreate: (name: string) => void;
 }) {
   const cx = activeFile ? estimateComplexity(activeFile.content) : null;
-  const runBd = lastRun ? (lastRun.ok ? "var(--bgr)" : "var(--rd)") : "var(--line)";
-  const runBg = lastRun ? (lastRun.ok ? "var(--tgr)" : "var(--tpk)") : "transparent";
+  const runTone = lastRun ? (lastRun.ok ? " ok" : " bad") : "";
   const runCol = lastRun ? (lastRun.ok ? "var(--gr)" : "var(--rd)") : "var(--mut)";
 
   return (
@@ -72,21 +71,32 @@ export function CompilerSidebar({ files, activeId, openIds, activeFile, lastRun,
         <p role="alert" style={{ fontSize: "11px", color: "var(--rd)", padding: "2px 14px 0" }}>Use a unique name ending in .cpp / .py / .java / .js</p>
       )}
 
-      <div style={{ margin: "14px", padding: "12px", borderRadius: "10px", border: `1px solid ${runBd}`, background: runBg, fontSize: "12px", transition: "background .3s, border-color .3s" }}>
-        <div className="lab" style={{ padding: "0 0 6px" }}>Last run</div>
-        <div style={{ color: runCol, fontWeight: 600 }}>{lastRun ? (lastRun.ok ? "✓ Success" : `✗ Exit ${lastRun.exitCode}`) : "No runs yet"}</div>
-        <div style={{ color: "var(--mut)", whiteSpace: "pre-line" }}>
-          {lastRun
-            ? `Runtime: ${lastRun.ms} ms\nFile: ${lastRun.fileName}\nRunner: wandbox vm`
-            : "Run a file to see runtime and exit status here."}
+      <div className={`side-card${runTone}`} style={{ marginTop: "14px" }}>
+        <div className="lab">Last run</div>
+        <div key={lastRun ? `${lastRun.fileName}-${lastRun.ms}-${lastRun.exitCode}` : "none"} className="in">
+          <div style={{ color: runCol, fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", height: "22px" }}>
+            {lastRun?.ok && (
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="check-draw" d="M4 12.5l5 5L20 7" /></svg>
+            )}
+            {lastRun ? (lastRun.ok ? "Success" : `✗ Exit ${lastRun.exitCode}`) : "No runs yet"}
+          </div>
+          {lastRun ? (
+            <>
+              <div className="kv"><span style={{ color: "var(--mut)" }}>Runtime</span><b style={{ color: "var(--tx)" }}>{lastRun.ms} ms</b></div>
+              <div className="kv"><span style={{ color: "var(--mut)" }}>File</span><b style={{ color: "var(--tx)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lastRun.fileName}</b></div>
+              <div className="kv"><span style={{ color: "var(--mut)" }}>Runner</span><b style={{ color: "var(--tx)" }}>wandbox vm</b></div>
+            </>
+          ) : (
+            <div style={{ color: "var(--mut)" }}>Run a file to see runtime and exit status here.</div>
+          )}
         </div>
       </div>
 
       {cx && (
-        <div style={{ margin: "14px", padding: "12px", borderRadius: "10px", border: "1px solid var(--bgold)", background: "var(--tgold)", fontSize: "12px" }}>
-          <div className="lab" style={{ padding: "0 0 6px" }}>Complexity · static estimate</div>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>Time <b style={{ color: "var(--gt)" }}>{cx.time}</b></div>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>Space <b style={{ color: "var(--vi)" }}>{cx.space}</b></div>
+        <div className="side-card gold">
+          <div className="lab">Complexity · static estimate</div>
+          <div className="kv">Time <b style={{ color: "var(--gt)" }}>{cx.time}</b></div>
+          <div className="kv">Space <b style={{ color: "var(--vi)" }}>{cx.space}</b></div>
           {cx.hints.length > 0 && (
             <div style={{ color: "var(--mut)", marginTop: "6px" }}>
               {cx.hints.map(h => <div key={h}>· {h}</div>)}
@@ -115,7 +125,7 @@ export function AgentsSidebar({ selectedAgent, setSelectedAgent, activeTopic, se
         const on = a.id === selectedAgent;
         return (
           <button key={a.id} className="row" aria-pressed={on} onClick={() => setSelectedAgent(a.id)}
-            style={{ background: on ? "var(--well)" : "transparent", minHeight: "44px" }}>
+            style={{ background: on ? "var(--well)" : "transparent" }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: a.color, boxShadow: `0 0 10px ${a.color}`, flex: "none" }} />
             <span style={{ color: on ? "var(--tx)" : "var(--mut)", fontWeight: 600 }}>{a.label}</span>
             <span style={{ color: "var(--mut)", fontSize: "11px", marginLeft: "auto" }}>{a.desc}</span>
@@ -123,7 +133,7 @@ export function AgentsSidebar({ selectedAgent, setSelectedAgent, activeTopic, se
         );
       })}
 
-      <div className="lab" style={{ marginTop: "8px", borderTop: "1px solid var(--line)" }}>dsa-curriculum</div>
+      <div className="lab" style={{ marginTop: "8px", borderTop: "1px solid var(--line)", height: "36px", paddingTop: "4px" }}>dsa-curriculum</div>
       {TOPICS_SIDEBAR.map(cat => {
         const open = expandedCategory === cat.category;
         return (

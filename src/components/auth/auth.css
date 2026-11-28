@@ -3,5 +3,24 @@
 
 .pg-auth [data-theme] { color: var(--tx); }
 .pg-auth .btn:disabled { opacity: .7; }
-.pg-auth .lnk { background: none; border: 0; padding: 12px 4px; color: var(--gt); font-weight: 700; }
+.pg-auth .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--gt); font-weight: 700; }
 .pg-auth .lnk:hover { color: var(--g3); }
+
+/* Both panels share one padding scale so their top edges line up */
+.pg-auth .au-panel { padding: clamp(28px, 4vw, 48px); }
+
+/* Micro-labels: mono, uppercase, one scale everywhere */
+.pg-auth .au-label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); margin-bottom: 8px; }
+.pg-auth .au-help { font-size: 13px; color: var(--mut); }
+
+/* Status slot: always reserved so an error never shifts the form */
+.pg-auth .au-status { min-height: 44px; display: flex; align-items: stretch; }
+.pg-auth .au-status > div {
+  flex: 1; display: flex; align-items: center; padding: 0 14px; min-height: 44px; border-radius: 10px;
+  font-size: 14px; animation: au-in .3s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* Mode switch: the form area cross-fades in instead of jumping */
+.pg-auth .au-swap { animation: au-in .4s cubic-bezier(.2, .7, .2, 1) both; }
+
+@keyframes au-in { from { opacity: 0; transform: translateY(6px); } }

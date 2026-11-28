@@ -6,6 +6,7 @@ import PageShell, { type Blob } from "@/components/layout/PageShell";
 import { useProfileName } from "@/lib/useProfileName";
 import { awardDaily, REWARD_TIERS, type DsrState } from "@/lib/dsr";
 import RecentSessions from "./RecentSessions";
+import Counter from "./Counter";
 import "./dashboard.css";
 
 /* ─── Mock data (everything except DSR points, the date and the name) ─── */
@@ -90,7 +91,8 @@ function buildHeatmap(year?: number): { weeks: HeatDay[][]; monthLabels: { col: 
 const localIso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const chip: React.CSSProperties = { padding: "5px 10px", borderRadius: 99, border: "1px solid var(--bd2)" };
+const cssVar = (o: Record<string, string>) => o as React.CSSProperties;
+const pad = (n: number) => (n < 10 ? "0" : "") + n;
 
 export default function DashboardPage() {
   const { name: profileName } = useProfileName();
@@ -141,19 +143,20 @@ export default function DashboardPage() {
 
   return (
     <PageShell className="pg-dashboard" blobs={BLOBS}>
-      <main className="wrap" style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 28, paddingBottom: 64, position: "relative" }}>
+      <main className="wrap" style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 28, paddingBottom: 64, position: "relative" }}>
 
         {/* ─── Header ─── */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end", justifyContent: "space-between" }}>
+        <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end", justifyContent: "space-between" }}>
           <div>
-            <h1 className="h" style={{ fontSize: 36, fontWeight: 700 }}>
+            <div className="eyebrow">Dashboard · {dateIso || "today"}</div>
+            <h1 className="h tight" style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.1, marginTop: 6 }}>
               Welcome back, <span style={{ color: "#f59e0b" }}>{displayName}</span>
             </h1>
-            <p className="mut" style={{ margin: "6px 0 0" }}>Continue your DSA journey — you&apos;re making great progress!</p>
+            <p className="mut" style={{ margin: "6px 0 0" }}>Continue your DSA journey — you&apos;re making great progress.</p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
             <label htmlFor="dash-date" className="mono" title="Change the dashboard date"
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid var(--bd2)", fontSize: 13, color: "var(--mut2)", cursor: "pointer" }}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 14px", borderRadius: 10, border: "1px solid var(--bd2)", fontSize: 13, color: "var(--mut2)", cursor: "pointer", background: "var(--glass)" }}>
               Date
               <input
                 id="dash-date"
@@ -168,64 +171,66 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* ─── Stat cards ─── */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 16 }}>
-          <div className="card" style={{ borderColor: "var(--bgold)" }}>
+        {/* ─── Stat tiles ─── */}
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
+          <div className="card card-col lift stat" data-reveal style={{ borderColor: "var(--bgold)" }}>
             <div className="eyebrow">DSR Points</div>
-            <div className="h mono" style={{ fontSize: 40, fontWeight: 700, color: "#f59e0b", marginTop: 6 }}>{dsr ? points.toLocaleString() : "—"}</div>
-            <div style={{ fontSize: 13, color: "var(--gr)" }}>{dsr ? (visitAwarded ? "+1 daily visit" : "visit counted ✓") : " "}</div>
+            <div className="stat-n mono" style={{ color: "#f59e0b" }}>{dsr ? <Counter value={points} /> : <span style={{ color: "var(--faint)" }}>—</span>}</div>
+            <div className="stat-f push" style={{ color: "var(--gr)" }}>{dsr ? (visitAwarded ? "+1 daily visit" : "visit counted ✓") : " "}</div>
           </div>
-          <div className="card">
+          <div className="card card-col lift stat" data-reveal>
             <div className="eyebrow">Day Streak</div>
-            <div className="h mono" style={{ fontSize: 40, fontWeight: 700, marginTop: 6 }}>{CURRENT_STREAK}</div>
-            <div style={{ fontSize: 13, color: "var(--gr)" }}>Personal best!</div>
+            <div className="stat-n mono"><Counter value={CURRENT_STREAK} /></div>
+            <div className="stat-f push" style={{ color: "var(--gr)" }}>Personal best</div>
           </div>
-          <div className="card">
+          <div className="card card-col lift stat" data-reveal>
             <div className="eyebrow">Topics Done</div>
-            <div className="h mono" style={{ fontSize: 40, fontWeight: 700, marginTop: 6 }}>4<span style={{ color: "var(--faint)", fontSize: 24 }}>/30</span></div>
-            <div className="mut" style={{ fontSize: 13 }}>13% complete</div>
+            <div className="stat-n mono"><Counter value={4} /><small className="mono">/30</small></div>
+            <div className="stat-f push mut">13% complete</div>
           </div>
-          <div className="card">
+          <div className="card card-col lift stat" data-reveal>
             <div className="eyebrow">Avg Score</div>
-            <div className="h mono" style={{ fontSize: 40, fontWeight: 700, marginTop: 6 }}>85%</div>
-            <div style={{ fontSize: 13, color: "var(--gr)" }}>↑ 6% this week</div>
+            <div className="stat-n mono"><Counter value={85} /><small className="mono">%</small></div>
+            <div className="stat-f push" style={{ color: "var(--gr)" }}>↑ 6% this week</div>
           </div>
         </div>
 
         {/* ─── DSA Progress ─── */}
-        <section className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16 }}>
+        <section className="card" data-reveal>
+          <div className="sec-head">
             <h2 className="ct">DSA Progress</h2>
-            <Link href="/topics" style={{ fontSize: 14, fontWeight: 600, padding: "10px 0" }}>View all ›</Link>
+            <Link href="/topics" style={{ fontSize: 13, fontWeight: 600, padding: "6px 0" }}>View all ›</Link>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, marginBottom: 6 }}>
-            <span style={{ fontWeight: 600 }}>Overall Progress</span><span className="mono" style={{ color: "var(--gt)" }}>13%</span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 14, marginBottom: 8 }}>
+            <span style={{ fontWeight: 600 }}>Overall Progress</span><span className="mono count" style={{ color: "var(--gt)" }}>13%</span>
           </div>
-          <div className="bar" style={{ height: 10 }}><div style={{ width: "13%", height: "100%", background: "#f59e0b", borderRadius: 99 }} /></div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "16px 40px", marginTop: 22 }}>
-            {TOPICS.map(t => (
+          <div className="bar" style={{ height: 10 }}><div style={cssVar({ "--w": "13%", background: "#f59e0b" })} /></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "14px 40px", marginTop: 20 }}>
+            {TOPICS.map((t, i) => (
               <div key={t.n}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14, marginBottom: 6 }}>
-                  <span>{t.n} <span className="mono" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, border: "1px solid var(--bd2)", color: "var(--mut)", marginLeft: 6 }}>{t.m}</span></span>
-                  <span className="mono" style={{ color: t.c }}>{t.p}%</span>
+                <div style={{ display: "grid", gridTemplateColumns: "2ch 1fr auto auto", alignItems: "center", gap: 10, fontSize: 14, marginBottom: 8, minHeight: 24 }}>
+                  <span className="num">{pad(i + 1)}</span>
+                  <span style={{ fontWeight: 500 }}>{t.n}</span>
+                  <span className="badge" style={{ border: "1px solid var(--bd2)", color: "var(--mut)", height: 22 }}>{t.m}</span>
+                  <span className="mono count" style={{ color: t.c, minWidth: "4ch", textAlign: "right" }}>{t.p}%</span>
                 </div>
-                <div className="bar"><div style={{ width: `${t.p}%`, height: "100%", background: t.c, borderRadius: 99 }} /></div>
+                <div className="bar"><div style={cssVar({ "--w": `${t.p}%`, background: t.c, transitionDelay: `${0.25 + i * 0.08}s` })} /></div>
               </div>
             ))}
           </div>
         </section>
 
         {/* ─── Charts ─── */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 16 }}>
-          <section className="card">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))" }}>
+          <section className="card card-col" data-reveal>
+            <div className="sec-head" style={{ marginBottom: 6 }}>
               <h2 className="ct">Monthly Learning Activity</h2><span className="mono mut" style={{ fontSize: 12 }}>Last 6 months</span>
             </div>
-            <svg role="img" aria-label="Area chart of learning activity from October to March, ending at 72" viewBox="0 0 560 220" style={{ width: "100%", height: "auto", marginTop: 12 }}>
+            <svg role="img" aria-label="Area chart of learning activity from October to March, ending at 72" viewBox="0 0 560 220" style={{ width: "100%", height: "auto", marginTop: "auto" }}>
               <g style={{ stroke: "var(--line)" }} strokeWidth="1"><path d="M30 20H550M30 70H550M30 120H550M30 170H550" /></g>
-              <path d="M30 132 L77 105 L125 129 L172 78 L219 89 L266 49 L314 65 L361 36 L408 73 L455 57 L503 33 L550 62 L550 177 L30 177 Z" fill="#f59e0b" fillOpacity="0.14" />
-              <path d="M30 132 L77 105 L125 129 L172 78 L219 89 L266 49 L314 65 L361 36 L408 73 L455 57 L503 33 L550 62" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" />
-              <circle cx="550" cy="62" r="5" style={{ fill: "var(--pan)" }} stroke="#f59e0b" strokeWidth="2.5" />
+              <path className="chart-fill" d="M30 132 L77 105 L125 129 L172 78 L219 89 L266 49 L314 65 L361 36 L408 73 L455 57 L503 33 L550 62 L550 177 L30 177 Z" fill="#f59e0b" fillOpacity="0.14" />
+              <path className="chart-line" pathLength="1" d="M30 132 L77 105 L125 129 L172 78 L219 89 L266 49 L314 65 L361 36 L408 73 L455 57 L503 33 L550 62" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+              <circle className="chart-dot" cx="550" cy="62" r="5" style={{ fill: "var(--pan)" }} stroke="#f59e0b" strokeWidth="2.5" />
               <g style={{ fill: "var(--mut)" }} fontSize="12" fontFamily="var(--font-mono), monospace">
                 <text x="30" y="204">Oct</text><text x="124" y="204">Nov</text><text x="219" y="204">Dec</text>
                 <text x="314" y="204">Jan</text><text x="408" y="204">Feb</text><text x="518" y="204">Mar</text>
@@ -233,51 +238,59 @@ export default function DashboardPage() {
               </g>
             </svg>
           </section>
-          <section className="card">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <section className="card card-col" data-reveal>
+            <div className="sec-head" style={{ marginBottom: 6 }}>
               <h2 className="ct">Topic Distribution</h2><span className="mono mut" style={{ fontSize: 12 }}>By difficulty</span>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "center", marginTop: 18 }}>
-              <svg role="img" aria-label="Donut chart: 18 easy, 22 medium, 10 hard, 50 problems in total" viewBox="0 0 160 160" style={{ width: 170, height: 170 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "center", margin: "auto 0", padding: "8px 0" }}>
+              <svg role="img" aria-label="Donut chart: 18 easy, 22 medium, 10 hard, 50 problems in total" viewBox="0 0 160 160" style={{ width: 160, height: 160, flex: "none" }}>
                 <g fill="none" strokeWidth="20" transform="rotate(-90 80 80)">
-                  <circle cx="80" cy="80" r="60" stroke="#4ade9a" strokeDasharray="135.7 377" strokeDashoffset="0" />
-                  <circle cx="80" cy="80" r="60" stroke="#f59e0b" strokeDasharray="165.9 377" strokeDashoffset="-135.7" />
-                  <circle cx="80" cy="80" r="60" stroke="#f87171" strokeDasharray="75.4 377" strokeDashoffset="-301.6" />
+                  <circle className="donut" cx="80" cy="80" r="60" stroke="#4ade9a" strokeDashoffset="0" style={cssVar({ "--f": "135.7", "--d": ".1s" })} />
+                  <circle className="donut" cx="80" cy="80" r="60" stroke="#f59e0b" strokeDashoffset="-135.7" style={cssVar({ "--f": "165.9", "--d": ".5s" })} />
+                  <circle className="donut" cx="80" cy="80" r="60" stroke="#f87171" strokeDashoffset="-301.6" style={cssVar({ "--f": "75.4", "--d": ".9s" })} />
                 </g>
                 <text x="80" y="80" textAnchor="middle" style={{ fill: "var(--tx)" }} fontSize="28" fontWeight="700" fontFamily="var(--font-display), sans-serif">50</text>
                 <text x="80" y="98" textAnchor="middle" style={{ fill: "var(--mut)" }} fontSize="11">problems</text>
               </svg>
-              <div className="mono" style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14 }}>
-                <div><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", background: "var(--gr)", marginRight: 10 }} />Easy · 18</div>
-                <div><span style={{ display: "inline-block", width: 10, height: 10, background: "#f59e0b", marginRight: 10 }} />Medium · 22</div>
-                <div><span style={{ display: "inline-block", width: 10, height: 10, background: "var(--rd)", transform: "rotate(45deg)", marginRight: 10 }} />Hard · 10</div>
+              <div className="mono" style={{ flex: "1 1 160px", minWidth: 0 }}>
+                {([["Easy", 18, "var(--gr)", "50%"], ["Medium", 22, "#f59e0b", "2px"], ["Hard", 10, "var(--rd)", "2px"]] as const).map(([l, n, c, r], i) => (
+                  <div key={l} className="legend-row" style={{ borderBottom: i < 2 ? "1px solid var(--line)" : 0 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: r, background: c, transform: l === "Hard" ? "rotate(45deg)" : "none", justifySelf: "center" }} />
+                    <span>{l}</span>
+                    <span className="count" style={{ color: "var(--mut)" }}>{n} · {Math.round((n / 50) * 100)}%</span>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
         </div>
 
         {/* ─── Sessions + sidebar ─── */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
           <RecentSessions />
-          <aside style={{ flex: "1 1 320px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
-            <section className="card">
-              <h2 className="ct">AI Recommends</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-                {[["Merge Sort", "Medium · 20 min"], ["Graph BFS", "Hard · 35 min"]].map(([t, m]) => (
-                  <Link key={t} href={`/lesson/visual?topic=${encodeURIComponent(t)}`} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "12px 14px", borderRadius: 10, background: "var(--well)", color: "var(--tx)" }}>
-                    <span style={{ fontWeight: 600 }}>{t}</span><span className="mono mut" style={{ fontSize: 12 }}>{m}</span>
+          <aside className="stagger" style={{ flex: "1 1 320px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
+            <section className="card" data-reveal>
+              <div className="sec-head" style={{ marginBottom: 10 }}>
+                <h2 className="ct">AI Recommends</h2><span className="mono" style={{ fontSize: 12, color: "var(--faint)" }}>4 picks</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {[["Merge Sort", "Medium · 20 min"], ["Graph BFS", "Hard · 35 min"]].map(([t, m], i) => (
+                  <Link key={t} href={`/lesson/visual?topic=${encodeURIComponent(t)}`} className="rec row-hover" style={{ background: "var(--well)", color: "var(--tx)" }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}><span className="num">{pad(i + 1)}</span><span style={{ fontWeight: 600 }}>{t}</span></span>
+                    <span className="mono mut" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m}</span>
                   </Link>
                 ))}
-                {[["Dijkstra's Algorithm", "Locked · 45 min"], ["DP — Knapsack", "Locked · 40 min"]].map(([t, m]) => (
-                  <div key={t} aria-disabled="true" style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "12px 14px", borderRadius: 10, border: "1px dashed var(--bd2)", color: "var(--mut)", cursor: "not-allowed" }}>
-                    <span>{t}</span><span className="mono" style={{ fontSize: 12 }}>{m}</span>
+                {[["Dijkstra's Algorithm", "Locked · 45 min"], ["DP — Knapsack", "Locked · 40 min"]].map(([t, m], i) => (
+                  <div key={t} aria-disabled="true" className="rec" style={{ border: "1px dashed var(--bd2)", color: "var(--mut)", cursor: "not-allowed" }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}><span className="num">{pad(i + 3)}</span><span>{t}</span></span>
+                    <span className="mono" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{m}</span>
                   </div>
                 ))}
               </div>
             </section>
-            <section className="card">
-              <h2 className="ct">Quick Actions</h2>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8, marginTop: 12 }}>
+            <section className="card" data-reveal>
+              <div className="sec-head" style={{ marginBottom: 10 }}><h2 className="ct">Quick Actions</h2></div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
                 <Link className="qa" href="/learn">Ask Tutor</Link>
                 <Link className="qa" href="/visualizer">Visualize</Link>
                 <Link className="qa" href="/topics">All Topics</Link>
@@ -288,50 +301,62 @@ export default function DashboardPage() {
         </div>
 
         {/* ─── Achievements ─── */}
-        <section className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 }}>
+        <section className="card" data-reveal>
+          <div className="sec-head">
             <h2 className="ct">Achievements</h2>
-            <span className="mono" style={{ fontSize: 12, padding: "4px 10px", borderRadius: 99, background: "var(--tgold)", color: "var(--gt)" }}>3 / 6 earned</span>
+            <span className="badge count" style={{ background: "var(--tgold)", color: "var(--gt)" }}>3 / 6 earned</span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
-            {ACHIEVEMENTS.map(a => (
-              <div key={a.t} style={{ padding: 16, borderRadius: 12, border: `1px ${a.bs} ${a.bc}`, background: a.bg }}>
-                <div className="mono" style={{ fontSize: 11, color: a.sc }}>{a.st}</div>
-                <div style={{ fontWeight: 600, marginTop: 6, color: a.tc }}>{a.t}</div>
-                <div className="mut" style={{ fontSize: 13 }}>{a.p}</div>
+          <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
+            {ACHIEVEMENTS.map((a, i) => (
+              <div key={a.t} data-reveal="scale" className="card-col tile" style={{ border: `1px ${a.bs} ${a.bc}`, background: a.bg }}>
+                <div className="tile-head mono" style={{ fontSize: 11, color: a.sc }}>
+                  <span>{a.st}</span>
+                  {a.bs === "solid" ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gr)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" style={{ animationDelay: `${0.3 + i * 0.1}s` }} />
+                    </svg>
+                  ) : <span className="num">{pad(i + 1)}</span>}
+                </div>
+                <div style={{ fontWeight: 600, color: a.tc, lineHeight: 1.3 }}>{a.t}</div>
+                <div className="mut push" style={{ fontSize: 13 }}>{a.p}</div>
               </div>
             ))}
           </div>
         </section>
 
         {/* ─── DSR Rewards (real points) ─── */}
-        <section className="card">
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <section className="card" data-reveal>
+          <div className="sec-head" style={{ flexWrap: "wrap", marginBottom: 6 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <h2 className="ct">DSR Rewards</h2>
-              <span className="mono" style={{ fontSize: 13, fontWeight: 600, padding: "4px 12px", borderRadius: 99, background: "#f59e0b", color: "#0a0f1e" }}>{points.toLocaleString()} DSR</span>
+              <span className="badge count" style={{ background: "#f59e0b", color: "#0a0f1e", fontWeight: 700 }}>{points.toLocaleString()} DSR</span>
             </div>
             <div className="mono" style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 12 }}>
-              <span style={chip}>Daily visit <b style={{ color: "var(--gt)" }}>+1</b></span>
-              <span style={chip}>Solve a problem <b style={{ color: "var(--gt)" }}>+10</b></span>
-              <span style={chip}>Watch a lesson <b style={{ color: "var(--gt)" }}>+10</b></span>
+              <span className="tier-chip">Daily visit <b style={{ color: "var(--gt)" }}>+1</b></span>
+              <span className="tier-chip">Solve a problem <b style={{ color: "var(--gt)" }}>+10</b></span>
+              <span className="tier-chip">Watch a lesson <b style={{ color: "var(--gt)" }}>+10</b></span>
             </div>
           </div>
-          <p className="mut" style={{ margin: "8px 0 18px", fontSize: 14 }}>Earn DSR by showing up and practicing — spend streaks, unlock sheets.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 12 }}>
-            {REWARD_TIERS.map(tier => {
+          <p className="mut" style={{ margin: "0 0 16px", fontSize: 14 }}>Earn DSR by showing up and practicing — spend streaks, unlock sheets.</p>
+          <div className="grid-cards stagger" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 12 }}>
+            {REWARD_TIERS.map((tier, i) => {
               const unlocked = points >= tier.at;
               const pct = Math.min(100, Math.max(2, Math.round((points / tier.at) * 100)));
               return (
-                <div key={tier.at} style={{ padding: 18, borderRadius: 12, background: unlocked ? "var(--tgr)" : "var(--well)", borderTop: `3px solid ${TIER_ACCENT[tier.at] ?? tier.color}` }}>
-                  <div className="mono" style={{ fontSize: 11, color: unlocked ? "var(--gr)" : "var(--mut)" }}>{unlocked ? "✓ UNLOCKED" : "LOCKED"} · {tier.at} DSR</div>
-                  <div style={{ fontWeight: 700, marginTop: 6 }}>{tier.title}</div>
-                  <div className="mut" style={{ fontSize: 13, minHeight: 40 }}>{tier.desc}</div>
-                  <div className="bar" style={{ marginTop: 10 }}>
-                    <div style={{ width: `${pct}%`, height: "100%", background: unlocked ? "var(--gr)" : "#f59e0b", borderRadius: 99 }} />
+                <div key={tier.at} data-reveal="scale" className="card-col tile" style={{ padding: 18, background: unlocked ? "var(--tgr)" : "var(--well)", borderTop: `3px solid ${TIER_ACCENT[tier.at] ?? tier.color}` }}>
+                  <div className="tile-head mono" style={{ fontSize: 11, color: unlocked ? "var(--gr)" : "var(--mut)" }}>
+                    <span>{unlocked ? "✓ UNLOCKED" : "LOCKED"}</span>
+                    <span className="count" style={{ color: "var(--faint)" }}>{pad(i + 1)} · {tier.at} DSR</span>
                   </div>
-                  <div className="mono mut" style={{ fontSize: 12, marginTop: 6, color: unlocked ? "var(--gr)" : undefined }}>
-                    {unlocked ? "Unlocked ✓" : `${points.toLocaleString()} / ${tier.at} DSR`}
+                  <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{tier.title}</div>
+                  <div className="mut" style={{ fontSize: 13 }}>{tier.desc}</div>
+                  <div className="push" style={{ paddingTop: 10 }}>
+                    <div className="bar">
+                      <div style={cssVar({ "--w": `${pct}%`, background: unlocked ? "var(--gr)" : "#f59e0b", transitionDelay: `${0.3 + i * 0.1}s` })} />
+                    </div>
+                    <div className="mono count" style={{ fontSize: 12, marginTop: 6, color: unlocked ? "var(--gr)" : "var(--mut)" }}>
+                      {unlocked ? "Unlocked ✓" : `${points.toLocaleString()} / ${tier.at} DSR`}
+                    </div>
                   </div>
                 </div>
               );
@@ -340,26 +365,26 @@ export default function DashboardPage() {
         </section>
 
         {/* ─── Learning Streak heatmap ─── */}
-        <section className="card">
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px 24px" }}>
+        <section className="card" data-reveal>
+          <div className="sec-head" style={{ flexWrap: "wrap", gap: "12px 24px" }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
               <h2 className="ct">Learning Streak</h2>
-              <span className="h mono" style={{ fontSize: 24, fontWeight: 700, color: "#f59e0b" }}>{CURRENT_STREAK} days</span>
+              <span className="h mono count" style={{ fontSize: 22, fontWeight: 700, color: "#f59e0b", lineHeight: 1 }}>{CURRENT_STREAK} days</span>
             </div>
             <div className="mono mut" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 18px", fontSize: 13 }}>
-              <span>Total active days: <b style={{ color: "var(--tx)" }}>{heat ? heat.activeDays : "—"}</b></span>
-              <span>Max streak: <b style={{ color: "var(--tx)" }}>{heat ? heat.maxStreak : "—"}</b></span>
+              <span>Active days <b className="count" style={{ color: "var(--tx)" }}>{heat ? heat.activeDays : "—"}</b></span>
+              <span>Max streak <b className="count" style={{ color: "var(--tx)" }}>{heat ? heat.maxStreak : "—"}</b></span>
               <label htmlFor="hm-range" className="sr-only">Heatmap date range</label>
               <select id="hm-range" value={heatMode} onChange={e => changeHeatMode(e.target.value)}
-                style={{ minHeight: 40, padding: "0 10px", borderRadius: 8, background: "var(--well)", border: "1px solid var(--bd2)", color: "var(--tx)", cursor: "pointer" }}>
+                style={{ height: 32, padding: "0 10px", borderRadius: 8, background: "var(--well)", border: "1px solid var(--bd2)", color: "var(--tx)", cursor: "pointer", fontSize: 12 }}>
                 <option value="12m">Last 12 months</option>
                 {yearOptions.map(y => <option key={y} value={String(y)}>{y}</option>)}
               </select>
             </div>
           </div>
-          <div style={{ overflowX: "auto", marginTop: 18 }}>
-            {heat && (
-              <>
+          <div style={{ overflowX: "auto", marginTop: 4 }}>
+            {heat ? (
+              <div key={heatMode}>
                 <div className="mono" aria-hidden="true" style={{ position: "relative", height: 16, minWidth: heat.weeks.length * 17, fontSize: 10, color: "var(--mut)" }}>
                   {heat.monthLabels.map(m => (
                     <span key={`${m.col}-${m.label}`} style={{ position: "absolute", left: m.col * 17 }}>{m.label}</span>
@@ -367,20 +392,28 @@ export default function DashboardPage() {
                 </div>
                 <div style={{ display: "flex", gap: 3, minWidth: 900 }}>
                   {heat.weeks.map((week, w) => (
-                    <div key={w} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                    <div key={w} className="hm-col">
                       {week.map((day, d) =>
                         day.level < 0 ? (
                           <div key={d} style={{ width: 14, height: 14 }} />
                         ) : (
-                          <div key={d}
+                          <div key={d} className="hm-cell"
                             title={`${day.level === 0 ? "No" : day.level} ${day.level === 1 ? "activity" : "activities"} · ${day.label}`}
-                            style={{ width: 14, height: 14, borderRadius: 3, background: HEAT_LEVELS[day.level], outline: day.inStreak ? "1px solid var(--rd)" : "none" }} />
+                            style={cssVar({ "--d": `${Math.min(0.6, w * 0.012).toFixed(3)}s`, background: HEAT_LEVELS[day.level], outline: day.inStreak ? "1px solid var(--rd)" : "none" })} />
                         ),
                       )}
                     </div>
                   ))}
                 </div>
-              </>
+              </div>
+            ) : (
+              <div aria-hidden="true" style={{ display: "flex", gap: 3, minWidth: 900, marginTop: 16 }}>
+                {Array.from({ length: HEAT_WEEKS }, (_, w) => (
+                  <div key={w} className="hm-col">
+                    {Array.from({ length: 7 }, (_, d) => <div key={d} className="skel" style={{ width: 14, height: 14, borderRadius: 3, animationDelay: `${w * 0.02}s` }} />)}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
           <div className="mut" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10, marginTop: 14, fontSize: 13 }}>
