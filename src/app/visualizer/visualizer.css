@@ -1,0 +1,30 @@
+/* Visualizer-only styles. Every selector is scoped under .pg-visualizer. */
+.pg-visualizer .card { min-width: auto; }
+.pg-visualizer .go {
+  min-height: 44px; padding: 0 22px; border-radius: 12px; border: 0;
+  background: #f59e0b; color: #060913; font-weight: 700;
+}
+.pg-visualizer .go:disabled { opacity: .55; cursor: not-allowed; }
+.pg-visualizer .sm { transition: all .3s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* Stage crossfade when switching tabs. */
+.pg-visualizer .viz-fade { animation: pg-viz-fade .35s ease both; }
+
+/* Linked list node: pop in when added, red delete badge on hover/focus. */
+.pg-visualizer .ll-node { position: relative; animation: pg-viz-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.pg-visualizer .ll-del {
+  position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%;
+  border: 0; background: var(--rd); color: #fff; font-size: 13px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .2s;
+}
+.pg-visualizer .ll-node:hover .ll-del,
+.pg-visualizer .ll-del:focus-visible { opacity: 1; }
+.pg-visualizer .ll-val {
+  width: 76px; min-height: 40px; padding: 0 10px; border-radius: 12px;
+  border: 1px solid var(--bd2); background: var(--pan); color: var(--tx);
+}
+.pg-visualizer .ll-val:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+
+@keyframes pg-viz-fade { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pg-viz-pop { from { opacity: 0; transform: scale(.3); } }

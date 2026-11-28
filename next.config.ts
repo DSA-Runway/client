@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
    */
   outputFileTracingIncludes: {
     "/api/content/[id]": ["./src/content/**/*.md"],
+    "/lesson/[id]": ["./src/content/**/*.md"],
   },
 };
 

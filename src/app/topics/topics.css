@@ -1,0 +1,4 @@
+/* Topics-only styles. Every selector is scoped under .pg-topics. */
+.pg-topics .sub-row { transition: background-color .2s; }
+.pg-topics a.sub-row:hover { background: var(--well); color: var(--tx); }
+.pg-topics .prob-row:hover { background: var(--well); color: var(--tx); }
