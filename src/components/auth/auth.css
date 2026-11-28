@@ -1,0 +1,7 @@
+/* Auth screens (/login, /signup, /forgot-password) — from Auth.dc.html.
+   Scoped under .pg-auth. */
+
+.pg-auth [data-theme] { color: var(--tx); }
+.pg-auth .btn:disabled { opacity: .7; }
+.pg-auth .lnk { background: none; border: 0; padding: 12px 4px; color: var(--gt); font-weight: 700; }
+.pg-auth .lnk:hover { color: var(--g3); }
