@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSARunway learn workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+:root,[data-theme="dark"]{--bg:#0a0b0d;--sf:#121417;--sf2:#1b1e22;--ink:#f2f3ee;--mut:#a5aaa3;--hair:#23272c;--bd2:#383d44;--amb:#f59e0b;--ambt:#f7b23b;--ambs:#2a2010;--grn:#45d18f;--grns:#10261b;--red:#ff7a66;--reds:#2e1612;--blu:#86a8ff;--blus:#151d33;--dot:rgba(242,243,238,.045);--glass:rgba(16,18,21,.62);--glassb:rgba(255,255,255,.11);color-scheme:dark}
+[data-theme="light"]{--bg:#f4f4f1;--sf:#ffffff;--sf2:#eaebe6;--ink:#121416;--mut:#555b61;--hair:#dcdfd8;--bd2:#b6bab2;--amb:#f59e0b;--ambt:#8a5300;--ambs:#fdefcf;--grn:#0b7442;--grns:#dcf1e4;--red:#c2331f;--reds:#fae3de;--blu:#1f4fd1;--blus:#e0e7fb;--dot:rgba(19,21,23,.07);--glass:rgba(255,255,255,.74);--glassb:rgba(18,20,22,.1);color-scheme:light}
+[data-theme]{color:var(--ink)}
+body{margin:0;background:var(--bg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:var(--ambt)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.d{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+.acc{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:var(--amb)}
+.m{font-family:'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--mut)}
+.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.root{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15.5px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background-color .25s}
+.go{background:var(--amb);color:#131517}.go:hover{color:#131517;transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,158,11,.75)}
+.alt{background:var(--glass);color:var(--ink);border-color:var(--bd2);backdrop-filter:blur(10px)}.alt:hover{color:var(--ink);border-color:var(--amb);transform:translateY(-2px)}
+.go:active,.alt:active{transform:translateY(0)}
+.sm{min-height:40px;padding:0 16px;font-size:14px}
+.sign{display:inline-flex;align-items:center;gap:8px;background:var(--ambs);color:var(--ambt);padding:5px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.35);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.navp{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;min-height:60px;padding:6px 8px 6px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glassb);box-shadow:0 14px 44px -20px rgba(0,0,0,.7)}
+.navl{display:flex;gap:2px;flex:1 1 auto;justify-content:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nl{position:relative;padding:9px 14px;font-weight:500;font-size:14.5px;border-radius:999px;color:var(--mut);transition:color .2s,background-color .2s}.nl:hover{background:var(--sf2);color:var(--ink)}
+.nl.on,.nl.on:hover{color:var(--ink);background:var(--sf2)}.nl.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:2px;box-shadow:0 0 10px var(--amb)}
+.undernav{padding-top:112px}
+.box{background:var(--sf);border:1px solid var(--hair);border-radius:18px;min-width:0}
+.tar{background:#101214;border:1px solid #23272c;border-radius:18px}
+.hov{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.hov:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.6);box-shadow:0 26px 60px -30px rgba(245,158,11,.45);color:inherit}
+.rule{border-top:1px solid var(--hair)}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--hair) 0 16px,transparent 16px 22px)}
+.dash>i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--amb) 0 16px,transparent 16px 22px);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,opacity .3s,border-color .25s,left .45s cubic-bezier(.2,.8,.2,1),height .3s}
+.pip{display:inline-block;width:26px;height:10px;vertical-align:-1px;margin-right:8px}
+.pE{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--bd2) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pM{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pH{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--ink) 20px 26px)}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd2)}
+.tb td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.inp{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.seg{min-height:40px;padding:0 16px;border:1px solid var(--bd2);border-radius:999px;background:transparent;font-size:14px;font-weight:500;margin-right:6px;transition:background-color .2s,color .2s}
+.in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+@keyframes in{from{opacity:.01;transform:translateY(18px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sr{from{opacity:.12;transform:translateY(48px) scale(.985)}}
+@supports (animation-timeline:view()){.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (max-width:860px){.navp{flex-wrap:wrap;border-radius:24px;padding:8px 10px 6px 18px}.navl{order:3;flex:1 1 100%;justify-content:flex-start}.undernav{padding-top:156px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 14px;text-align:left;background:none;border:0;font-size:14px}
+.row:hover{background:var(--sf2)}
+.dot3{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bnc 1.2s infinite}
+.spin{width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-1px}
+.ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--mut);border-radius:12px}.ic:hover{background:var(--sf2);color:var(--ink)}
+@keyframes bnc{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div data-theme="{{theme}}" class="root" style="min-height:1790px">
+<header style="position:sticky;top:0;z-index:50;padding:12px 16px 0;margin-bottom:-76px;pointer-events:none"><div class="navp"><a href="Main.dc.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);padding:10px 0;white-space:nowrap">DSA<span style="color:#f59e0b">Runway</span></a><nav class="navl" aria-label="Main"><a class="nl" href="Main.dc.html">Home</a><a class="nl" href="Dashboard.dc.html">Dashboard</a><a class="nl on" href="Learn.dc.html">Learn</a><a class="nl" href="Visualizer.dc.html">Visualizer</a><a class="nl" href="Topics.dc.html">Topics</a><a class="nl" href="Sheets.dc.html">Sheets</a></nav><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button onClick="{{toggleTheme}}" aria-label="Switch between day and night theme" title="Switch theme" style="width:42px;height:42px;flex:none;border:1px solid var(--glassb);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{themeIcon}}"/></svg></button><a href="Profile.dc.html" aria-label="Profile settings" class="m" style="width:44px;height:44px;border-radius:50%;background:var(--amb);color:#131517;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">DL</a></div></div></header><section data-theme="dark" style="position:relative;background:#08090b;overflow:hidden;border-bottom:1px solid #23272c"><img src="/_blob/9cd32739925d3bf12ed7ddd97eb294b1" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:.8"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#0a0b0d 0%,rgba(10,11,13,.84) 42%,rgba(10,11,13,.25) 100%),linear-gradient(0deg,#0a0b0d 0%,rgba(10,11,13,0) 45%)"></div><div class="wrap undernav in" style="position:relative;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between"><div style="min-width:0"><nav aria-label="Breadcrumb" class="m mut" style="font-size:13px;margin-bottom:14px"><a href="Main.dc.html" style="text-decoration:underline">Home</a> <span aria-hidden="true">/</span> <span style="color:#f7b23b">Learn</span></nav><h1 class="d" style="font-size:clamp(38px,4.8vw,68px)">Tutor &amp; compiler</h1><p class="mut" style="margin:14px 0 0;font-size:18px;max-width:62ch">Ask the tutor a question, or write and run code. One workspace, same layout as the visualizer.</p></div><div style="display:flex"><button class="seg" onClick="{{goChat}}" style="min-height:48px;padding:0 20px;background:{{chatBg}};color:{{chatFg}};border-color:rgba(255,255,255,.35)">AI tutor</button><button class="seg" onClick="{{goCode}}" style="min-height:48px;padding:0 20px;background:{{codeBg}};color:{{codeFg}};border-color:rgba(255,255,255,.35)">Compiler</button></div></div></section>
+<main class="wrap" style="padding-top:36px;padding-bottom:80px">
+<section class="in" style="border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:var(--sf)">
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="lab">Agent</span><div style="display:flex;flex-wrap:wrap"><sc-for list="{{agents}}" as="a" hint-placeholder-count="4"><button class="seg" onClick="{{a.pick}}" title="{{a.p}}" style="background:{{a.bg}};color:{{a.fg}}">{{a.n}}</button></sc-for></div></div>
+<div class="m mut" style="font-size:13px">DSA / {{catName}} / <span style="color:var(--ambt)">{{topicFile}}</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap">
+<aside style="flex:1 1 240px;max-width:100%;min-width:0;border-right:1px solid var(--hair);max-height:640px;overflow-y:auto">
+<div style="padding:12px 14px"><label for="lq" style="position:absolute;left:-9999px">Search topics</label><input id="lq" class="inp" value="{{q}}" onChange="{{onQ}}" placeholder="Search topics..." style="min-height:40px;border-width:1px"></div>
+<sc-for list="{{tree}}" as="c" hint-placeholder-count="6">
+<button class="row lab" onClick="{{c.toggle}}" style="color:var(--ink)"><span class="m" style="width:12px">{{c.car}}</span>Gate {{c.g}} · {{c.n}}</button>
+<sc-for list="{{c.t}}" as="t" hint-placeholder-count="3"><button class="row" onClick="{{t.pick}}" style="padding-left:34px;background:{{t.bg}};font-weight:{{t.fw}}"><span style="width:6px;height:6px;background:{{t.dc}}"></span>{{t.n}}</button></sc-for>
+</sc-for>
+</aside>
+<div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column" class="root">
+<div style="height:470px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+<div class="in" style="align-self:{{m.al}};max-width:80%">
+<div style="padding:12px 16px;border-radius:16px;background:{{m.bg}};border:1px solid {{m.bd}}"><div class="lab" style="font-size:11px;color:{{m.c}};margin-bottom:4px">{{m.label}}</div><div style="white-space:pre-line">{{m.text}}</div></div>
+<sc-if value="{{m.ai}}" hint-placeholder-val="{{false}}"><div class="m mut" style="display:flex;align-items:center;gap:2px;font-size:11px;margin-top:2px"><button class="ic" aria-label="Helpful" title="Helpful" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 1H7"/></svg></button><button class="ic" aria-label="Not helpful" title="Not helpful" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 13V4h3v9zM17 13l-4 8a2 2 0 0 1-2-2v-4H5a2 2 0 0 1-2-2l2-8a2 2 0 0 1 2-1h10"/></svg></button><button class="ic" aria-label="Read aloud" title="Read aloud" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button class="ic" aria-label="Regenerate" title="Regenerate" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button><span style="margin-left:6px">{{m.time}}</span></div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{thinking}}" hint-placeholder-val="{{false}}"><div class="m mut" style="display:flex;align-items:center;gap:6px;font-size:13px"><i class="dot3"></i><i class="dot3" style="animation-delay:.2s"></i><i class="dot3" style="animation-delay:.4s"></i> {{agentName}} agent is thinking...</div></sc-if>
+<sc-if value="{{fresh}}" hint-placeholder-val="{{true}}"><div><div class="lab" style="margin-bottom:8px">Quick start</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{quick}}" as="k" hint-placeholder-count="5"><button onClick="{{k.use}}" style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">{{k.t}}</button></sc-for></div></div></sc-if>
+</div>
+<div style="border-top:1px solid var(--hair);padding:12px 16px;background:var(--sf)">
+<div style="display:flex;align-items:flex-end;gap:6px;border:1px solid var(--bd2);border-radius:12px;padding:4px;background:var(--sf)">
+<button class="ic" aria-label="Attach file" title="Attach file"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg></button>
+<button class="ic" aria-label="Upload image" title="Upload image"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg></button>
+<button class="ic" aria-label="Upload PDF" title="Upload PDF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg></button>
+<label for="chat-in" style="position:absolute;left:-9999px">Message</label>
+<textarea id="chat-in" rows="1" value="{{input}}" onChange="{{onInput}}" onKeyDown="{{onKey}}" placeholder="{{ph}}" style="flex:1;min-height:44px;max-height:120px;resize:none;background:transparent;border:0;padding:11px 6px;outline:none"></textarea>
+<button class="ic" aria-label="Voice input" title="Voice input"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="go sm" onClick="{{send}}" style="min-height:44px">Send</button>
+</div>
+<div class="m mut" style="font-size:12px;margin-top:8px">{{agentName}} mode · {{topicName}} · Enter sends, Shift+Enter adds a line</div>
+</div>
+</div>
+<aside style="flex:1 1 250px;max-width:100%;min-width:0;border-left:1px solid var(--hair);padding:16px;display:flex;flex-direction:column;gap:16px;font-size:14px">
+<div><div class="lab">Outline · concept summary</div><ul style="margin:8px 0 0;padding-left:18px"><li>Node structure</li><li>Head pointer</li><li>Traversal</li><li>Insertion</li><li>Deletion</li></ul></div>
+<div><div class="lab">Complexity · time / space</div><div class="m" style="display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;margin-top:8px;font-size:13px"><span>Access</span><span>O(n)</span><span class="mut">O(1)</span><span>Search</span><span>O(n)</span><span class="mut">O(1)</span><span>Insert (head)</span><span>O(1)</span><span class="mut">O(1)</span><span>Insert (tail)</span><span>O(n)</span><span class="mut">O(1)</span><span>Delete</span><span>O(n)</span><span class="mut">O(1)</span></div></div>
+<div><div class="lab">Code skeleton</div><div class="m tar" data-theme="dark" style="margin-top:8px;padding:12px;font-size:13px;white-space:pre;overflow-x:auto;color:#d8dbd4">class Node:
+    def __init__(self, val):
+        self.val = val
+        self.next = None</div></div>
+<div style="padding:12px;background:var(--ambs);border:1px solid var(--ink);border-radius:12px"><b>Pro tip</b><br>Draw the linked list on paper while coding. Visualizing pointer changes prevents bugs.</div>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{isCode}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="lab">File</span><div style="display:flex;flex-wrap:wrap"><sc-for list="{{files}}" as="f" hint-placeholder-count="4"><button class="seg" onClick="{{f.pick}}" style="background:{{f.bg}};color:{{f.fg}}">{{f.n}}</button></sc-for><button class="seg" aria-label="New file" title="New file">+</button></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="m mut" style="font-size:13px">{{cmd}}</span><button class="alt sm">Reset</button><button class="go sm" onClick="{{run}}">{{runLabel}}</button></div>
+</div>
+<div style="display:flex;flex-wrap:wrap">
+<div style="flex:999 1 560px;min-width:0;background:#15171a" data-theme="dark">
+<div style="height:340px;overflow:auto;display:flex;font-size:14px;line-height:22px" class="m">
+<div style="flex:none;width:48px;text-align:right;padding:14px 12px 14px 0;color:#6d737a;white-space:pre">{{gutter}}</div>
+<div style="padding:14px 16px 14px 4px"><sc-for list="{{code}}" as="l" hint-placeholder-count="12"><div style="white-space:pre;min-height:22px"><sc-for list="{{l.k}}" as="k" hint-placeholder-count="4"><span style="color:{{k.c}}">{{k.t}}</span></sc-for></div></sc-for></div>
+</div>
+<div style="border-top:2px solid #30343a;background:{{tbg}}">
+<div class="m" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:0 10px;border-bottom:1px solid #30343a;font-size:12px;letter-spacing:.08em">
+<sc-for list="{{ptabs}}" as="p" hint-placeholder-count="3"><button onClick="{{p.pick}}" style="min-height:40px;padding:0 10px;background:none;border:0;border-bottom:2px solid {{p.bd}};color:{{p.fg}}">{{p.n}}</button></sc-for>
+<span class="mut" style="margin-left:auto;letter-spacing:0">wandbox cloud · type 'help'</span>
+<button onClick="{{cycleTheme}}" style="min-height:36px;padding:0 10px;background:none;border:1px solid #474c53;border-radius:12px;color:#d8dbd4">Theme: {{tname}}</button>
+<button onClick="{{clearTerm}}" style="min-height:36px;padding:0 10px;background:none;border:1px solid #474c53;border-radius:12px;color:#d8dbd4">Clear</button>
+</div>
+<div class="m" style="height:210px;overflow-y:auto;padding:12px 16px;font-size:14px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="2"><div class="in" style="color:{{l.c}};white-space:pre-wrap">{{l.t}}</div></sc-for>
+<sc-if value="{{running}}" hint-placeholder-val="{{false}}"><div style="color:{{tsys}}"><i class="spin"></i> compiling &amp; running in the cloud...</div></sc-if>
+<sc-if value="{{isTerm}}" hint-placeholder-val="{{true}}"><label for="term-in" style="display:flex;gap:8px;align-items:center"><span style="white-space:nowrap"><span style="color:{{tok}}">dsr@runway</span>:<span style="color:{{tcmd}}">~/playground</span>$</span><input id="term-in" value="{{tin}}" onChange="{{onTin}}" onKeyDown="{{tKey}}" aria-label="Terminal command" style="flex:1;min-height:32px;background:transparent;border:0;outline:none;color:{{tout}};font:inherit;caret-color:#f59e0b"></label></sc-if>
+</div>
+</div>
+</div>
+<aside style="flex:1 1 280px;max-width:100%;min-width:0;border-left:1px solid var(--hair);padding:16px;display:flex;flex-direction:column;gap:16px;font-size:14px">
+<div style="padding:14px;border-radius:12px;border:2px solid {{runBd}};background:{{runBg}}"><div class="lab">Last run</div><div style="font-weight:700;margin-top:6px;color:{{runCol}}">{{runStatus}}</div><div class="m mut" style="font-size:13px;white-space:pre-line;margin-top:4px">{{runMeta}}</div></div>
+<div style="padding:14px;border-radius:12px;border:1px solid var(--hair)"><div class="lab">Complexity · static estimate</div><div class="m" style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px"><span>Time</span><b style="color:var(--ambt)">{{cxT}}</b><span>Space</span><b>{{cxS}}</b></div><div class="mut" style="font-size:13px;margin-top:8px">{{cxHint}}</div></div>
+<div><div class="lab">Shortcuts</div><div class="m mut" style="font-size:13px;margin-top:8px;line-height:1.8">Ctrl + Enter · run the open file<br>Tab · indent 4 spaces<br>↑ / ↓ · command history</div></div>
+</aside>
+</div>
+</sc-if>
+
+<div class="m" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:8px 16px;background:#131517;color:#d8dbd4;font-size:12px;border-top:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span style="background:#f59e0b;color:#131517;padding:1px 8px;border-radius:6px;font-weight:600">{{chip}}</span><span>{{statusMid}}</span><span style="color:#45d18f">● Online</span></div>
+<div style="display:flex;gap:16px"><span>{{lang}}</span><span>UTF-8</span><span style="color:#f59e0b">DSARunway</span></div>
+</div>
+</section>
+</main><footer style="background:#0c0d0f;color:#d8dbd4;border-top:1px solid #23272c;overflow:hidden" data-theme="dark">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:32px;padding-top:56px;padding-bottom:36px">
+<div><a href="Main.dc.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:#f2f3ee">DSA<span style="color:#f59e0b">Runway</span></a><p class="mut" style="font-size:14px;margin:12px 0 0">Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.</p></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Learn</div><a style="padding:8px 0" href="Learn.dc.html">AI Tutor Session</a><a style="padding:8px 0" href="Visualizer.dc.html">Algorithm Visualizer</a><a style="padding:8px 0" href="Topics.dc.html">DSA Topics</a><a style="padding:8px 0" href="Sheets.dc.html">DSA Sheets</a><a style="padding:8px 0" href="Dashboard.dc.html">Progress Dashboard</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">DSARunway</div><a style="padding:8px 0" href="Main.dc.html">Home</a><a style="padding:8px 0" href="Auth.dc.html">Learner Login</a><a style="padding:8px 0" href="Auth.dc.html">Create Account</a><a style="padding:8px 0" href="Profile.dc.html">My Profile</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Follow</div><a style="padding:8px 0" href="#">YouTube</a><a style="padding:8px 0" href="#">Twitter</a><a style="padding:8px 0" href="#">Instagram</a><a style="padding:8px 0" href="#">LinkedIn</a></div>
+</div>
+<div class="wrap m mut" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:12.5px;padding-top:18px;padding-bottom:8px;border-top:1px solid #23272c"><span>© 2025–26 DSARunway. A capstone project at Thapar Institute of Engineering &amp; Technology, TIET–UQ Centre of Excellence in Data Science and AI.</span><span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi</span></div>
+<div aria-hidden="true" style="font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(72px,17vw,260px);line-height:.86;text-align:center;white-space:nowrap;margin-bottom:-.14em;color:#17191c">DSA<span style="color:#2b2110">Runway</span></div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1790}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = Object.assign({ theme: null }, { mode: 'chat', agent: 'Teacher', topic: 'Linked Lists', cat: 'B', q: '', input: '', thinking: false, extra: [], file: 'main.py', running: false, ran: '', ptab: 'TERMINAL', tt: 'Midnight', term: [], tin: '' }); }
+themeInit() { var t = 'dark'; try { t = localStorage.getItem('dsr-theme-v3') || 'dark'; } catch (e) {} return t; }
+renderVals() {
+var me = this, v = this.vals(), th = this.state.theme || this.themeInit();
+v.theme = th; v.themeIcon = th === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19' : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+v.toggleTheme = function () { var n = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('dsr-theme-v3', n); } catch (e) {} me.setState({ theme: n }); };
+return v;
+}
+tokens(line) {
+var out = [], re = /(#.*$|\/\/.*$)|("[^"]*"|'[^']*')|\b(\d+)\b|\b(def|class|return|while|for|if|else|elif|in|import|from|None|True|False|int|void|public|static|new|const|let|function|using|namespace|include)\b|([A-Za-z_]\w*(?=\())|(\s+|[A-Za-z_]\w*|.)/g, m;
+var col = ['#6d9a6a', '#e0a070', '#b9d7a8', '#d7a0e0', '#e6d08a', '#d8dbd4'];
+while ((m = re.exec(line)) !== null) { for (var i = 1; i <= 6; i++) if (m[i] !== undefined) { out.push({ t: m[i], c: col[i - 1] }); break; } if (m[0] === '') re.lastIndex++; }
+return out;
+}
+vals() {
+var self = this, s = this.state, chat = s.mode === 'chat';
+var AG = [['Teacher', 'Explain concepts'], ['Assess', 'Quiz & evaluate'], ['Feedback', 'Review mistakes'], ['Hint', 'Guided nudge']];
+var CUR = [['A', 'Fundamentals', ['Arrays', 'Strings', 'Basic Recursion', 'Advanced Recursion', 'Binary Search', 'Bit Manipulation']], ['B', 'Linear Structures', ['Linked Lists', 'Stacks', 'Queues', 'Deque']], ['C', 'Trees', ['Binary Trees', 'Binary Search Tree', 'AVL Trees', 'Heaps', 'Tries']], ['D', 'Graphs', ['BFS / DFS', 'Shortest Path', 'Topological Sort', 'MST']], ['E', 'Algorithms', ['Sorting', 'Searching', 'Divide & Conquer', 'Greedy']], ['F', 'Advanced', ['Dynamic Programming', 'Backtracking', 'Segment Trees']]];
+var catOf = CUR.filter(function (c) { return c[2].indexOf(s.topic) >= 0; })[0] || CUR[1];
+var slug = s.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+var replies = {
+Teacher: 'Before I explain, picture it: an array is a row of numbered lockers. What would ' + s.topic + ' look like in that picture?\n1. Where does each item live in memory?\n2. How does one item know where the next is?\n3. What must you do to reach the 5th item?',
+Assess: 'Quick check. Given 1→2→3→4→5, what is the time complexity to access the 3rd element?\nA) O(1)   B) O(log n)   C) O(n)   D) O(n²)',
+Feedback: 'What you got right: nodes are linked by pointers.\nWhere to refine: access is not O(1). You must walk from head, one next at a time, so reaching index k costs O(k).',
+Hint: 'A nudge: when you call head.next you move one person down a chain. How many hand-offs to find the 5th person?'
+};
+var send = function () { var t = s.input.trim(); if (!t || s.thinking) return; var a = s.agent; self.setState({ input: '', thinking: true, extra: s.extra.concat([{ who: 'You', text: t }]) }); setTimeout(function () { self.setState({ thinking: false, extra: self.state.extra.concat([{ who: a, text: replies[a] }]) }); }, 1800); };
+var q = s.q.toLowerCase();
+var FILES = {
+'main.cpp': { lang: 'C++', cmd: 'g++ main.cpp -o main && ./main', out: 'Index of 23 -> 5', cx: ['O(log n)', 'O(1)', 'Halving loop — logarithmic search'], code: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint binarySearch(const vector<int>& a, int target) {\n    int low = 0, high = a.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == target) return mid;\n        if (a[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}\n\nint main() {\n    vector<int> a = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};\n    cout << "Index of 23 -> " << binarySearch(a, 23) << endl;\n}' },
+'main.py': { lang: 'Python', cmd: 'python3 main.py', out: '12 -> 8 -> 23 -> None', cx: ['O(n)', 'O(n)', '1 loop · linear auxiliary storage allocated'], code: '# main.py — DSARunway playground\nclass Node:\n    def __init__(self, val, nxt=None):\n        self.val = val\n        self.next = nxt\n\ndef traverse(head):\n    parts = []\n    while head:\n        parts.append(str(head.val))\n        head = head.next\n    return " -> ".join(parts + ["None"])\n\nhead = Node(12, Node(8, Node(23)))\nprint(traverse(head))' },
+'Main.java': { lang: 'Java', cmd: 'javac Main.java && java Main', out: 'Popping: 5 4 3 2 1', cx: ['O(n)', 'O(n)', 'Linear auxiliary storage allocated'], code: 'import java.util.Stack;\n\npublic class Main {\n    public static void main(String[] args) {\n        Stack<Integer> stack = new Stack<>();\n        for (int i = 1; i <= 5; i++) stack.push(i);\n        System.out.print("Popping:");\n        while (!stack.isEmpty()) System.out.print(" " + stack.pop());\n    }\n}' },
+'main.js': { lang: 'JavaScript', cmd: 'node main.js', out: '[0, 1]', cx: ['O(n)', 'O(n)', '1 loop · linear auxiliary storage allocated'], code: '// main.js — DSARunway playground\nfunction twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}\n\nconsole.log(twoSum([2, 7, 11, 15], 9));' }
+};
+var F = FILES[s.file], src = F.code.split('\n');
+var TH = { Midnight: ['#0d1117', '#f2cc60', '#e6edf3', '#ff7b72', '#8b949e', '#3fb950'], Dracula: ['#282a36', '#ffb86c', '#f8f8f2', '#ff5555', '#9aa5ce', '#50fa7b'], Paper: ['#fffdf5', '#b45309', '#1f2937', '#dc2626', '#6b7280', '#047857'], Matrix: ['#010b01', '#facc15', '#22c55e', '#f87171', '#4ade80', '#4ade80'] };
+var tn = Object.keys(TH), T = TH[s.tt], K = { cmd: T[1], out: T[2], err: T[3], sys: T[4], ok: T[5] };
+var add = function (rows) { self.setState({ term: self.state.term.concat(rows) }); };
+var run = function (name) {
+var f = FILES[name || s.file]; if (s.running) return;
+self.setState({ running: true, ptab: 'TERMINAL', term: s.term.concat([{ k: 'cmd', t: '$ ' + f.cmd }]) });
+setTimeout(function () { var first = !self.state.ran; self.setState({ running: false, ran: name || s.file, term: self.state.term.concat([{ k: 'out', t: f.out }, { k: 'ok', t: '✓ finished in 38ms · exit code 0' }].concat(first ? [{ k: 'ok', t: '+10 DSR earned — daily coding complete' }] : [])) }); }, 1400);
+};
+var exec = function (raw) {
+var c = raw.trim(), a = c.split(/\s+/), rows = [{ k: 'cmd', t: '$ ' + c }];
+if (!c) return;
+if (a[0] === 'clear' || a[0] === 'cls') return self.setState({ term: [], tin: '' });
+if (a[0] === 'help') rows.push({ k: 'sys', t: 'run [file] · python3|node|g++|java <file> · ls · cat <file> · open <file> · theme [name] · clear · pwd · whoami · date · echo' });
+else if (a[0] === 'ls' || a[0] === 'dir') rows.push({ k: 'out', t: Object.keys(FILES).join('   ') });
+else if (a[0] === 'pwd') rows.push({ k: 'out', t: '/home/dsr/playground' });
+else if (a[0] === 'whoami') rows.push({ k: 'out', t: 'dsr-learner' });
+else if (a[0] === 'date') rows.push({ k: 'out', t: 'Sat Nov 28 2026' });
+else if (a[0] === 'echo') rows.push({ k: 'out', t: a.slice(1).join(' ') });
+else if (a[0] === 'cat' && FILES[a[1]]) rows.push({ k: 'out', t: FILES[a[1]].code });
+else if (a[0] === 'open' && FILES[a[1]]) { self.setState({ file: a[1], tin: '' }); return add(rows.concat([{ k: 'sys', t: 'opened ' + a[1] }])); }
+else if (a[0] === 'theme') { var nx = TH[a[1] && a[1].charAt(0).toUpperCase() + a[1].slice(1)] ? a[1].charAt(0).toUpperCase() + a[1].slice(1) : tn[(tn.indexOf(s.tt) + 1) % 4]; self.setState({ tt: nx, tin: '' }); return add(rows.concat([{ k: 'sys', t: 'theme: ' + nx }])); }
+else if (['run', 'python3', 'python', 'py', 'node', 'g++', 'gcc', 'javac', 'java', './main', './a.out'].indexOf(a[0]) >= 0) { self.setState({ tin: '' }); return run(FILES[a[1]] ? a[1] : null); }
+else rows.push({ k: 'err', t: a[0] + ": command not found — type 'help'" });
+self.setState({ tin: '', term: s.term.concat(rows) });
+};
+var seg = function (on) { return { bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--ink)' }; };
+var all = [{ who: 'Orchestrator', text: "Hello! I'm your DSARunway tutor. I use a Socratic approach — I'll guide you with questions rather than giving direct answers, helping you build genuine understanding. What topic would you like to explore today? You can also upload a document, image of your handwritten solution, or speak to me!" }].concat(s.extra);
+var termLines = s.ptab === 'TERMINAL' ? [{ k: 'sys', t: "DSARunway Terminal — type 'help' for commands · Ctrl+Enter runs the open file" }].concat(s.term) : s.ptab === 'OUTPUT' ? (s.ran ? [{ k: 'sys', t: '> ' + s.ran + ' · 38ms · exit 0' }, { k: 'out', t: FILES[s.ran].out }] : [{ k: 'sys', t: 'Run a file to see its program output here.' }]) : [{ k: 'sys', t: 'No problems have been detected in the playground.' }];
+return {
+isChat: chat, isCode: !chat, goChat: function () { self.setState({ mode: 'chat' }); }, goCode: function () { self.setState({ mode: 'code' }); },
+chatBg: chat ? '#f59e0b' : 'rgba(14,16,18,.6)', chatFg: chat ? '#131517' : '#eef0ea', codeBg: chat ? 'rgba(14,16,18,.6)' : '#f59e0b', codeFg: chat ? '#eef0ea' : '#131517',
+agents: AG.map(function (a) { var c = seg(a[0] === s.agent); return { n: a[0], p: a[1], bg: c.bg, fg: c.fg, pick: function () { self.setState({ agent: a[0] }); } }; }),
+agentName: s.agent, topicName: s.topic, topicFile: slug + '.dsa', catName: catOf[1], q: s.q, onQ: function (e) { self.setState({ q: e.target.value }); },
+tree: CUR.map(function (c) { var open = q ? true : s.cat === c[0]; return { g: c[0], n: c[1], car: open ? '−' : '+', toggle: function () { self.setState({ cat: s.cat === c[0] ? '' : c[0] }); },
+t: (open ? c[2] : []).filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; }).map(function (n) { var on = n === s.topic; return { n: n, bg: on ? 'var(--ambs)' : 'transparent', fw: on ? 700 : 400, dc: on ? 'var(--amb)' : 'var(--mut)', pick: function () { self.setState({ topic: n, cat: c[0], q: '' }); } }; }) }; }).filter(function (c) { return !q || c.t.length; }),
+msgs: all.map(function (m, i) { var u = m.who === 'You'; return { text: m.text, ai: !u, label: u ? 'You' : m.who + ' agent', time: '10:' + (30 + i) + ' AM', c: u ? 'var(--ambt)' : 'var(--blu)', al: u ? 'flex-end' : 'flex-start', bg: u ? 'var(--ambs)' : 'var(--sf)', bd: u ? 'var(--ink)' : 'var(--hair)' }; }),
+thinking: s.thinking, fresh: s.extra.length === 0, input: s.input, ph: 'Ask ' + s.agent + ' agent about ' + s.topic + '...',
+quick: ['Explain Linked Lists with an example', 'How does BFS differ from DFS?', "I'm stuck on a DP problem — help?", 'Quiz me on Binary Trees', "What's the time complexity of merge sort?"].map(function (t) { return { t: t, use: function () { self.setState({ input: t }); } }; }),
+onInput: function (e) { self.setState({ input: e.target.value }); }, onKey: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }, send: send,
+files: Object.keys(FILES).map(function (n) { var c = seg(n === s.file); return { n: n, bg: c.bg, fg: c.fg, pick: function () { self.setState({ file: n }); } }; }),
+cmd: '$ ' + F.cmd, run: function () { run(); }, runLabel: s.running ? 'Running...' : '▶ Run', running: s.running,
+gutter: src.map(function (_, i) { return i + 1; }).join('\n'), code: src.map(function (l) { return { k: self.tokens(l) }; }),
+ptabs: ['PROBLEMS', 'OUTPUT', 'TERMINAL'].map(function (n) { var on = n === s.ptab; return { n: n, bd: on ? K.ok : 'transparent', fg: on ? K.out : K.sys, pick: function () { self.setState({ ptab: n }); } }; }),
+isTerm: s.ptab === 'TERMINAL', lines: termLines.map(function (l) { return { t: l.t, c: K[l.k] }; }),
+tbg: T[0], tok: K.ok, tcmd: K.cmd, tout: K.out, tsys: K.sys, tname: s.tt, tin: s.tin,
+cycleTheme: function () { self.setState({ tt: tn[(tn.indexOf(s.tt) + 1) % 4] }); }, clearTerm: function () { self.setState({ term: [] }); },
+onTin: function (e) { self.setState({ tin: e.target.value }); }, tKey: function (e) { if (e.key === 'Enter') exec(s.tin); },
+runStatus: s.ran ? '✓ Success' : 'No runs yet', runCol: s.ran ? 'var(--grn)' : 'var(--mut)', runBd: s.ran ? 'var(--grn)' : 'var(--hair)', runBg: s.ran ? 'var(--grns)' : 'transparent',
+runMeta: s.ran ? 'Runtime: 38 ms\nFile: ' + s.ran + '\nRunner: wandbox vm' : 'Run a file to see runtime and exit status here.',
+cxT: F.cx[0], cxS: F.cx[1], cxHint: F.cx[2],
+chip: chat ? s.agent + ' agent' : F.lang + ' playground', statusMid: chat ? s.topic : (s.running ? 'Running...' : 'Ready'), lang: chat ? 'Python' : F.lang
+};
+}
+}
+</script>
+</body>
+</html>

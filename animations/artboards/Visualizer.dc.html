@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSARunway visualizer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+:root,[data-theme="dark"]{--bg:#0a0b0d;--sf:#121417;--sf2:#1b1e22;--ink:#f2f3ee;--mut:#a5aaa3;--hair:#23272c;--bd2:#383d44;--amb:#f59e0b;--ambt:#f7b23b;--ambs:#2a2010;--grn:#45d18f;--grns:#10261b;--red:#ff7a66;--reds:#2e1612;--blu:#86a8ff;--blus:#151d33;--dot:rgba(242,243,238,.045);--glass:rgba(16,18,21,.62);--glassb:rgba(255,255,255,.11);color-scheme:dark}
+[data-theme="light"]{--bg:#f4f4f1;--sf:#ffffff;--sf2:#eaebe6;--ink:#121416;--mut:#555b61;--hair:#dcdfd8;--bd2:#b6bab2;--amb:#f59e0b;--ambt:#8a5300;--ambs:#fdefcf;--grn:#0b7442;--grns:#dcf1e4;--red:#c2331f;--reds:#fae3de;--blu:#1f4fd1;--blus:#e0e7fb;--dot:rgba(19,21,23,.07);--glass:rgba(255,255,255,.74);--glassb:rgba(18,20,22,.1);color-scheme:light}
+[data-theme]{color:var(--ink)}
+body{margin:0;background:var(--bg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:var(--ambt)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.d{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+.acc{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:var(--amb)}
+.m{font-family:'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--mut)}
+.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.root{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15.5px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background-color .25s}
+.go{background:var(--amb);color:#131517}.go:hover{color:#131517;transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,158,11,.75)}
+.alt{background:var(--glass);color:var(--ink);border-color:var(--bd2);backdrop-filter:blur(10px)}.alt:hover{color:var(--ink);border-color:var(--amb);transform:translateY(-2px)}
+.go:active,.alt:active{transform:translateY(0)}
+.sm{min-height:40px;padding:0 16px;font-size:14px}
+.sign{display:inline-flex;align-items:center;gap:8px;background:var(--ambs);color:var(--ambt);padding:5px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.35);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.navp{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;min-height:60px;padding:6px 8px 6px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glassb);box-shadow:0 14px 44px -20px rgba(0,0,0,.7)}
+.navl{display:flex;gap:2px;flex:1 1 auto;justify-content:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nl{position:relative;padding:9px 14px;font-weight:500;font-size:14.5px;border-radius:999px;color:var(--mut);transition:color .2s,background-color .2s}.nl:hover{background:var(--sf2);color:var(--ink)}
+.nl.on,.nl.on:hover{color:var(--ink);background:var(--sf2)}.nl.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:2px;box-shadow:0 0 10px var(--amb)}
+.undernav{padding-top:112px}
+.box{background:var(--sf);border:1px solid var(--hair);border-radius:18px;min-width:0}
+.tar{background:#101214;border:1px solid #23272c;border-radius:18px}
+.hov{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.hov:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.6);box-shadow:0 26px 60px -30px rgba(245,158,11,.45);color:inherit}
+.rule{border-top:1px solid var(--hair)}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--hair) 0 16px,transparent 16px 22px)}
+.dash>i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--amb) 0 16px,transparent 16px 22px);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,opacity .3s,border-color .25s,left .45s cubic-bezier(.2,.8,.2,1),height .3s}
+.pip{display:inline-block;width:26px;height:10px;vertical-align:-1px;margin-right:8px}
+.pE{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--bd2) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pM{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pH{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--ink) 20px 26px)}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd2)}
+.tb td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.inp{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.seg{min-height:40px;padding:0 16px;border:1px solid var(--bd2);border-radius:999px;background:transparent;font-size:14px;font-weight:500;margin-right:6px;transition:background-color .2s,color .2s}
+.in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+@keyframes in{from{opacity:.01;transform:translateY(18px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sr{from{opacity:.12;transform:translateY(48px) scale(.985)}}
+@supports (animation-timeline:view()){.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (max-width:860px){.navp{flex-wrap:wrap;border-radius:24px;padding:8px 10px 6px 18px}.navl{order:3;flex:1 1 100%;justify-content:flex-start}.undernav{padding-top:156px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.vn{transition:fill .25s,stroke .25s}
+.nd{display:flex;border:2px solid;border-radius:12px;overflow:hidden}
+</style>
+</helmet>
+<div data-theme="{{theme}}" class="root" style="min-height:1850px">
+<header style="position:sticky;top:0;z-index:50;padding:12px 16px 0;margin-bottom:-76px;pointer-events:none"><div class="navp"><a href="Main.dc.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);padding:10px 0;white-space:nowrap">DSA<span style="color:#f59e0b">Runway</span></a><nav class="navl" aria-label="Main"><a class="nl" href="Main.dc.html">Home</a><a class="nl" href="Dashboard.dc.html">Dashboard</a><a class="nl" href="Learn.dc.html">Learn</a><a class="nl on" href="Visualizer.dc.html">Visualizer</a><a class="nl" href="Topics.dc.html">Topics</a><a class="nl" href="Sheets.dc.html">Sheets</a></nav><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button onClick="{{toggleTheme}}" aria-label="Switch between day and night theme" title="Switch theme" style="width:42px;height:42px;flex:none;border:1px solid var(--glassb);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{themeIcon}}"/></svg></button><a href="Profile.dc.html" aria-label="Profile settings" class="m" style="width:44px;height:44px;border-radius:50%;background:var(--amb);color:#131517;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">DL</a></div></div></header><section data-theme="dark" style="position:relative;background:#08090b;overflow:hidden;border-bottom:1px solid #23272c"><img src="/_blob/9cd32739925d3bf12ed7ddd97eb294b1" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:.8"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#0a0b0d 0%,rgba(10,11,13,.84) 42%,rgba(10,11,13,.25) 100%),linear-gradient(0deg,#0a0b0d 0%,rgba(10,11,13,0) 45%)"></div><div class="wrap undernav in" style="position:relative;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between"><div style="min-width:0"><nav aria-label="Breadcrumb" class="m mut" style="font-size:13px;margin-bottom:14px"><a href="Main.dc.html" style="text-decoration:underline">Home</a> <span aria-hidden="true">/</span> <span style="color:#f7b23b">Visualizer</span></nav><h1 class="d" style="font-size:clamp(38px,4.8vw,68px)">DSA visualizer</h1><p class="mut" style="margin:14px 0 0;font-size:18px;max-width:62ch">Watch algorithms run step-by-step. Play it, or press Step and predict the next move.</p></div><span class="sign">Interactive</span></div></section>
+<main class="wrap" style="padding-top:36px;padding-bottom:80px;display:flex;flex-direction:column;gap:24px">
+
+<div class="in" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;animation-delay:.08s">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}" style="text-align:left;padding:16px 18px;border-radius:12px;border:1px solid var(--bd2);background:{{t.bg}};color:{{t.fg}}"><span class="d" style="font-size:24px;display:block">{{t.n}}</span><span style="display:block;font-size:14px;margin-top:6px;opacity:.8">{{t.p}}</span></button></sc-for>
+</div>
+
+<section class="in" style="border:1px solid var(--bd2);border-radius:16px;overflow:hidden;animation-delay:.16s">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--sf);border-bottom:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><div style="display:flex"><sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button class="seg" onClick="{{m.pick}}" style="background:{{m.bg}};color:{{m.fg}}">{{m.n}}</button></sc-for></div>
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px;align-items:center"><label for="nv" class="lab">Value</label><input id="nv" class="inp m" type="number" value="{{nv}}" onChange="{{onNv}}" onKeyDown="{{nvKey}}" style="width:90px;min-height:40px"><button class="alt sm" onClick="{{addNode}}">+ Add node</button></div></sc-if>
+<sc-if value="{{isSort}}" hint-placeholder-val="{{true}}"><button class="alt sm" onClick="{{shuffle}}">Randomize</button></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="alt sm" onClick="{{reset}}">Reset</button><button class="alt sm" onClick="{{stepOnce}}">Step</button><button class="go sm" onClick="{{run}}">▶ {{runLabel}}</button></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;background:#15171a" data-theme="dark">
+<div style="flex:999 1 580px;min-width:0;min-height:400px;display:flex;flex-direction:column;justify-content:center;padding:34px 22px;overflow-x:auto">
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+<div class="m" style="display:flex;align-items:flex-start;gap:10px;min-width:max-content;margin:0 auto"><span class="sign" style="margin-top:14px">Head</span><span style="margin-top:14px;font-size:20px">→</span>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="5"><div style="display:flex;align-items:flex-start;gap:10px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="nd mv" style="border-color:{{n.bd}};transform:{{n.tf}}"><div style="width:58px;height:54px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;background:{{n.bg}};color:{{n.fg}}">{{n.v}}</div><div style="width:28px;height:54px;border-left:2px solid {{n.bd}};display:flex;align-items:center;justify-content:center"><i style="width:8px;height:8px;border-radius:50%;background:{{n.bd}}"></i></div></div><span class="mut" style="font-size:11px">[{{n.i}}]</span><button onClick="{{n.del}}" aria-label="{{n.dl}}" style="min-width:44px;min-height:32px;border:1px solid #474c53;background:transparent;border-radius:12px;font-size:11px;color:#a2a8a1">delete</button></div><span style="margin-top:14px;font-size:20px;color:{{n.ac}}">→</span></div></sc-for>
+<span class="mut" style="margin-top:16px">null</span></div>
+</sc-if>
+<sc-if value="{{isSvg}}" hint-placeholder-val="{{false}}">
+<svg role="img" aria-label="{{svgLabel}}" viewBox="0 0 660 330" style="width:100%;max-width:720px;height:auto;margin:0 auto;display:block">
+<sc-for list="{{edges}}" as="e" hint-placeholder-count="6"><line x1="{{e.x1}}" y1="{{e.y1}}" x2="{{e.x2}}" y2="{{e.y2}}" class="vn" style="stroke:{{e.c}};stroke-width:{{e.w}}px"/></sc-for>
+<sc-for list="{{gnodes}}" as="n" hint-placeholder-count="7"><g><circle cx="{{n.x}}" cy="{{n.y}}" r="26" stroke-width="3" class="vn" style="fill:{{n.f}};stroke:{{n.s}}"/><text x="{{n.x}}" y="{{n.ty}}" text-anchor="middle" font-size="16" font-weight="600" font-family="IBM Plex Mono, monospace" style="fill:{{n.tc}}">{{n.l}}</text></g></sc-for>
+</svg>
+</sc-if>
+<sc-if value="{{isSort}}" hint-placeholder-val="{{true}}">
+<div style="position:relative;height:300px;width:100%;max-width:640px;margin:0 auto;border-bottom:2px solid #eef0ea">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="8"><div class="mv" style="position:absolute;bottom:0;left:{{b.l}}%;width:{{b.w}}%;height:{{b.h}}%;padding:0 5px"><div class="mv" style="height:100%;background:{{b.bg}};border-radius:6px 2px 0 0"></div><span class="m" style="position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:14px;color:{{b.tc}}">{{b.v}}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+<aside style="flex:1 1 320px;min-width:0;border-left:1px solid #30343a;padding:18px 0;display:flex;flex-direction:column;gap:16px">
+<div><div class="lab" style="padding:0 18px 8px">What the code is doing</div><sc-for list="{{code}}" as="l" hint-placeholder-count="5"><div class="m" style="padding:3px 18px;font-size:14px;white-space:pre;background:{{l.bg}};color:{{l.fg}}">{{l.t}}</div></sc-for></div>
+<div style="padding:0 18px"><div class="lab">{{dsLabel}}</div><div class="m" style="margin-top:6px;font-size:15px;min-height:24px">{{dsText}}</div></div>
+<div style="padding:0 18px"><div class="lab">Now</div><div class="m" style="margin-top:6px;font-size:15px;min-height:48px"><span style="color:#f59e0b">▸</span> {{msg}}</div></div>
+<div style="padding:0 18px"><div class="lab">{{orderLabel}}</div><div class="m" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:30px"><sc-for list="{{order}}" as="o" hint-placeholder-count="3"><span class="in" style="min-width:30px;padding:3px 8px;text-align:center;border-radius:6px;background:#45d18f;color:#131517;font-weight:600">{{o}}</span></sc-for></div></div>
+</aside>
+</div>
+<div class="m" style="display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 16px;background:var(--sf);border-top:1px solid var(--hair);font-size:13px"><span><i style="display:inline-block;width:12px;height:12px;background:var(--amb);margin-right:6px;vertical-align:-1px"></i>Current / comparing</span><span><i style="display:inline-block;width:12px;height:12px;background:#45d18f;border-radius:50%;margin-right:6px;vertical-align:-1px"></i>Visited / sorted</span><span class="mut">{{note}}</span></div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 32px">
+<div class="rule" style="padding:14px 0 20px"><h3 class="d" style="font-size:22px">Linked list</h3><div class="m mut" style="font-size:14px;margin-top:8px">Insert Head: O(1)<br>Insert Tail: O(n)<br>Delete: O(n)<br>Access: O(n)</div></div>
+<div class="rule" style="padding:14px 0 20px"><h3 class="d" style="font-size:22px">Graph (BFS)</h3><div class="m mut" style="font-size:14px;margin-top:8px">Time: O(V + E)<br>Space: O(V)<br>Uses: Queue<br>Finds: Shortest path</div></div>
+<div class="rule" style="padding:14px 0 20px"><h3 class="d" style="font-size:22px">Binary tree</h3><div class="m mut" style="font-size:14px;margin-top:8px">Insert: O(log n)<br>Search: O(log n)<br>Inorder = sorted<br>Height: O(log n)</div></div>
+<div class="rule" style="padding:14px 0 20px"><h3 class="d" style="font-size:22px">Bubble sort</h3><div class="m mut" style="font-size:14px;margin-top:8px">Best: O(n)<br>Avg: O(n²)<br>Worst: O(n²)<br>Space: O(1) in-place</div></div>
+</div>
+</main><footer style="background:#0c0d0f;color:#d8dbd4;border-top:1px solid #23272c;overflow:hidden" data-theme="dark">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:32px;padding-top:56px;padding-bottom:36px">
+<div><a href="Main.dc.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:#f2f3ee">DSA<span style="color:#f59e0b">Runway</span></a><p class="mut" style="font-size:14px;margin:12px 0 0">Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.</p></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Learn</div><a style="padding:8px 0" href="Learn.dc.html">AI Tutor Session</a><a style="padding:8px 0" href="Visualizer.dc.html">Algorithm Visualizer</a><a style="padding:8px 0" href="Topics.dc.html">DSA Topics</a><a style="padding:8px 0" href="Sheets.dc.html">DSA Sheets</a><a style="padding:8px 0" href="Dashboard.dc.html">Progress Dashboard</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">DSARunway</div><a style="padding:8px 0" href="Main.dc.html">Home</a><a style="padding:8px 0" href="Auth.dc.html">Learner Login</a><a style="padding:8px 0" href="Auth.dc.html">Create Account</a><a style="padding:8px 0" href="Profile.dc.html">My Profile</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Follow</div><a style="padding:8px 0" href="#">YouTube</a><a style="padding:8px 0" href="#">Twitter</a><a style="padding:8px 0" href="#">Instagram</a><a style="padding:8px 0" href="#">LinkedIn</a></div>
+</div>
+<div class="wrap m mut" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:12.5px;padding-top:18px;padding-bottom:8px;border-top:1px solid #23272c"><span>© 2025–26 DSARunway. A capstone project at Thapar Institute of Engineering &amp; Technology, TIET–UQ Centre of Excellence in Data Science and AI.</span><span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi</span></div>
+<div aria-hidden="true" style="font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(72px,17vw,260px);line-height:.86;text-align:center;white-space:nowrap;margin-bottom:-.14em;color:#17191c">DSA<span style="color:#2b2110">Runway</span></div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1850}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = Object.assign({ theme: null }, { tab: 'sort', mode: 0, step: -1, frames: null, nv: '42', nid: 5, arr: [64, 34, 25, 12, 22, 11, 90, 45].map(function (v, i) { return { id: i, v: v }; }), list: [12, 8, 23, 5, 17].map(function (v, i) { return { id: i, v: v }; }) }); }
+themeInit() { var t = 'dark'; try { t = localStorage.getItem('dsr-theme-v3') || 'dark'; } catch (e) {} return t; }
+renderVals() {
+var me = this, v = this.vals(), th = this.state.theme || this.themeInit();
+v.theme = th; v.themeIcon = th === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19' : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+v.toggleTheme = function () { var n = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('dsr-theme-v3', n); } catch (e) {} me.setState({ theme: n }); };
+return v;
+}
+componentWillUnmount() { clearInterval(this.tm); }
+stop() { clearInterval(this.tm); this.tm = null; }
+build() {
+var s = this.state, f = [], i, j;
+if (s.tab === 'list') {
+s.list.forEach(function (n, k) { f.push({ cur: k, line: 2, msg: 'visit node [' + k + '] with value ' + n.v }); f.push({ cur: k, line: 3, msg: 'follow next from [' + k + ']' }); });
+f.push({ cur: s.list.length, line: 1, msg: 'node is null, the traversal is done' });
+} else if (s.tab === 'graph') {
+var adj = { A: ['B', 'C'], B: ['A', 'D', 'E'], C: ['A', 'F', 'G'], D: ['B', 'E'], E: ['B', 'D'], F: ['C'], G: ['C'] }, seen = { A: 1 }, ds = ['A'], vis = [];
+f.push({ cur: null, vis: [], ds: ['A'], line: 0, msg: 'start with A in the ' + (s.mode ? 'stack' : 'queue') });
+while (ds.length) {
+var node = s.mode ? ds.pop() : ds.shift();
+if (s.mode && vis.indexOf(node) >= 0) continue;
+vis.push(node);
+var nb = adj[node].filter(function (x) { return s.mode ? vis.indexOf(x) < 0 : !seen[x]; });
+if (s.mode) nb.slice().reverse().forEach(function (x) { ds.push(x); }); else nb.forEach(function (x) { seen[x] = 1; ds.push(x); });
+var show = s.mode ? ds.filter(function (x, k) { return vis.indexOf(x) < 0 && ds.lastIndexOf(x) === k; }) : ds.slice();
+f.push({ cur: node, vis: vis.slice(), ds: show, line: 3, msg: 'visit ' + node + (nb.length ? ', then add ' + nb.join(', ') : ', nothing new to add') });
+}
+f.push({ cur: null, vis: vis.slice(), ds: [], line: 1, msg: (s.mode ? 'stack' : 'queue') + ' is empty, every node is visited' });
+} else if (s.tab === 'tree') {
+var T = [[20, 30, 40, 50, 60, 70, 80], [50, 30, 20, 40, 70, 60, 80], [20, 40, 30, 60, 80, 70, 50]][s.mode];
+T.forEach(function (v, k) { f.push({ cur: v, vis: T.slice(0, k + 1), line: [1, 0, 2][s.mode], msg: 'print ' + v }); });
+f.push({ cur: null, vis: T.slice(), line: -1, msg: s.mode === 0 ? 'inorder on a BST comes out sorted' : 'traversal complete' });
+} else {
+var a = s.arr.slice(), n = a.length, done = [];
+var push = function (x, y, line, msg) { f.push({ o: a.map(function (e) { return e.id; }), x: x, y: y, d: done.slice(), line: line, msg: msg }); };
+var sw = function (p, q) { var t = a[p]; a[p] = a[q]; a[q] = t; };
+if (s.mode === 0) { for (i = 0; i < n - 1; i++) { for (j = 0; j < n - 1 - i; j++) { push(j, j + 1, 2, 'compare ' + a[j].v + ' and ' + a[j + 1].v); if (a[j].v > a[j + 1].v) { sw(j, j + 1); push(j, j + 1, 3, 'swap, ' + a[j + 1].v + ' moves right'); } } done.push(a[n - 1 - i].id); } }
+else if (s.mode === 1) { for (i = 0; i < n - 1; i++) { var m = i; for (j = i + 1; j < n; j++) { push(m, j, 3, 'is ' + a[j].v + ' smaller than ' + a[m].v + '?'); if (a[j].v < a[m].v) m = j; } if (m !== i) { sw(i, m); push(i, m, 4, 'put the minimum ' + a[i].v + ' at index ' + i); } done.push(a[i].id); } }
+else { for (i = 1; i < n; i++) { j = i; while (j > 0) { push(j - 1, j, 2, 'compare ' + a[j - 1].v + ' and ' + a[j].v); if (a[j - 1].v > a[j].v) { sw(j - 1, j); push(j - 1, j, 3, 'shift ' + a[j].v + ' right'); j--; } else break; } } }
+done = a.map(function (e) { return e.id; }); push(-1, -1, -1, 'sorted');
+}
+return f;
+}
+play() { var self = this, s = this.state, f = this.build(); this.stop(); this.setState({ frames: f, step: 0 }); this.tm = setInterval(function () { var n = self.state.step + 1; if (n >= f.length - 1) self.stop(); self.setState({ step: Math.min(n, f.length - 1) }); }, s.tab === 'sort' ? 430 : 750); }
+vals() {
+var self = this, s = this.state, tab = s.tab, fr = s.frames && s.step >= 0 ? s.frames[s.step] : null;
+var clear = function (o) { self.stop(); self.setState(Object.assign({ step: -1, frames: null }, o)); };
+var MODES = { list: ['Traverse'], graph: ['BFS', 'DFS'], tree: ['Inorder', 'Preorder', 'Postorder'], sort: ['Bubble', 'Selection', 'Insertion'] };
+var CODE = {
+list: ['node = head', 'while node:', '    visit(node)', '    node = node.next'],
+graph: s.mode ? ['stack = [start]', 'while stack:', '    node = stack.pop()', '    visit(node)', '    stack += unvisited neighbours'] : ['queue = [start]', 'while queue:', '    node = queue.pop(0)', '    visit(node)', '    queue += unvisited neighbours'],
+tree: [['traverse(node.left)', 'print(node.val)', 'traverse(node.right)'], ['print(node.val)', 'traverse(node.left)', 'traverse(node.right)'], ['traverse(node.left)', 'traverse(node.right)', 'print(node.val)']][s.mode] || [],
+sort: [['for i in range(n - 1):', '    for j in range(n - 1 - i):', '        if a[j] > a[j + 1]:', '            swap(a[j], a[j + 1])'], ['for i in range(n - 1):', '    m = i', '    for j in range(i + 1, n):', '        if a[j] < a[m]: m = j', '    swap(a[i], a[m])'], ['for i in range(1, n):', '    j = i', '    while j > 0 and a[j - 1] > a[j]:', '        swap(a[j - 1], a[j])', '        j -= 1']][s.mode] || []
+}[tab];
+if (tab === 'tree') CODE = [['traverse(node.left)', 'print(node.val)', 'traverse(node.right)'], ['print(node.val)', 'traverse(node.left)', 'traverse(node.right)'], ['traverse(node.left)', 'traverse(node.right)', 'print(node.val)']][s.mode];
+if (tab === 'tree' && fr && fr.line >= 0) fr = Object.assign({}, fr, { line: CODE.indexOf('print(node.val)') });
+var nodes = [], gnodes = [], edges = [], bars = [], order = [], dsLabel = 'State', dsText = '—', note = '';
+if (tab === 'list') {
+var cur = fr ? fr.cur : -1;
+nodes = s.list.map(function (n, i) { var on = i === cur, seen = cur > i; return { v: n.v, i: i, bd: on ? '#f59e0b' : seen ? '#45d18f' : '#eef0ea', bg: on ? '#f59e0b' : '#15171a', fg: on ? '#131517' : '#eef0ea', tf: on ? 'translateY(-8px)' : 'none', ac: seen ? '#45d18f' : '#a2a8a1', dl: 'Delete node ' + n.v, del: function () { clear({ list: s.list.filter(function (x) { return x.id !== n.id; }) }); } }; });
+order = s.list.slice(0, Math.max(0, Math.min(cur + (fr ? 1 : 0), s.list.length))).map(function (n) { return n.v; });
+dsLabel = 'Pointer'; dsText = !fr ? 'node = head' : cur >= s.list.length ? 'node = null' : 'node → [' + cur + ']'; note = 'Traversal: O(n) time · O(1) space';
+}
+if (tab === 'graph' || tab === 'tree') {
+var pos = tab === 'graph' ? { A: [330, 44], B: [190, 150], C: [470, 150], D: [110, 276], E: [270, 276], F: [400, 276], G: [550, 276] } : { 50: [330, 44], 30: [190, 150], 70: [470, 150], 20: [110, 276], 40: [270, 276], 60: [400, 276], 80: [550, 276] };
+var el = tab === 'graph' ? [['A','B'],['A','C'],['B','D'],['B','E'],['C','F'],['C','G'],['D','E']] : [[50,30],[50,70],[30,20],[30,40],[70,60],[70,80]];
+var vis = fr ? fr.vis : [], has = function (k) { return vis.indexOf(k) >= 0; };
+edges = el.map(function (e) { var hot = has(e[0]) && has(e[1]); return { x1: pos[e[0]][0], y1: pos[e[0]][1], x2: pos[e[1]][0], y2: pos[e[1]][1], c: hot ? '#45d18f' : '#5d636a', w: hot ? 4 : 2 }; });
+gnodes = Object.keys(pos).map(function (k) { var key = tab === 'graph' ? k : +k, c = fr && fr.cur === key, sn = has(key) && !c, q = fr && fr.ds && fr.ds.indexOf(key) >= 0; return { l: k, x: pos[k][0], y: pos[k][1], ty: pos[k][1] + 6, f: c ? '#f59e0b' : sn ? '#45d18f' : '#15171a', s: c ? '#f59e0b' : sn ? '#45d18f' : q ? '#86a8ff' : '#eef0ea', tc: c || sn ? '#131517' : '#eef0ea' }; });
+order = vis.slice();
+if (tab === 'graph') { dsLabel = s.mode ? 'Stack (top on the right)' : 'Queue (front on the left)'; dsText = fr ? (fr.ds.length ? fr.ds.join('  ') : 'empty') : 'A'; note = 'Blue ring = waiting in the ' + (s.mode ? 'stack' : 'queue') + ' · O(V + E) time · O(V) space'; }
+else { dsLabel = 'Rule'; dsText = ['Left → Root → Right', 'Root → Left → Right', 'Left → Right → Root'][s.mode]; note = 'Every node is printed once: O(n)'; }
+}
+if (tab === 'sort') {
+var o = fr ? fr.o : s.arr.map(function (e) { return e.id; }), mx = Math.max.apply(null, s.arr.map(function (e) { return e.v; })), n = s.arr.length, cmps = 0;
+if (s.frames && s.step >= 0) for (var q2 = 0; q2 <= s.step; q2++) if (s.frames[q2].line === (s.mode === 1 ? 3 : 2)) cmps++;
+bars = s.arr.map(function (e) { var p = o.indexOf(e.id), c = fr && (p === fr.x || p === fr.y), dn = fr && fr.d.indexOf(e.id) >= 0; return { v: e.v, l: (p * 100 / n).toFixed(2), w: (100 / n).toFixed(2), h: Math.round(e.v / mx * 90), bg: c ? '#f59e0b' : dn ? '#45d18f' : '#eef0ea', tc: c ? '#f59e0b' : '#eef0ea' }; });
+dsLabel = 'Comparisons'; dsText = String(cmps); note = s.mode === 2 ? 'O(n²) worst · O(n) best' : 'O(n²) time · O(1) space';
+}
+return {
+tabs: [['list','Linked list','Node traversal & pointer manipulation'],['graph','Graph','BFS / DFS traversal'],['tree','Binary tree','Inorder / Preorder / Postorder'],['sort','Sorting','Bubble / Selection / Insertion']].map(function (t) { var on = t[0] === tab; return { n: t[1], p: t[2], bg: on ? '#131517' : 'var(--sf)', fg: on ? '#f59e0b' : 'var(--ink)', pick: function () { clear({ tab: t[0], mode: 0 }); } }; }),
+modes: MODES[tab].map(function (n, i) { var on = i === s.mode; return { n: n, bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--ink)', pick: function () { clear({ mode: i }); } }; }),
+code: CODE.map(function (t, i) { var on = fr && fr.line === i; return { t: t, bg: on ? '#f59e0b' : 'transparent', fg: on ? '#131517' : '#d8dbd4' }; }),
+nodes: nodes, gnodes: gnodes, edges: edges, bars: bars, order: order, dsLabel: dsLabel, dsText: dsText, note: note,
+msg: fr ? fr.msg : 'Press Run, or Step to go one move at a time.', orderLabel: tab === 'sort' ? 'Status' : 'Visit order',
+isList: tab === 'list', isSvg: tab === 'graph' || tab === 'tree', isSort: tab === 'sort',
+svgLabel: tab === 'graph' ? 'Graph with nodes A to G' : 'Binary search tree rooted at 50',
+runLabel: tab === 'sort' ? 'Sort' : tab === 'graph' ? 'Run ' + MODES.graph[s.mode] : 'Traverse',
+run: function () { self.play(); }, reset: function () { clear({}); },
+stepOnce: function () { self.stop(); var f = s.frames || self.build(); self.setState({ frames: f, step: Math.min(s.step + 1, f.length - 1) }); },
+shuffle: function () { var a = []; for (var i = 0; i < 8; i++) a.push({ id: i, v: 10 + Math.floor(Math.random() * 90) }); clear({ arr: a }); },
+nv: s.nv, onNv: function (e) { self.setState({ nv: e.target.value }); },
+addNode: function () { var v = parseInt(s.nv, 10); if (isNaN(v)) return; clear({ list: s.list.concat([{ id: s.nid, v: v }]), nid: s.nid + 1, nv: '' }); },
+nvKey: function (e) { if (e.key === 'Enter') { var v = parseInt(s.nv, 10); if (!isNaN(v)) clear({ list: s.list.concat([{ id: s.nid, v: v }]), nid: s.nid + 1, nv: '' }); } }
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 "use client";
 
-// Browser speech-to-text (SpeechRecognition / webkitSpeechRecognition) for dictating into the chat input.
+// Browser speech for the tutor: speech-to-text (SpeechRecognition / webkitSpeechRecognition) for
+// dictating into the chat input, and text-to-speech (speechSynthesis) for reading a reply aloud.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type RecResult = { isFinal: boolean; 0: { transcript: string } };
@@ -57,4 +58,30 @@ export function useSpeech(onText: (text: string) => void) {
   };
 
   return { supported, listening, error, toggle };
+}
+
+const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
+
+/** Markdown markers are not read out. */
+const plain = (text: string) => text.replace(/```\w*/g, "").replace(/\*\*|`/g, "").replace(/^- /gm, "");
+
+/** Read one message aloud at a time; `toggle` on the message being read stops it. */
+export function useSpeak() {
+  const supported = useSyncExternalStore(noopSubscribe, canSpeak, () => false);
+  const [speakingId, setSpeakingId] = useState<number | null>(null);
+  useEffect(() => () => { if (canSpeak()) window.speechSynthesis.cancel(); }, []);
+
+  const toggle = (id: number, text: string) => {
+    if (!canSpeak()) return;
+    window.speechSynthesis.cancel();
+    if (speakingId === id) { setSpeakingId(null); return; }
+    const u = new SpeechSynthesisUtterance(plain(text));
+    u.lang = navigator.language || "en-US";
+    // cancel() above ends the previous utterance asynchronously; only clear our own id
+    u.onend = u.onerror = () => setSpeakingId(cur => (cur === id ? null : cur));
+    setSpeakingId(id);
+    window.speechSynthesis.speak(u);
+  };
+
+  return { supported, speakingId, toggle };
 }

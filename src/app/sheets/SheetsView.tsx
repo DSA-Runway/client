@@ -2,21 +2,16 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 import { loadDsr, REWARD_TIERS } from "@/lib/dsr";
 import type { SubtopicDifficulty } from "@/lib/subtopics";
-import "./sheets.css";
 
 export type SheetRow = { id: string; title: string; topic: string; difficulty: SubtopicDifficulty; hasLesson: boolean };
 
 const DONE_KEY = "sheet-core-done-v1";
 const DONE_EVENT = "sheet-core-change";
 
-const DC: Record<SubtopicDifficulty, [string, string]> = {
-  Easy: ["var(--gr)", "var(--tgr)"],
-  Medium: ["var(--gt)", "var(--tgold)"],
-  Hard: ["var(--rd)", "var(--tpk)"],
-};
+const PIP: Record<SubtopicDifficulty, string> = { Easy: "pE", Medium: "pM", Hard: "pH" };
 
 // ─── localStorage-backed stores (server snapshot = empty) ────────────────────
 function subscribe(cb: () => void) {
@@ -27,18 +22,26 @@ function subscribe(cb: () => void) {
     window.removeEventListener(DONE_EVENT, cb);
   };
 }
-const readDone = () => { try { return localStorage.getItem(DONE_KEY) ?? ""; } catch { return ""; } };
+
+// The last list storage refused to take (private mode, quota): ticks still work for the visit.
+let unsaved: string | null = null;
+const readDone = () => {
+  if (unsaved !== null) return unsaved;
+  try { return localStorage.getItem(DONE_KEY) ?? ""; } catch { return ""; }
+};
 const readPoints = () => loadDsr().points;
 
 function writeDone(ids: string[]) {
-  try { localStorage.setItem(DONE_KEY, JSON.stringify(ids)); } catch {}
+  const raw = JSON.stringify(ids);
+  try { localStorage.setItem(DONE_KEY, raw); unsaved = null; } catch { unsaved = raw; }
   window.dispatchEvent(new Event(DONE_EVENT));
 }
 
 // Sheets that unlock with DSR (the badge tier is not a sheet).
 const LOCKED = REWARD_TIERS.filter(t => t.icon !== "medal");
 
-type Filter = "All" | SubtopicDifficulty;
+const FILTERS = ["All", "Easy", "Medium", "Hard"] as const;
+type Filter = (typeof FILTERS)[number];
 
 export default function SheetsView({ rows }: { rows: SheetRow[] }) {
   const [sheet, setSheet] = useState<"core" | number>("core");
@@ -63,13 +66,12 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
   };
 
   const cards = [
-    { key: "core" as const, n: "DSARunway Core Sheet", p: "Must-do problems across the curriculum", tag: "FREE", w: pct, meta: `${solved} / ${rows.length} solved`, tc: "var(--gr)", tbg: "var(--tgr)", c: "#34c98a" },
+    { key: "core" as const, n: "DSARunway Core Sheet", p: "Must-do problems across the curriculum", tag: "Free", open: true, w: pct, meta: `${solved} / ${rows.length} solved` },
     ...LOCKED.map((t, i) => {
       const open = points >= t.at;
       return {
-        key: i, n: t.title, p: t.desc, tag: open ? "UNLOCKED" : "LOCKED",
+        key: i, n: t.title, p: t.desc, tag: open ? "Unlocked" : "Locked", open,
         w: Math.min(100, Math.round((points / t.at) * 100)), meta: `${Math.min(points, t.at)} / ${t.at} DSR`,
-        tc: open ? "var(--gr)" : "var(--gt)", tbg: open ? "var(--tgr)" : "var(--tgold)", c: open ? "#34c98a" : "#f59e0b",
       };
     }),
   ];
@@ -79,162 +81,117 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
   const visible = rows.filter(r => filter === "All" || r.difficulty === filter);
 
   return (
-    <PageShell className="pg-sheets">
-      <main className="wrap" style={{ paddingTop: 32, paddingBottom: 64, display: "flex", flexDirection: "column", gap: 24 }}>
-        <div data-reveal="up" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div className="eyebrow">Practice sheets</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
-            <h1 className="h tight" style={{ fontSize: "clamp(36px,4.6vw,60px)", fontWeight: 800, lineHeight: 1.02 }}>DSA <span className="grad">Sheets</span></h1>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <span className="badge count" style={{ background: "var(--well)", color: "var(--mut2)" }}>{cards.length} sheets</span>
-              <span className="badge count" style={{ background: "var(--tgr)", color: "var(--gr)" }}>{solved} / {rows.length} solved</span>
-              <span className="badge count" style={{ background: "var(--tgold)", color: "var(--gt)" }}>{points} DSR</span>
-            </div>
+    <>
+      <PageHeader
+        crumbs={[{ label: "Home", href: "/" }, { label: "Sheets" }]}
+        title="DSA sheets"
+        sub="Problem lists you tick off as you go. The core sheet is open to everyone; the rest unlock with DSR points."
+        actions={
+          <div className="sh-bal">
+            <div className="lab">Your balance</div>
+            <div className="d"><span className="count">{points}</span> DSR</div>
           </div>
-          <p className="mut" style={{ maxWidth: "64ch" }}>Curated problem lists you tick off as you go. The core sheet is open to everyone; the rest unlock with DSR points.</p>
-        </div>
+        }
+      />
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
-          <aside style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 12 }}>
-            <div className="grid-cards stagger" style={{ gridTemplateColumns: "1fr", gap: 12 }}>
-              {cards.map((h, i) => (
-                <button
-                  key={h.key}
-                  className="card card-col lift sheet-card"
-                  data-reveal="up"
-                  aria-pressed={sheet === h.key}
-                  onClick={() => setSheet(h.key)}
-                  style={{ padding: 16, textAlign: "left", borderColor: sheet === h.key ? "#f59e0b" : "var(--bd)", boxShadow: sheet === h.key ? "0 0 0 1px #f59e0b inset" : undefined }}
-                >
-                  <span style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", height: 24 }}>
-                    <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                      <span className="num">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="h tight" style={{ fontSize: 17, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.n}</span>
-                    </span>
-                    <span className="badge" style={{ background: h.tbg, color: h.tc }}>{h.tag}</span>
-                  </span>
-                  <span className="mut" style={{ display: "block", fontSize: 13, marginTop: 6, paddingLeft: "calc(2ch + 10px)" }}>{h.p}</span>
-                  <span className="push" style={{ display: "block", paddingTop: 14 }}>
-                    <span style={{ display: "block", height: 4, borderRadius: 2, background: "var(--line)", overflow: "hidden" }}>
-                      <span data-reveal="wipe" style={{ "--d": `${.2 + i * .08}s`, display: "block", height: "100%", width: `${h.w}%`, borderRadius: 2, background: h.c } as React.CSSProperties} />
-                    </span>
-                    <span className="mono mut count" style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 8 }}>
-                      <span>{h.meta}</span><span>{h.w}%</span>
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="card" data-reveal="up" style={{ "--d": ".32s", padding: 16, background: "var(--tgold)", borderColor: "var(--bgold)" } as React.CSSProperties}>
-              <div className="lbl" style={{ color: "var(--gt)" }}>Your balance</div>
-              <div className="h mono count" style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1, marginTop: 4 }}>{points} <span style={{ fontSize: 14, fontWeight: 600, color: "var(--mut)" }}>DSR</span></div>
-              <div className="mut" style={{ fontSize: 13, marginTop: 6 }}>Daily visit +1 · Solve a problem +10 · Watch a lesson +10</div>
-            </div>
+      <main id="main" className="wrap" style={{ paddingTop: 36, paddingBottom: 80 }}>
+        <div className="sh-cols">
+          <aside className="in sh-side" aria-label="Sheets" style={{ animationDelay: ".08s" }}>
+            {cards.map(h => (
+              <button key={h.key} type="button" className="sh-pick" aria-pressed={sheet === h.key} aria-controls="sheet-panel" onClick={() => setSheet(h.key)}>
+                <span className="sh-pick-top">
+                  <span className="sh-pick-n">{h.n}</span>
+                  <span className={`lab${h.open ? " sh-open-tag" : ""}`}>{h.tag}</span>
+                </span>
+                <span className="mut sh-pick-p">{h.p}</span>
+                <span className="dash"><i style={{ width: `${h.w}%` }} /></span>
+                <span className="m mut count sh-pick-meta"><span>{h.meta}</span><span>{h.w}%</span></span>
+              </button>
+            ))}
+            <p className="mut sh-rules">Daily visit +1 · Solve a problem +10 · Watch a lesson +10</p>
           </aside>
 
-          <section className="card" data-reveal="up" style={{ "--d": ".12s", flex: "999 1 620px", padding: 0, overflow: "hidden" } as React.CSSProperties}>
+          <section id="sheet-panel" className="in sh-main" aria-labelledby="sheet-title" style={{ animationDelay: ".16s" }}>
             {sheet === "core" ? (
               <>
-                <div style={{ padding: "16px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--bd)" }}>
+                <div className="rule sh-head">
                   <div style={{ minWidth: 0 }}>
-                    <h2 className="h tight" style={{ fontSize: 22, fontWeight: 700 }}>DSARunway Core Sheet</h2>
-                    <div className="mono mut count" style={{ fontSize: 12, marginTop: 2 }}>{solved} / {rows.length} solved · {visible.length} shown · sample rows from the curriculum</div>
+                    <h2 className="d" id="sheet-title">DSARunway core sheet</h2>
+                    <p className="m mut count" role="status" aria-live="polite">{solved} / {rows.length} solved · {visible.length} shown · sample rows from the curriculum</p>
                   </div>
-                  <div role="group" aria-label="Filter by level" style={{ display: "flex", gap: 4, flexWrap: "nowrap", flex: "none" }}>
-                    {(["All", "Easy", "Medium", "Hard"] as Filter[]).map(n => {
-                      const on = n === filter;
-                      const c = n === "All" ? rows.length : rows.filter(r => r.difficulty === n).length;
-                      return (
-                        <button key={n} className={`ctl${on ? " on" : ""}`} aria-pressed={on} onClick={() => setFilter(n)}>
-                          {n} <span className="count" style={{ opacity: .65, fontSize: 11 }}>{c}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="sh-filters" role="group" aria-label="Filter by level">
+                    {FILTERS.map(n => (
+                      <button key={n} type="button" className="seg" aria-pressed={n === filter} onClick={() => setFilter(n)}>
+                        {n} <span className="m sh-cnt">{n === "All" ? rows.length : rows.filter(r => r.difficulty === n).length}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
-                <div role="progressbar" aria-label="Sheet progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 4, background: "var(--line)", overflow: "hidden" }}>
-                  <div className="sm" data-reveal="wipe" style={{ "--d": ".4s", height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#f59e0b,#34c98a)" } as React.CSSProperties} />
+                <div className="dash sh-bar" role="progressbar" aria-label="Sheet progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+                  <i style={{ width: `${pct}%` }} />
                 </div>
-                <div style={{ overflowX: "auto" }}>
-                  <table className="table sheet-table" style={{ minWidth: 680, fontSize: 14 }}>
+                {/* Focusable so the keyboard can scroll the table sideways on a phone */}
+                <div className="tb-scroll sh-scroll" role="region" aria-label="Core sheet problems" tabIndex={0}>
+                  <table className="tb sh-table">
                     <thead>
                       <tr>
-                        <th style={{ width: 48 }}>#</th>
-                        <th>Problem</th>
-                        <th>Topic</th>
-                        <th>Level</th>
-                        <th style={{ width: 72, textAlign: "center" }}>Done</th>
-                        <th style={{ textAlign: "right" }}>Open</th>
+                        <th scope="col" style={{ width: 60 }}>Done</th>
+                        <th scope="col">Problem</th>
+                        <th scope="col">Topic</th>
+                        <th scope="col">Level</th>
+                        <th scope="col" style={{ textAlign: "right" }}>Open</th>
                       </tr>
                     </thead>
-                    <tbody key={filter} className="stagger">
-                      {visible.map((r, i) => {
+                    <tbody>
+                      {visible.map(r => {
                         const on = done.has(r.id);
-                        const [dc, dbg] = DC[r.difficulty];
                         return (
-                          <tr key={r.id} data-reveal="fade" className="row-hover" style={{ background: on ? "var(--tgr)" : undefined }}>
-                            <td className="num">{String(i + 1).padStart(2, "0")}</td>
-                            <td style={{ fontWeight: 600, textDecoration: on ? "line-through" : "none", color: on ? "var(--mut)" : "var(--tx)", transition: "color .25s" }}>
-                              {r.hasLesson ? <Link href={`/lesson/${r.id}`} style={{ color: "inherit" }}>{r.title}</Link> : r.title}
+                          <tr key={r.id} data-done={on || undefined}>
+                            <td className="sh-td-chk">
+                              <label className="sh-chk">
+                                <input type="checkbox" checked={on} onChange={() => tick(r.id)} />
+                                <span className="sr-only">Mark {r.title} as done</span>
+                              </label>
                             </td>
-                            <td className="mut" style={{ whiteSpace: "nowrap" }}>{r.topic}</td>
-                            <td><span className="badge" style={{ background: dbg, color: dc }}>{r.difficulty}</span></td>
-                            <td style={{ textAlign: "center" }}>
-                              <button
-                                type="button"
-                                role="checkbox"
-                                aria-checked={on}
-                                aria-label={`Mark ${r.title} as done`}
-                                onClick={() => tick(r.id)}
-                                className="chk"
-                                data-on={on || undefined}
-                              >
-                                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                  {on && <path className="check-draw" d="M4 12.5l5 5L20 7" />}
-                                </svg>
-                              </button>
-                            </td>
-                            <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            <th scope="row" className="sh-title">
+                              {r.hasLesson ? <Link href={`/lesson/${r.id}`}>{r.title}</Link> : r.title}
+                            </th>
+                            <td className="mut">{r.topic}</td>
+                            <td className="lab" style={{ whiteSpace: "nowrap" }}><i className={`pip ${PIP[r.difficulty]}`} />{r.difficulty}</td>
+                            <td className="sh-open">
                               {r.hasLesson ? (
-                                <Link href={`/lesson/${r.id}`} className="ctl sm" style={{ color: "var(--gt)", marginRight: 6 }}>Lesson</Link>
+                                <Link href={`/lesson/${r.id}`} className="sh-lnk" aria-label={`Lesson: ${r.title}`}>Lesson</Link>
                               ) : (
-                                <span className="ctl sm" aria-disabled="true" title="Lesson not authored yet" style={{ color: "var(--faint)", borderStyle: "dashed", marginRight: 6 }}>Lesson</span>
+                                <span className="sh-lnk sh-off" title="Lesson not written yet">Lesson<span className="sr-only"> not written yet</span></span>
                               )}
-                              <Link href="/learn" className="ctl sm" style={{ color: "var(--tx)" }}>Solve</Link>
+                              <Link href="/learn" className="sh-lnk" aria-label={`Solve ${r.title}`}>Solve</Link>
                             </td>
                           </tr>
                         );
                       })}
                       {visible.length === 0 && (
-                        <tr><td colSpan={6} className="mut" style={{ textAlign: "center", padding: 32 }}>No {filter} problems in this sheet.</td></tr>
+                        <tr><td colSpan={5} className="mut" style={{ textAlign: "center", padding: 32 }}>No {filter} problems in this sheet.</td></tr>
                       )}
                     </tbody>
                   </table>
                 </div>
               </>
             ) : tier && (
-              <div key={String(sheet)} className="rise" style={{ padding: "56px 28px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-                <div style={{ width: 72, height: 72, borderRadius: 14, background: unlocked ? "var(--tgr)" : "var(--tgold)", border: `1px solid ${unlocked ? "var(--bgr)" : "var(--bgold)"}`, display: "flex", alignItems: "center", justifyContent: "center", animation: unlocked ? "none" : "pulse 2.6s infinite" }}>
-                  <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={unlocked ? "#34c98a" : "#f59e0b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path className="draw" pathLength="1" d={unlocked ? "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2" : "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"} />
-                  </svg>
-                </div>
-                <span className="badge" style={{ background: unlocked ? "var(--tgr)" : "var(--tgold)", color: unlocked ? "var(--gr)" : "var(--gt)" }}>{unlocked ? "Unlocked" : `Unlocks at ${tier.at} DSR`}</span>
-                <h2 className="h tight" style={{ fontSize: 28, fontWeight: 700 }}>{tier.title}</h2>
-                <p className="mut" style={{ margin: 0, maxWidth: "46ch" }}>{tier.desc}</p>
+              <div key={tier.title} className="tar in sh-lock" data-theme="dark">
+                <span className={`sign${unlocked ? " sh-ok" : ""}`}>{unlocked ? "Unlocked" : `Locked · unlocks at ${tier.at} DSR`}</span>
+                <h2 className="d" id="sheet-title">{tier.title}</h2>
+                <p className="mut">{tier.desc}</p>
                 {unlocked ? (
-                  <p className="mono" style={{ margin: 0, fontSize: 13, color: "var(--gr)" }}>Unlocked with {points} DSR. This sheet&apos;s problems aren&apos;t published yet.</p>
+                  <p className="m sh-ok-note">Unlocked with {points} DSR. This sheet&apos;s problems aren&apos;t published yet.</p>
                 ) : (
                   <>
-                    <div style={{ width: "100%", maxWidth: 420 }}>
-                      <div style={{ height: 6, borderRadius: 3, background: "var(--line)", overflow: "hidden" }}>
-                        <div data-reveal="wipe" style={{ height: "100%", width: `${Math.max(2, Math.round((points / tier.at) * 100))}%`, borderRadius: 3, background: "#f59e0b" }} />
+                    <div className="sh-lock-prog">
+                      <div className="dash" role="progressbar" aria-label={`DSR towards ${tier.title}`} aria-valuemin={0} aria-valuemax={tier.at} aria-valuenow={points}>
+                        <i style={{ width: `${Math.max(3, Math.round((points / tier.at) * 100))}%` }} />
                       </div>
-                      <div className="mono mut count" style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginTop: 8 }}>
-                        <span>{points} / {tier.at} DSR</span><span>{tier.at - points} to go</span>
-                      </div>
+                      <div className="m mut count">{points} / {tier.at} DSR · {tier.at - points} DSR to go</div>
                     </div>
-                    <Link className="btn" href="/learn">Earn DSR: solve today&apos;s problem</Link>
+                    <Link className="go" href="/learn">Earn DSR: solve today&apos;s problem <span aria-hidden="true">→</span></Link>
                   </>
                 )}
               </div>
@@ -242,6 +199,6 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
           </section>
         </div>
       </main>
-    </PageShell>
+    </>
   );
 }

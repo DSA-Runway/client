@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 /**
  * Adds `data-in` to every `[data-reveal]` element once it scrolls into view
  * (one-shot), including elements rendered later (lists that load, tabs that
- * open). Styles live in globals.css. Mount once per page tree; PageShell does.
+ * open). Styles live in globals.css. Mounted once, in the root layout.
  */
 export default function RevealObserver({ root }: { root?: React.RefObject<HTMLElement | null> } = {}) {
   const pathname = usePathname();
@@ -21,7 +21,9 @@ export default function RevealObserver({ root }: { root?: React.RefObject<HTMLEl
       for (const e of entries) {
         if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
       }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      // Threshold 0 on purpose: a ratio would never be reached by a block taller than
+      // the viewport (a long list on a phone), which would then stay hidden for good.
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
 
     // No layout reads here: IntersectionObserver reports already-visible targets
     // asynchronously, after the hidden state has painted, so the transition runs.
@@ -47,9 +49,4 @@ export default function RevealObserver({ root }: { root?: React.RefObject<HTMLEl
     return () => { io.disconnect(); mo.disconnect(); if (raf) cancelAnimationFrame(raf); };
   }, [pathname, root]);
   return null;
-}
-
-/** Marks an <img>/<video> as loaded so `.img-load` can fade it in. */
-export function onMediaLoad(e: React.SyntheticEvent<HTMLElement>) {
-  e.currentTarget.classList.add("img-in");
 }

@@ -1,0 +1,42 @@
+/* Profile (/profile), from Profile.dc.html. Every class here is prefixed .pf-
+   (.pf itself is the page's <main>). */
+
+.pf { max-width: 760px; padding-top: 36px; padding-bottom: 80px; }
+.pf-stack { display: flex; flex-direction: column; gap: 22px; }
+
+/* Identity card: a night surface in both themes */
+.pf-id { padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.pf-avatar { width: 76px; height: 76px; flex: none; border-radius: 12px; background: #f59e0b; color: #131517; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+.pf-who { flex: 1 1 220px; min-width: 0; }
+.pf-name { font-size: 34px; overflow-wrap: anywhere; }
+.pf-mail { font-size: 14px; margin-top: 6px; overflow-wrap: anywhere; }
+
+.pf-card { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.pf-h { margin: 0; font-weight: 400; }
+.pf-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.pf-help { font-size: 14px; margin-top: 6px; color: var(--mut); }
+.pf-locked { border-style: dashed; color: var(--mut); cursor: not-allowed; }
+.pf-locked:focus { border-color: var(--bd2); box-shadow: none; outline: 2px solid var(--blu); outline-offset: 3px; }
+
+.pf-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pf-save > .go { min-width: 164px; }
+/* The design's "saved" green, fixed in both themes so the dark label stays readable on it */
+.pf-saved, .pf-saved:hover { background: #45d18f; box-shadow: none; }
+.pf-status { font-size: 14px; min-height: 22px; color: var(--mut); }
+.pf-status.pf-bad { color: var(--red); font-weight: 600; }
+
+/* A setting: what it is on the left, its control on the right */
+.pf-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.pf-text { flex: 1 1 260px; min-width: 0; }
+.pf-text > .pf-help { margin-top: 2px; }
+.pf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-actions > .seg { margin-right: 0; }
+.pf-points { font-size: 34px; }
+.pf-acct { padding-top: 16px; }
+
+/* Session-ending actions are outlined in red, never a filled red button */
+.pf-danger, .pf-danger:hover { color: var(--red); border-color: var(--red); }
+.pf-danger:hover:not(:disabled) { background: var(--reds); }
+.pf-danger:disabled:hover { border-color: var(--red); }
+.pf-err { color: var(--red); font-size: 14px; font-weight: 600; margin-top: -10px; }
+.pf-err:empty { display: none; }

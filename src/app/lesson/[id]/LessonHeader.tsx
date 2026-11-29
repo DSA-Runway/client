@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 export const LESSON_DSR_EVENT = "lesson-dsr";
 export type LessonDsrDetail = { awarded: boolean };
 
-/** "Watch a lesson +10 DSR" — flips once the player reports the daily award. */
+/** "Watch a lesson +10 DSR": flips once the player reports the daily award. Green = done. */
 export function DsrPill() {
   const [state, setState] = useState<"idle" | "earned" | "already">("idle");
 
@@ -20,16 +20,16 @@ export function DsrPill() {
   const text = state === "earned" ? "+10 DSR earned" : state === "already" ? "Lesson DSR already earned today" : "Watch a lesson +10 DSR";
   return (
     <span
-      className="badge"
+      className="sign"
       aria-live="polite"
-      style={{ background: state === "earned" ? "var(--tgr)" : "var(--tgold)", color: state === "earned" ? "var(--gr)" : "var(--gt)" }}
+      style={state === "earned" ? { background: "var(--grns)", color: "var(--grn)", borderColor: "transparent" } : undefined}
     >
       {text}
     </span>
   );
 }
 
-/** Jump to another authored lesson by title (replaces the design's mock "generate" box). */
+/** Jump to another authored lesson by title. */
 export function LessonFinder({ options, currentId }: { options: { id: string; title: string }[]; currentId: string }) {
   const router = useRouter();
   const listId = useId();
@@ -49,23 +49,23 @@ export function LessonFinder({ options, currentId }: { options: { id: string; ti
   };
 
   return (
-    <div className="card" data-reveal="up" style={{ "--d": ".12s", padding: 16, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" } as React.CSSProperties}>
-      <label htmlFor="lesson-find" className="lbl" style={{ flex: "none" }}>Open another lesson</label>
+    <form className="box lp-gen" data-reveal onSubmit={e => { e.preventDefault(); open(); }}>
+      <label htmlFor="lesson-find" className="lab">Open another lesson</label>
       <input
         id="lesson-find"
         className="inp"
         list={listId}
         value={q}
         onChange={e => { setQ(e.target.value); setMiss(false); }}
-        onKeyDown={e => { if (e.key === "Enter") open(); }}
         placeholder={`Search ${options.length} authored lessons`}
-        style={{ flex: "1 1 280px" }}
+        aria-invalid={miss || undefined}
+        autoComplete="off"
       />
       <datalist id={listId}>
         {options.map(o => <option key={o.id} value={o.title} />)}
       </datalist>
-      <button className="btn" onClick={open}>Open lesson</button>
-      {miss && <div className="mono" role="status" style={{ flex: "1 1 100%", fontSize: 12, color: "var(--rd)" }}>No authored lesson matches “{q.trim()}”.</div>}
-    </div>
+      <button type="submit" className="alt">Open lesson</button>
+      {miss && <div className="lab lp-gen-wide" role="alert" style={{ color: "var(--red)" }}>No authored lesson matches “{q.trim()}”.</div>}
+    </form>
   );
 }

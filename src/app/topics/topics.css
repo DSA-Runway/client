@@ -1,54 +1,97 @@
-/* Topics-only styles. Every selector is scoped under .pg-topics. */
+/* Topics: a list grouped by gate. Every class is prefixed tp-. */
 
-/* Revealed cards still lift on hover (the reveal's `transform: none` would otherwise win). */
-.pg-topics .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
+/* ─── Header band: overall progress ─── */
+/* .band-actions shrink-wraps its content, so the width is stated outright (and capped to the phone's gutters) */
+.tp-prog { width: min(360px, calc(100vw - 48px)); }
+.tp-prog-l { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #d8dbd4; }
 
-/* ─── Topic card: header row / footer row pinned to one baseline ─── */
-.pg-topics .tp-card { padding: 18px; gap: 10px; }
-.pg-topics .tp-head {
-  display: flex; align-items: flex-start; gap: 10px; width: 100%;
-  background: none; border: 0; padding: 0; text-align: left; color: inherit;
-}
-.pg-topics .tp-title {
-  flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em;
-  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.pg-topics .tp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; font-size: 13px; }
-.pg-topics .tp-score { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 32px; }
-.pg-topics .tp-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.pg-topics .tp-bar > i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1s cubic-bezier(.2, .7, .2, 1) .25s; }
-.pg-topics [data-reveal][data-in] .tp-bar > i { width: var(--w); }
+.tp-main { display: flex; flex-direction: column; gap: 26px; }
 
-/* ─── Header progress ring: arc draws in once the card is revealed ─── */
-.pg-topics .tp-ring { stroke-dasharray: var(--p) 1; stroke-dashoffset: var(--p); transition: stroke-dashoffset 1.2s cubic-bezier(.2, .7, .2, 1) .2s; }
-.pg-topics [data-reveal][data-in] .tp-ring { stroke-dashoffset: 0; }
+/* ─── Search and filters ─── */
+.tp-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tp-search { flex: 1 1 260px; max-width: 380px; -webkit-appearance: none; appearance: none; }
+.tp-filters { display: flex; flex-wrap: wrap; row-gap: 6px; }
+.tp-filters .seg { min-height: 48px; }
+.tp-count { margin: 0 0 0 auto; }
 
-/* ─── Expanded card: three difficulty columns on one grid ─── */
-.pg-topics .tp-sub {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px;
-  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bd);
-}
-.pg-topics .tp-group { min-width: 0; }
-.pg-topics .tp-ghead {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  height: 32px; padding: 0 8px; border-bottom: 1px solid var(--line);
-  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-}
-.pg-topics .tp-row {
-  display: grid; grid-template-columns: 2ch 1fr 12px; align-items: center; gap: 12px;
-  min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--tx); font-size: 14px;
-}
-.pg-topics .tp-row.off { color: var(--mut2); }
-.pg-topics .tp-row > .tp-dot { width: 8px; height: 8px; border-radius: 50%; justify-self: center; background: var(--gr); box-shadow: 0 0 10px var(--gr); }
-.pg-topics .tp-list > [data-reveal] { --d: calc(var(--i, 0) * .03s); }
+.tp-empty { padding: 48px 24px; text-align: center; }
+.tp-empty p { margin: 0 0 14px; overflow-wrap: anywhere; }
 
-/* ─── Flat problems list (topics without subtopics yet) ─── */
-.pg-topics .tp-prob {
-  display: grid; grid-template-columns: 2ch 1fr 12px; align-items: center; gap: 12px;
-  min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--tx); font-size: 14px;
-}
+/* ─── Gate heading ─── */
+.tp-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 14px; margin-bottom: 6px; }
+.tp-gate .sign { font-size: 14px; }
+.tp-gate h2 { font-size: 30px; }
+.tp-gate-meta { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.tp-gate-meta .dash { width: 104px; flex: none; }
+.tp-wip { color: var(--ambt); }
 
-@media (prefers-reduced-motion: reduce) {
-  .pg-topics .tp-bar > i { width: var(--w); }
-  .pg-topics .tp-ring { stroke-dashoffset: 0; }
+/* ─── Topic row ─── */
+.tp-item { border-bottom: 1px solid var(--hair); transition: background-color .25s; }
+.tp-item[data-open] { background: var(--sf); }
+.tp-row { display: flex; align-items: center; gap: 6px 20px; padding: 6px 10px 6px 0; }
+.tp-h { flex: 1 1 260px; min-width: 0; margin: 0; font: inherit; }
+.tp-toggle {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px;
+  background: none; border: 0; padding: 0 0 0 10px; text-align: left;
+  font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--ink);
+}
+.tp-toggle:hover .tp-name, .tp-toggle:hover .tp-car { color: var(--ambt); }
+.tp-toggle:focus-visible { outline-offset: -2px; border-radius: 8px; }
+.tp-car { width: 14px; flex: none; }
+.tp-name { min-width: 0; transition: color .2s; }
+.tp-done { font-size: 12px; color: var(--grn); white-space: nowrap; }
+.tp-diff { flex: 0 0 120px; white-space: nowrap; }
+.tp-meta { flex: 0 0 216px; font-size: 13px; }
+.tp-score { flex: 0 0 150px; display: flex; align-items: center; gap: 10px; }
+.tp-score .dash { flex: 1; }
+.tp-score .m { font-size: 13px; }
+.tp-go { flex: none; }
+
+/* ─── Expanded: subtopics grouped Easy / Medium / Hard ─── */
+.tp-panel { padding: 8px 10px 22px 36px; }
+.tp-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px 32px; }
+.tp-groups > div { min-width: 0; max-width: 620px; }
+.tp-ghead { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--ink); font-weight: 400; }
+.tp-list { list-style: none; margin: 0; padding: 0; }
+.tp-sub { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--hair); line-height: 1.35; }
+.tp-off { color: var(--mut); }
+.tp-n { font-size: 12px; flex: none; }
+.tp-t { flex: 1; min-width: 0; }
+.tp-has, .tp-no { font-size: 11px; white-space: nowrap; flex: none; }
+.tp-has { color: var(--grn); }
+.tp-note { font-size: 13px; margin: 14px 0 0; }
+.tp-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.tp-note a:hover { color: var(--ambt); }
+
+/* ─── Closing call to action: ink on amber in both themes ─── */
+.tp-cta { background: var(--amb); color: var(--on-amb); border-radius: 16px; padding: 28px; display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center; }
+.tp-cta .d { font-size: 34px; }
+.tp-cta p { margin: 6px 0 0; }
+.tp-cta-go { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The glass fill of .alt is a night tint; on amber it would bury the label. */
+.tp-cta .alt { background: transparent; color: var(--on-amb); border-color: var(--on-amb); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tp-cta .alt:hover { background: rgba(19, 21, 23, .12); color: var(--on-amb); border-color: var(--on-amb); }
+.tp-cta .go { background: var(--on-amb); color: var(--amb); }
+.tp-cta .go:hover { color: var(--amb); box-shadow: 0 14px 34px -12px rgba(19, 21, 23, .8); }
+.tp-cta ::selection { background: var(--on-amb); color: var(--amb); }
+.tp-cta :focus-visible { outline-color: var(--on-amb); }
+
+/* Below this width the five columns no longer fit on one line: name and action
+   on the first line, the facts under the name. */
+@media (max-width: 980px) {
+  .tp-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 0 18px; padding: 6px 10px 12px 0; }
+  .tp-h { grid-column: 1 / 4; grid-row: 1; }
+  .tp-go { grid-column: 4; grid-row: 1; }
+  .tp-diff { grid-column: 1; grid-row: 2; padding-left: 36px; }
+  .tp-meta { grid-column: 2; grid-row: 2; }
+  .tp-score { grid-column: 3 / 5; grid-row: 2; width: min(200px, 100%); }
+}
+@media (max-width: 560px) {
+  .tp-meta { grid-column: 2 / 5; }
+  .tp-score { grid-column: 1 / 5; grid-row: 3; width: min(280px, 100%); padding: 6px 0 0 36px; }
+  .tp-score:empty { display: none; }
+  .tp-panel { padding-left: 14px; }
+  .tp-count { margin-left: 0; }
+  .tp-gate-meta { margin-left: 0; }
+  .tp-cta { padding: 22px; }
 }

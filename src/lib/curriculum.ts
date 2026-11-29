@@ -6,14 +6,15 @@ import { CONTENT_IDS } from "@/content/manifest";
  * (landing, /topics, dashboard) derives it from here — no literals.
  */
 export type Topic = { name: string; difficulty: SubtopicDifficulty; score: number; problems: string[] };
-export type Category = { category: string; color: string; topics: Topic[] };
+/** `gate` is the letter the design labels each category with: "Gate A · Fundamentals". */
+export type Category = { gate: string; category: string; topics: Topic[] };
 
 const t = (name: string, difficulty: SubtopicDifficulty, score: number, problems: string[]): Topic => ({ name, difficulty, score, problems });
 
 /** `score > 0` = done (mock until progress comes from the backend). */
 export const CURRICULUM: Category[] = [
   {
-    category: "Fundamentals", color: "var(--gt)", topics: [
+    gate: "A", category: "Fundamentals", topics: [
       t("Basics", "Easy", 0, ["Input / Output", "Loops", "Functions"]),
       t("Pattern Printing", "Easy", 0, ["Star Patterns", "Number Patterns", "Alphabet Patterns"]),
       t("Arrays", "Easy", 92, ["Two Sum", "Maximum Subarray", "Rotate Array"]),
@@ -26,7 +27,7 @@ export const CURRICULUM: Category[] = [
     ],
   },
   {
-    category: "Linear Structures", color: "var(--vi)", topics: [
+    gate: "B", category: "Linear Structures", topics: [
       t("Linked Lists", "Easy", 78, ["Reverse LL", "Detect Cycle", "Merge Sorted Lists"]),
       t("Stacks", "Medium", 83, ["Valid Parentheses", "Min Stack", "Daily Temperatures"]),
       t("Queues", "Medium", 0, ["Implement Queue", "Sliding Window Max", "BFS Basics"]),
@@ -34,7 +35,7 @@ export const CURRICULUM: Category[] = [
     ],
   },
   {
-    category: "Trees", color: "var(--cy)", topics: [
+    gate: "C", category: "Trees", topics: [
       t("Binary Trees", "Medium", 0, ["Inorder Traversal", "Level Order", "Max Depth"]),
       t("Binary Search Tree", "Medium", 0, ["Search BST", "Insert/Delete", "Validate BST"]),
       t("AVL Trees", "Hard", 0, ["Rotations", "Balance Factor", "Self-balancing"]),
@@ -43,7 +44,7 @@ export const CURRICULUM: Category[] = [
     ],
   },
   {
-    category: "Graphs", color: "var(--gr)", topics: [
+    gate: "D", category: "Graphs", topics: [
       t("BFS / DFS", "Medium", 0, ["Number of Islands", "Word Ladder", "Connected Components"]),
       t("Shortest Path", "Hard", 0, ["Dijkstra", "Bellman-Ford", "Floyd-Warshall"]),
       t("Topological Sort", "Hard", 0, ["Course Schedule", "Alien Dictionary", "Job Scheduling"]),
@@ -51,16 +52,17 @@ export const CURRICULUM: Category[] = [
     ],
   },
   {
-    // "Binary Search" lives in Fundamentals; searching is covered there, so it is not repeated here.
-    category: "Algorithms", color: "var(--pk)", topics: [
+    // "Binary Search" lives in Fundamentals; the algorithms-level topic is "Searching" (names stay unique).
+    gate: "E", category: "Algorithms", topics: [
       t("Sorting", "Medium", 0, ["Merge Sort", "Quick Sort", "Counting Sort"]),
+      t("Searching", "Medium", 0, ["Linear Search", "Ternary Search", "Exponential Search"]),
       t("Sliding Window & Two Pointer", "Hard", 0, ["Longest Substring Without Repeating", "Fruit Into Baskets", "Minimum Window Substring"]),
       t("Divide & Conquer", "Hard", 0, ["Merge Sort", "Karatsuba", "Closest Pair"]),
       t("Greedy", "Hard", 0, ["Activity Selection", "Huffman Coding", "Coin Change"]),
     ],
   },
   {
-    category: "Advanced", color: "var(--gt)", topics: [
+    gate: "F", category: "Advanced", topics: [
       t("Dynamic Programming", "Hard", 0, ["0/1 Knapsack", "LCS", "Edit Distance"]),
       t("Backtracking", "Hard", 0, ["N-Queens", "Sudoku", "Subset Sum"]),
       t("Segment Trees", "Hard", 0, ["Range Query", "Lazy Propagation", "Point Update"]),
@@ -79,6 +81,17 @@ export const AUTHORED_TOPIC_COUNT = Object.keys(SUBTOPICS).length;
 export const SUBTOPIC_COUNT = new Set(Object.values(SUBTOPICS).flat().map(s => s.id)).size;
 /** Subtopics with an authored lesson. */
 export const LESSON_COUNT = CONTENT_IDS.length;
+
+const AUTHORED = new Set<string>(CONTENT_IDS);
+/** Subtopics of one topic, and how many of them have an authored lesson. */
+export function topicCoverage(topicName: string): { subtopics: number; lessons: number } {
+  const subs = SUBTOPICS[topicName] ?? [];
+  return { subtopics: subs.length, lessons: subs.filter(s => AUTHORED.has(s.id)).length };
+}
+/** Authored lessons in a whole category (gate); 0 means "in progress". */
+export function categoryLessonCount(c: Category): number {
+  return c.topics.reduce((n, x) => n + topicCoverage(x.name).lessons, 0);
+}
 
 export const DONE_TOPICS: Topic[] = ALL_TOPICS.filter(x => x.score > 0);
 export const doneCount = () => DONE_TOPICS.length;

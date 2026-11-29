@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSARunway animations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&family=Playfair+Display:wght@700&display=swap">
+<style>
+body{margin:0;background:#0e1012;color:#eef0ea;font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px}
+canvas{width:min(100%,1280px);height:auto;border:1px solid #30343a;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px 'IBM Plex Mono',monospace;min-height:44px;padding:0 14px;background:transparent;color:#eef0ea;border:2px solid #eef0ea;border-radius:3px;cursor:pointer}
+button[aria-pressed="true"]{background:#f59e0b;color:#131517;border-color:#f59e0b}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="anims.js"></script>
+<script>
+var stop = null, bar = document.getElementById('bar'), canvas = document.getElementById('c');
+function show(name) {
+  if (stop) stop();
+  stop = DSRAnims.play(canvas, name);
+  Array.prototype.forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', b.dataset.name === name); });
+}
+Object.keys(DSRAnims.list).forEach(function (name) {
+  var b = document.createElement('button'); b.textContent = DSRAnims.list[name].title; b.dataset.name = name; b.onclick = function () { show(name); }; bar.appendChild(b);
+});
+document.fonts.ready.then(function () { show('binarySearch'); });
+</script>
+</body>
+</html>

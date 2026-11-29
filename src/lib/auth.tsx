@@ -9,8 +9,9 @@
  * - Supabase disabled, or no session → guest: an "authenticated" demo user with
  *   isGuest = true, so every page keeps working (the backend treats everyone as
  *   a guest anyway).
- * - Backend unreachable (asleep) → stays `available: null` and retries with
- *   backoff, so an OAuth return (`?code=`) is still exchanged once it wakes.
+ * - Backend slow or unreachable (asleep) → a guest after a short grace, with
+ *   `available: null`; it keeps retrying with backoff, so a stored session or an
+ *   OAuth return (`?code=`) is still picked up once the backend wakes.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -35,6 +36,7 @@ const GUEST_EMAIL = "guest@dsarunway.com";
 const CLAIM_KEY = "dsa-claimed-session";
 const DISPLAY_NAME_KEY = "user_display_name";
 const RETRY_DELAYS_MS = [0, 4_000, 10_000, 20_000, 40_000];
+const GUEST_GRACE_MS = 1_200;
 
 function guestUser(): AuthUser {
   let name = "";
@@ -105,7 +107,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const attempt = async (n: number) => {
+      // The free backend can take a long time to answer /config when it is asleep. Do not hold
+      // every page on its loading state for that: after a short grace, carry on as a guest
+      // (available: null = still connecting) and upgrade if a session turns up.
+      const grace = n === 0 ? setTimeout(() => apply(null, null), GUEST_GRACE_MS) : undefined;
       const res = await lookupSupabase();
+      clearTimeout(grace);
       if (cancelled) return;
       if (res.state === "ready") return attach(res.client);
       if (res.state === "disabled") return apply(null, false);

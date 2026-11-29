@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { SUBTOPICS, type SubtopicDifficulty } from "@/lib/subtopics";
 import { hasContent } from "@/content/manifest";
 import SheetsView, { type SheetRow } from "./SheetsView";
+import "./sheets.css";
 
 export const metadata: Metadata = {
-  title: "DSA Sheets · DSARunway",
-  description: "Curated problem lists you tick off as you go.",
+  title: "DSA sheets",
+  description: "Problem lists you tick off as you go. The core sheet is open to everyone; the rest unlock with DSR points.",
 };
 
 /** The core sheet: [display title, subtopic id]. Topic and level come from the curriculum. */

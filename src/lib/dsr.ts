@@ -45,10 +45,10 @@ export function awardDaily(action: string, amount: number, reason: string): { st
   return { state, awarded: true };
 }
 
-// icon: key resolved to an SVG icon by the consuming page (keeps this lib React-free)
+// icon: a stable key for the tier (keeps this lib React-free)
 export const REWARD_TIERS = [
-  { at: 100,  icon: "medal",  color: "#cd7f32", title: "Bronze Badge",           desc: "Profile flair + priority hints" },
-  { at: 250,  icon: "book",   color: "#8b5cf6", title: "Pattern Playbook",       desc: "Top-15 DSA patterns cheat sheet" },
-  { at: 500,  icon: "folder", color: "#f59e0b", title: "Company-wise DSA Sheet", desc: "+ SQL interview sheet unlock" },
-  { at: 1000, icon: "mic",    color: "#06b6d4", title: "Mock Interview Pass",    desc: "1:1 AI mock interview session" },
+  { at: 100,  icon: "medal",  title: "Bronze Badge",           desc: "Profile flair + priority hints" },
+  { at: 250,  icon: "book",   title: "Pattern Playbook",       desc: "Top-15 DSA patterns cheat sheet" },
+  { at: 500,  icon: "folder", title: "Company-wise DSA Sheet", desc: "+ SQL interview sheet unlock" },
+  { at: 1000, icon: "mic",    title: "Mock Interview Pass",    desc: "1:1 AI mock interview session" },
 ];

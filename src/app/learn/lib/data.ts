@@ -1,4 +1,4 @@
-// Static data + persistence for the Learn workspace (moved out of page.tsx).
+// Static data + persistence for the Learn workspace.
 
 export type AgentId = "teacher" | "assessment" | "feedback" | "hint";
 export type ChatAction = { label: string; href: string };
@@ -6,47 +6,44 @@ export type Msg = {
   id: number;
   role: "user" | "ai";
   content: string;
+  /** Who is speaking ("Teacher", "Orchestrator"); shown as "Teacher agent". */
   agent?: string;
-  agentColor?: string;
-  timestamp: string;
-  codeBlock?: string;
+  /** When it was sent (ms). The welcome message has none: it is stamped on the client at render. */
+  at?: number;
   /** "system" = error / status line rather than a tutor answer */
   kind?: "system";
-  /** small italic note under the reply, e.g. "(moved the visual lesson to step 3)" */
+  /** small italic note under the text, e.g. "(moved the visual lesson to step 3)" */
   note?: string;
   /** link chips rendered under the message */
   actions?: ChatAction[];
+  /** User messages: exactly what was asked (with any attached text) and of which agent, so the reply can be regenerated. */
+  ask?: { question: string; agentId: AgentId };
+  /** The learner's rating of a reply. Kept for the session; the backend has no feedback endpoint yet. */
+  rating?: "up" | "down";
 };
 export type TermLine = { type: "cmd" | "out" | "err" | "sys"; text: string };
 export type PlayFile = { id: string; name: string; lang: string; content: string };
 export type LastRun = { fileName: string; langId: string; ms: number; exitCode: number; ok: boolean; stdout: string; errText: string };
 
-// Curriculum tree — colours are design tokens.
-export const TOPICS_SIDEBAR = [
-  { category: "Fundamentals",      color: "var(--gt)", items: ["Arrays", "Strings", "Basic Recursion", "Advanced Recursion", "Bit Manipulation"] },
-  { category: "Linear Structures", color: "var(--cy)", items: ["Linked Lists", "Stacks", "Queues", "Deque"] },
-  { category: "Trees",             color: "var(--gr)", items: ["Binary Trees", "BST", "AVL Trees", "Heaps", "Tries"] },
-  { category: "Graphs",            color: "var(--vi)", items: ["BFS / DFS", "Shortest Path", "Topological Sort", "MST"] },
-  { category: "Algorithms",        color: "var(--gt)", items: ["Sorting", "Searching", "Divide & Conquer", "Greedy"] },
-  { category: "Advanced",          color: "var(--pk)", items: ["Dynamic Programming", "Backtracking", "Segment Trees"] },
-];
-
 // `prefix` steers the single backend tutor toward each agent's behaviour; it is never shown in the UI.
-export const AGENTS: { id: AgentId; label: string; color: string; desc: string; file: string; prefix: string }[] = [
-  { id: "teacher",    label: "Teacher",  color: "var(--vi)", desc: "Explain concepts", file: "teacher.dsa",  prefix: "" },
-  { id: "assessment", label: "Assess",   color: "var(--cy)", desc: "Quiz & evaluate",  file: "assess.dsa",   prefix: "Quiz me with one question about this step, then wait for my answer: " },
-  { id: "feedback",   label: "Feedback", color: "var(--gr)", desc: "Review mistakes",  file: "feedback.dsa", prefix: "Review my reasoning and point out mistakes: " },
-  { id: "hint",       label: "Hint",     color: "var(--gt)", desc: "Guided nudge",     file: "hint.dsa",     prefix: "Give me only a hint, not the full answer: " },
+export const AGENTS: { id: AgentId; label: string; desc: string; prefix: string }[] = [
+  { id: "teacher",    label: "Teacher",  desc: "Explain concepts", prefix: "" },
+  { id: "assessment", label: "Assess",   desc: "Quiz & evaluate",  prefix: "Quiz me with one question about this step, then wait for my answer: " },
+  { id: "feedback",   label: "Feedback", desc: "Review mistakes",  prefix: "Review my reasoning and point out mistakes: " },
+  { id: "hint",       label: "Hint",     desc: "Guided nudge",     prefix: "Give me only a hint, not the full answer: " },
 ];
+export type Agent = (typeof AGENTS)[number];
 
-export const toSlug = (s: string) => s.toLowerCase().replace(/ \//g, "").replace(/ /g, "-");
+/** "BFS / DFS" → "bfs-dfs": the topic's file name in the breadcrumb and its value in ?topic=. */
+export const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // ─── Terminal themes ─────────────────────────────────────────────────────────
+// `sys` is the dim line colour; each one keeps 4.5:1 on its own background.
 export const TERM_THEMES = [
-  { id: "midnight", label: "Midnight", bg: "#0d1117", border: "#21262d", inputBg: "#161b22", cmd: "#f2cc60", out: "#e6edf3", err: "#ff7b72", sys: "#8b949e", ok: "#3fb950" },
-  { id: "dracula",  label: "Dracula",  bg: "#282a36", border: "#44475a", inputBg: "#1e1f29", cmd: "#ffb86c", out: "#f8f8f2", err: "#ff5555", sys: "#6272a4", ok: "#50fa7b" },
-  { id: "paper",    label: "Paper",    bg: "#fffdf5", border: "#e8e4d5", inputBg: "#f5f2e8", cmd: "#b45309", out: "#1f2937", err: "#dc2626", sys: "#6b7280", ok: "#047857" },
-  { id: "matrix",   label: "Matrix",   bg: "#010b01", border: "#0c2b0c", inputBg: "#041704", cmd: "#facc15", out: "#22c55e", err: "#f87171", sys: "#15803d", ok: "#4ade80" },
+  { id: "midnight", label: "Midnight", bg: "#0d1117", border: "#30343a", cmd: "#f2cc60", out: "#e6edf3", err: "#ff7b72", sys: "#8b949e", ok: "#3fb950" },
+  { id: "dracula",  label: "Dracula",  bg: "#282a36", border: "#44475a", cmd: "#ffb86c", out: "#f8f8f2", err: "#ff5555", sys: "#9aa5ce", ok: "#50fa7b" },
+  { id: "paper",    label: "Paper",    bg: "#fffdf5", border: "#d9d4c2", cmd: "#b45309", out: "#1f2937", err: "#dc2626", sys: "#6b7280", ok: "#047857" },
+  { id: "matrix",   label: "Matrix",   bg: "#010b01", border: "#0c2b0c", cmd: "#facc15", out: "#22c55e", err: "#f87171", sys: "#4ade80", ok: "#4ade80" },
 ];
 export type TermTheme = (typeof TERM_THEMES)[number];
 export const TERM_THEME_KEY = "dsr-term-theme";
@@ -54,7 +51,7 @@ export const TERM_THEME_KEY = "dsr-term-theme";
 // ─── Playground languages ────────────────────────────────────────────────────
 export const LANGS = [
   {
-    id: "cpp", file: "main.cpp", label: "C++", wb: "C++", fallback: "gcc-13.2.0", exts: [".cpp", ".cc", ".cxx"], color: "#659ad2",
+    id: "cpp", file: "main.cpp", label: "C++", wb: "C++", fallback: "gcc-13.2.0", exts: [".cpp", ".cc", ".cxx"],
     runCmd: (f: string) => `g++ ${f} -o main && ./main`,
     code: `#include <bits/stdc++.h>
 using namespace std;
@@ -78,7 +75,7 @@ int main() {
 }`,
   },
   {
-    id: "python", file: "main.py", label: "Python", wb: "Python", fallback: "cpython-3.14.0", exts: [".py"], color: "#ffd343",
+    id: "python", file: "main.py", label: "Python", wb: "Python", fallback: "cpython-3.14.0", exts: [".py"],
     runCmd: (f: string) => `python3 ${f}`,
     code: `# DSARunway — Linked List playground
 class Node:
@@ -98,7 +95,7 @@ head.next.next = Node(23)
 print(traverse(head))`,
   },
   {
-    id: "java", file: "Main.java", label: "Java", wb: "Java", fallback: "openjdk-jdk-22+36", exts: [".java"], color: "#f89820",
+    id: "java", file: "Main.java", label: "Java", wb: "Java", fallback: "openjdk-jdk-22+36", exts: [".java"],
     runCmd: (f: string) => `javac ${f} && java Main`,
     code: `// DSARunway — Stack playground
 import java.util.*;
@@ -114,7 +111,7 @@ public class Main {
 }`,
   },
   {
-    id: "javascript", file: "main.js", label: "JavaScript", wb: "JavaScript", fallback: "nodejs-20.17.0", exts: [".js", ".mjs"], color: "#f7df1e",
+    id: "javascript", file: "main.js", label: "JavaScript", wb: "JavaScript", fallback: "nodejs-20.17.0", exts: [".js", ".mjs"],
     runCmd: (f: string) => `node ${f}`,
     code: `// DSARunway — Two Sum playground
 function twoSum(nums, target) {
@@ -172,8 +169,8 @@ export function savePlayground(data: PlaygroundData) {
 // ─── Chat ────────────────────────────────────────────────────────────────────
 export const INITIAL_MESSAGES: Msg[] = [{
   id: 1, role: "ai",
-  content: "Hello! I'm your DSARunway tutor. I use a Socratic approach — I'll guide you with questions rather than giving direct answers, helping you build genuine understanding.\n\nWhat topic would you like to explore today? You can also upload a document, image of your handwritten solution, or speak to me!",
-  agent: "Orchestrator", agentColor: "var(--gt)", timestamp: "Just now",
+  content: "Hello! I'm your DSARunway tutor. I use a Socratic approach — I'll guide you with questions rather than giving direct answers, helping you build genuine understanding.\n\nWhat topic would you like to explore today? You can also attach a code or text file, or speak to me!",
+  agent: "Orchestrator",
 }];
 
 export const QUICK_PROMPTS = [

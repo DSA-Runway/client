@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSARunway sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+:root,[data-theme="dark"]{--bg:#0a0b0d;--sf:#121417;--sf2:#1b1e22;--ink:#f2f3ee;--mut:#a5aaa3;--hair:#23272c;--bd2:#383d44;--amb:#f59e0b;--ambt:#f7b23b;--ambs:#2a2010;--grn:#45d18f;--grns:#10261b;--red:#ff7a66;--reds:#2e1612;--blu:#86a8ff;--blus:#151d33;--dot:rgba(242,243,238,.045);--glass:rgba(16,18,21,.62);--glassb:rgba(255,255,255,.11);color-scheme:dark}
+[data-theme="light"]{--bg:#f4f4f1;--sf:#ffffff;--sf2:#eaebe6;--ink:#121416;--mut:#555b61;--hair:#dcdfd8;--bd2:#b6bab2;--amb:#f59e0b;--ambt:#8a5300;--ambs:#fdefcf;--grn:#0b7442;--grns:#dcf1e4;--red:#c2331f;--reds:#fae3de;--blu:#1f4fd1;--blus:#e0e7fb;--dot:rgba(19,21,23,.07);--glass:rgba(255,255,255,.74);--glassb:rgba(18,20,22,.1);color-scheme:light}
+[data-theme]{color:var(--ink)}
+body{margin:0;background:var(--bg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:var(--ambt)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.d{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+.acc{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:var(--amb)}
+.m{font-family:'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--mut)}
+.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.root{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15.5px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background-color .25s}
+.go{background:var(--amb);color:#131517}.go:hover{color:#131517;transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,158,11,.75)}
+.alt{background:var(--glass);color:var(--ink);border-color:var(--bd2);backdrop-filter:blur(10px)}.alt:hover{color:var(--ink);border-color:var(--amb);transform:translateY(-2px)}
+.go:active,.alt:active{transform:translateY(0)}
+.sm{min-height:40px;padding:0 16px;font-size:14px}
+.sign{display:inline-flex;align-items:center;gap:8px;background:var(--ambs);color:var(--ambt);padding:5px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.35);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.navp{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;min-height:60px;padding:6px 8px 6px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glassb);box-shadow:0 14px 44px -20px rgba(0,0,0,.7)}
+.navl{display:flex;gap:2px;flex:1 1 auto;justify-content:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nl{position:relative;padding:9px 14px;font-weight:500;font-size:14.5px;border-radius:999px;color:var(--mut);transition:color .2s,background-color .2s}.nl:hover{background:var(--sf2);color:var(--ink)}
+.nl.on,.nl.on:hover{color:var(--ink);background:var(--sf2)}.nl.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:2px;box-shadow:0 0 10px var(--amb)}
+.undernav{padding-top:112px}
+.box{background:var(--sf);border:1px solid var(--hair);border-radius:18px;min-width:0}
+.tar{background:#101214;border:1px solid #23272c;border-radius:18px}
+.hov{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.hov:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.6);box-shadow:0 26px 60px -30px rgba(245,158,11,.45);color:inherit}
+.rule{border-top:1px solid var(--hair)}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--hair) 0 16px,transparent 16px 22px)}
+.dash>i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--amb) 0 16px,transparent 16px 22px);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,opacity .3s,border-color .25s,left .45s cubic-bezier(.2,.8,.2,1),height .3s}
+.pip{display:inline-block;width:26px;height:10px;vertical-align:-1px;margin-right:8px}
+.pE{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--bd2) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pM{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pH{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--ink) 20px 26px)}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd2)}
+.tb td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.inp{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.seg{min-height:40px;padding:0 16px;border:1px solid var(--bd2);border-radius:999px;background:transparent;font-size:14px;font-weight:500;margin-right:6px;transition:background-color .2s,color .2s}
+.in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+@keyframes in{from{opacity:.01;transform:translateY(18px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sr{from{opacity:.12;transform:translateY(48px) scale(.985)}}
+@supports (animation-timeline:view()){.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (max-width:860px){.navp{flex-wrap:wrap;border-radius:24px;padding:8px 10px 6px 18px}.navl{order:3;flex:1 1 100%;justify-content:flex-start}.undernav{padding-top:156px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-theme="{{theme}}" class="root" style="min-height:900px">
+<div style="position:relative"><div style="position:absolute;right:24px;top:20px"><button onClick="{{toggleTheme}}" aria-label="Switch between day and night theme" title="Switch theme" style="width:42px;height:42px;flex:none;border:1px solid var(--glassb);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{themeIcon}}"/></svg></button></div>
+<main style="min-height:900px;display:flex;align-items:center;justify-content:center;padding:84px 16px 48px">
+<div class="in" style="width:100%;max-width:1060px;display:flex;flex-wrap:wrap;border:1px solid var(--bd2);border-radius:20px;overflow:hidden;background:var(--sf)">
+<div data-theme="dark" style="flex:1 1 420px;min-height:440px;background:#0b0c0e;position:relative;overflow:hidden;padding:36px;display:flex;flex-direction:column;justify-content:space-between;gap:28px">
+<img src="/_blob/2d0b608b1bfbf7e4b0dc04ecf8acbc8a" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;opacity:.75"><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,12,14,.95) 0%,rgba(11,12,14,.55) 55%,rgba(11,12,14,.8) 100%)"></div>
+<div class="m" style="position:relative;display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.08em"><span style="color:#f59e0b">{{leftLabel}}</span><span class="mut">BOARDING PASS</span></div>
+<div style="position:relative"><h2 class="d" style="font-size:clamp(52px,6vw,92px);white-space:pre-line">{{leftHead}}</h2><p class="mut" style="margin:18px 0 0;max-width:40ch">{{leftQuote}}</p></div>
+<div style="position:relative">
+<div class="m" style="display:flex;justify-content:space-between;gap:16px;font-size:12px;padding-top:16px;border-top:1px dashed #5d636a"><span><span class="mut">FROM</span><br><b style="font-size:16px">Basics</b></span><span style="align-self:center;color:#f59e0b">— — — →</span><span><span class="mut">TO</span><br><b style="font-size:16px">Dynamic Programming</b></span><span><span class="mut">GATES</span><br><b style="font-size:16px">A–F</b></span></div>
+<div aria-hidden="true" style="height:26px;margin-top:18px;color:#eef0ea;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 6px,currentColor 6px 12px,transparent 12px 16px,currentColor 16px 18px,transparent 18px 24px)"></div>
+</div>
+</div>
+<div style="flex:1 1 400px;padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;gap:14px;justify-content:center;border-left:1px dashed var(--bd2)">
+<a href="Main.dc.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);padding:10px 0;white-space:nowrap">DSA<span style="color:#f59e0b">Runway</span></a>
+<h1 class="d" style="font-size:44px">{{title}}</h1>
+<p class="mut" style="margin:-6px 0 4px">{{sub}}</p>
+<sc-if value="{{err}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding:10px 14px;border-radius:12px;background:var(--reds);border:2px solid var(--red);color:var(--red);font-size:15px;font-weight:600">{{err}}</div></sc-if>
+<sc-if value="{{isSent}}" hint-placeholder-val="{{false}}"><p style="margin:0">We sent a password reset link to <b>{{email}}</b>. Check your inbox and click the link to reset your password.</p><p class="mut" style="margin:0">Didn't receive it? <a href="#" onClick="{{toForgot}}" style="font-weight:700;text-decoration:underline">Resend</a></p></sc-if>
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}"><div><label for="au-name" class="lab">Full name</label><input id="au-name" class="inp" placeholder="Enter your full name" style="margin-top:6px"></div></sc-if>
+<sc-if value="{{showEmail}}" hint-placeholder-val="{{true}}"><div><label for="au-email" class="lab">Email</label><input id="au-email" class="inp" type="email" value="{{email}}" onChange="{{onEmail}}" placeholder="{{emailPh}}" style="margin-top:6px"></div></sc-if>
+<sc-if value="{{showPw}}" hint-placeholder-val="{{true}}"><div><label for="au-pw" class="lab">Password</label><div style="display:flex;gap:8px;margin-top:6px"><input id="au-pw" class="inp" type="{{pwType}}" value="{{pw}}" onChange="{{onPw}}" placeholder="{{pwPh}}"><button class="alt" onClick="{{eye}}" aria-label="Show or hide password" style="padding:0 14px;font-size:14px">{{eyeLabel}}</button></div></div></sc-if>
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}"><div><label for="au-pw2" class="lab">Confirm password</label><input id="au-pw2" class="inp" type="{{pwType}}" value="{{pw2}}" onChange="{{onPw2}}" placeholder="Repeat your password" style="margin-top:6px"></div></sc-if>
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><label for="au-rem" style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="au-rem" type="checkbox" style="width:20px;height:20px;accent-color:#f59e0b">Remember me</label><a href="#" onClick="{{toForgot}}" style="font-weight:600;padding:12px 0;text-decoration:underline">Forgot password</a></div></sc-if>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{true}}"><button class="go" onClick="{{submit}}" style="width:100%">{{cta}} <span aria-hidden="true">→</span></button></sc-if>
+<sc-if value="{{showGoogle}}" hint-placeholder-val="{{true}}"><a class="alt" href="Dashboard.dc.html" style="width:100%"><b aria-hidden="true" style="font-family:'IBM Plex Sans',sans-serif;font-size:18px;color:var(--blu)">G</b>{{googleLabel}}</a></sc-if>
+<p class="mut" style="margin:6px 0 0;font-size:15px;text-align:center">{{footQ}} <a href="#" onClick="{{footGo}}" style="font-weight:700;padding:12px 4px;color:var(--ink);text-decoration:underline">{{footA}}</a></p>
+</div>
+</div>
+</main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = Object.assign({ theme: null }, { view: 'login', email: '', pw: '', pw2: '', show: false, err: '' }); }
+themeInit() { var t = 'dark'; try { t = localStorage.getItem('dsr-theme-v3') || 'dark'; } catch (e) {} return t; }
+renderVals() {
+var me = this, v = this.vals(), th = this.state.theme || this.themeInit();
+v.theme = th; v.themeIcon = th === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19' : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+v.toggleTheme = function () { var n = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('dsr-theme-v3', n); } catch (e) {} me.setState({ theme: n }); };
+return v;
+}
+
+vals() {
+var self = this, s = this.state, v = s.view;
+var T = {
+login: ['YOUR DSA JOURNEY', 'Master\nevery\nalgorithm', 'AI-powered tutoring for Data Structures & Algorithms. Visualize, practice, and conquer every topic at your own pace.', 'Welcome back', 'Sign in to continue your DSA learning journey', 'Sign in'],
+signup: ['JOIN THE PLATFORM', 'Start your\nDSA\njourney', 'Join learners mastering Data Structures & Algorithms with AI-powered guidance tailored to your pace.', 'Create account', 'Sign up to start learning DSA with your AI tutor', 'Create account'],
+forgot: ['PASSWORD RESET', 'Regain\nyour\naccess', "Don't worry — it happens. Enter your email and we'll send a secure link to reset your password.", 'Forgot password?', "Enter your registered email and we'll send you a reset link", 'Send reset link'],
+sent: ['PASSWORD RESET', 'Regain\nyour\naccess', "Don't worry — it happens. Enter your email and we'll send a secure link to reset your password.", 'Check your email', '', '']
+}[v];
+var go = function (n) { return function (e) { if (e && e.preventDefault) e.preventDefault(); self.setState({ view: n, err: '' }); }; };
+return {
+leftLabel: T[0], leftHead: T[1], leftQuote: T[2], title: T[3], sub: T[4], cta: T[5], err: s.err, email: s.email, pw: s.pw, pw2: s.pw2,
+isLogin: v === 'login', isSignup: v === 'signup', isSent: v === 'sent', notSent: v !== 'sent', showEmail: v !== 'sent', showPw: v === 'login' || v === 'signup', showGoogle: v === 'login' || v === 'signup',
+emailPh: v === 'forgot' ? 'Enter your registered email' : 'Enter your email', pwPh: v === 'signup' ? 'At least 8 characters' : 'Enter your password',
+pwType: s.show ? 'text' : 'password', eyeLabel: s.show ? 'Hide' : 'Show', eye: function () { self.setState({ show: !s.show }); },
+googleLabel: v === 'signup' ? 'Sign up with Google' : 'Sign in with Google',
+onEmail: function (e) { self.setState({ email: e.target.value }); }, onPw: function (e) { self.setState({ pw: e.target.value }); }, onPw2: function (e) { self.setState({ pw2: e.target.value }); },
+toForgot: go('forgot'),
+submit: function () {
+if (!s.email) return self.setState({ err: 'Enter your email to continue.' });
+if (v === 'forgot') return self.setState({ view: 'sent', err: '' });
+if (v === 'signup' && s.pw.length < 8) return self.setState({ err: 'Password must be at least 8 characters.' });
+if (v === 'signup' && s.pw !== s.pw2) return self.setState({ err: 'Passwords do not match.' });
+if (v === 'login' && !s.pw) return self.setState({ err: 'Invalid email or password. Please try again.' });
+self.setState({ err: '' });
+},
+footQ: v === 'login' ? "Don't have an account?" : v === 'signup' ? 'Already have an account?' : '', footA: v === 'login' ? 'Sign up' : v === 'signup' ? 'Sign in' : '← Back to sign in', footGo: go(v === 'login' ? 'signup' : 'login')
+};
+}
+}
+</script>
+</body>
+</html>

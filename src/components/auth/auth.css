@@ -1,26 +1,87 @@
-/* Auth screens (/login, /signup, /forgot-password) — from Auth.dc.html.
-   Scoped under .pg-auth. */
+/* Auth screens (/login, /signup, /forgot-password), from Auth.dc.html.
+   One card: the runway film on the left (night in both themes), the form on the
+   right (follows the theme). Every class here is prefixed .au-. */
 
-.pg-auth [data-theme] { color: var(--tx); }
-.pg-auth .btn:disabled { opacity: .7; }
-.pg-auth .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--gt); font-weight: 700; }
-.pg-auth .lnk:hover { color: var(--g3); }
+.au { position: relative; min-height: 100svh; display: flex; flex-direction: column; }
+.au-theme { position: absolute; right: 24px; top: 20px; z-index: 2; }
+.au-main { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: 84px 16px 48px; }
+.au-card { width: 100%; max-width: 1060px; display: flex; border: 1px solid var(--bd2); border-radius: 20px; overflow: hidden; background: var(--sf); }
 
-/* Both panels share one padding scale so their top edges line up */
-.pg-auth .au-panel { padding: clamp(28px, 4vw, 48px); }
+/* ─── Film panel ────────────────────────────────────────────────────────── */
+.au-film { flex: 1 1 420px; min-width: 0; min-height: 440px; position: relative; overflow: hidden; background: #0b0c0e; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.au-film > * { position: relative; }
+.au-film > .au-film-vid { position: absolute; inset: 0; object-position: 70% 50%; opacity: .75; }
+.au-film > .au-scrim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11, 12, 14, .95) 0%, rgba(11, 12, 14, .55) 55%, rgba(11, 12, 14, .8) 100%); }
+.au-tags { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.au-tags > :first-child { color: #f59e0b; }
+.au-head { font-size: clamp(52px, 6vw, 92px); white-space: pre-line; }
+.au-quote { margin: 18px 0 0; max-width: 40ch; color: var(--mut); }
+.au-pass { display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px dashed #5d636a; font-size: 12.5px; }
+.au-pass > span { min-width: 0; }
+.au-pass b { display: block; font-size: 16px; }
+.au-pass > .au-route { align-self: center; color: #f59e0b; white-space: nowrap; }
+.au-bars { height: 26px; margin-top: 18px; color: #eef0ea; background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px 12px, transparent 12px 16px, currentColor 16px 18px, transparent 18px 24px); }
 
-/* Micro-labels: mono, uppercase, one scale everywhere */
-.pg-auth .au-label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); margin-bottom: 8px; }
-.pg-auth .au-help { font-size: 13px; color: var(--mut); }
+/* ─── Form panel ────────────────────────────────────────────────────────── */
+.au-panel { flex: 1 1 400px; min-width: 0; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 14px; justify-content: center; border-left: 1px dashed var(--bd2); }
+.au-title { font-size: 44px; }
+.au-title:focus { outline: none; }
+.au-sub { margin: 0; color: var(--mut); }
+.au-form, .au-fields, .au-done { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; }
+.au-fields { border: 0; padding: 0; }
+.au-fields:disabled { opacity: .55; }
+.au-field > .lab { display: block; margin-bottom: 6px; }
+/* A field at fault keeps its red edge while it has focus (globals turns a focused field amber) */
+.au-field .inp[aria-invalid="true"]:focus { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 24%, transparent); }
+.au-pw { display: flex; gap: 8px; }
+.au-eye { min-width: 72px; padding: 0 14px; font-size: 14px; }
+.au-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; min-height: 44px; font-size: 14px; }
+.au-link { font-weight: 600; font-size: 15px; padding: 12px 0; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; color: var(--ink); }
+.au-link:hover { color: var(--ambt); }
+.au-wide { width: 100%; }
+.au-g { font-size: 18px; line-height: 1; color: var(--blu); }
+.au-done p { margin: 0; overflow-wrap: anywhere; }
+.au-foot { margin: 6px 0 0; font-size: 15px; text-align: center; color: var(--mut); }
+.au-foot a { font-weight: 700; padding: 12px 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.au-foot a:hover { color: var(--ambt); }
+.au-foot > span { display: block; margin-top: 4px; }
+.au-foot > span a { font-weight: 500; }
 
-/* Status slot: always reserved so an error never shifts the form */
-.pg-auth .au-status { min-height: 44px; display: flex; align-items: stretch; }
-.pg-auth .au-status > div {
-  flex: 1; display: flex; align-items: center; padding: 0 14px; min-height: 44px; border-radius: 10px;
-  font-size: 14px; animation: au-in .3s cubic-bezier(.2, .7, .2, 1) both;
+/* The line under the title. It holds the description and any notice about the
+   sign-in service; an error takes their place. Its height is reserved for both,
+   so a message arriving never moves the form under the pointer. */
+.au-slot { min-height: 52px; margin-top: -6px; display: flex; flex-direction: column; gap: 4px; }
+.au-slot > .au-ok, .au-slot > .au-note { margin: 6px 0 2px; }
+.au-err, .au-ok, .au-note { padding: 10px 14px; border-radius: 12px; font-size: 15px; }
+.au-err { background: var(--reds); border: 2px solid var(--red); color: var(--red); font-weight: 600; }
+/* Always in the DOM so the alert is announced when its text arrives */
+.au-err:empty { display: none; }
+.au-err:focus-visible { outline-offset: 2px; }
+.au-ok { background: var(--grns); border: 1px solid var(--grn); color: var(--grn); font-weight: 600; }
+.au-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: var(--sf2); border: 1px solid var(--hair); }
+.au-note > span { flex: 1 1 200px; }
+/* The "waking up" hint only shows if the sign-in service has not answered after a moment */
+.au-wake { font-size: 14px; color: var(--mut); animation: au-late .4s 1.5s backwards; }
+.au-wake .spin { margin-right: 8px; }
+@keyframes au-late { from { opacity: 0; visibility: hidden; } }
+
+/* ─── Stacked: the film becomes a short band above the form ─────────────── */
+@media (max-width: 860px) {
+  .au-card { flex-direction: column; max-width: 560px; }
+  .au-film { flex: none; min-height: 0; padding: 24px; gap: 16px; }
+  .au-head { font-size: clamp(32px, 9vw, 44px); white-space: normal; }
+  .au-quote, .au-film-foot { display: none; }
+  .au-panel { flex: 1 0 auto; border-left: 0; border-top: 1px dashed var(--bd2); }
 }
 
-/* Mode switch: the form area cross-fades in instead of jumping */
-.pg-auth .au-swap { animation: au-in .4s cubic-bezier(.2, .7, .2, 1) both; }
-
-@keyframes au-in { from { opacity: 0; transform: translateY(6px); } }
+/* Phones: the card is the screen */
+@media (max-width: 560px) {
+  .au-main { padding: 0; align-items: stretch; }
+  .au-card { max-width: none; border: 0; border-radius: 0; }
+  .au-film { padding: 22px 24px 24px; }
+  /* The theme button now sits on the film, which is night in both themes */
+  .au-theme { right: 16px; top: 12px; color: #f2f3ee; border-color: rgba(255, 255, 255, .16); }
+  .au-tags > :last-child { display: none; }
+  .au-panel { justify-content: flex-start; padding: 24px 24px 32px; }
+  .au-title { font-size: 38px; }
+}

@@ -1,0 +1,86 @@
+/* Shared by the authored lesson page and the Visual Lesson Studio: the player
+   work panel (stage, controls, scrubber), the ask-a-doubt box and the section
+   grid under them. Every class is prefixed .lp- */
+
+.lp-main { padding-top: 36px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 24px; }
+/* <main> takes focus from the skip link and when a lesson opens (so the arrow keys work); it is never a Tab stop */
+.lp-main:focus { outline: none; }
+
+/* The "Generate a visual lesson" bar */
+.lp-gen { padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lp-gen .inp { flex: 1 1 280px; width: auto; }
+.lp-gen-wide { flex: 1 1 100%; min-width: 0; }
+
+.lp-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.lp-player { flex: 999 1 620px; }
+.lp-ask { flex: 1 1 340px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ─── Stage: a night surface in both themes (data-theme="dark" on the element) ─ */
+.lp-stage { background: #15171a; padding: 18px 18px 22px; overflow-x: auto; }
+.lp-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
+.lp-top > span { min-width: 0; overflow-wrap: anywhere; }
+.lp-on { color: #f59e0b; }
+.lp-narr { max-width: 62ch; margin: 20px 0 0; font-size: 17px; min-height: 54px; }
+.lp-narr-sub { max-width: 62ch; margin: 8px 0 0; font-size: 15px; }
+/* Frame text swaps with a short rise; the keyed child remounts, the live region stays */
+.lp-swap { animation: lp-swap .32s var(--ease) backwards; }
+@keyframes lp-swap { from { opacity: 0; transform: translateY(6px); } }
+
+/* ─── Control rows under the stage ──────────────────────────────────────── */
+.lp-ctl { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--sf); border-top: 1px solid var(--hair); }
+.lp-segs { display: flex; flex-wrap: wrap; row-gap: 6px; min-width: 0; }
+.lp-segs .seg { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* Scrubber: one bar per frame. Ink = visited, amber = current. */
+.lp-scrub { flex: 1 1 160px; display: flex; gap: 4px; align-items: center; min-width: 0; }
+.lp-scrub button { flex: 1; min-width: 0; height: 44px; padding: 17px 0; background: none; border: 0; }
+.lp-scrub span { display: block; height: 10px; background: var(--hair); transition: background-color .25s; }
+.lp-scrub [data-seen] span { background: var(--ink); }
+.lp-scrub [aria-current="step"] span { background: var(--amb); }
+.lp-scrub button:hover:not(:disabled):not([aria-current]) span { background: var(--bd2); }
+.lp-scrub button:disabled { cursor: default; }
+
+/* ─── Ask a doubt ───────────────────────────────────────────────────────── */
+.lp-ask-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
+.lp-chat { display: flex; flex-direction: column; gap: 10px; max-height: 330px; overflow-y: auto; }
+.lp-msg { align-self: flex-start; max-width: 94%; padding: 10px 14px; border-radius: 12px; background: var(--sf2); border: 1px solid var(--hair); font-size: 15px; overflow-wrap: anywhere; }
+.lp-who { font-family: var(--font-mono); font-size: 11px; color: var(--blu); }
+.lp-msg.you { align-self: flex-end; background: var(--ambs); border-color: var(--ink); }
+.lp-msg.you .lp-who { color: var(--ambt); }
+.lp-msg.sys .lp-who { color: var(--mut); }
+.lp-msg.err { background: var(--reds); border-color: var(--red); }
+.lp-msg.err .lp-who { color: var(--red); }
+.lp-msg a { color: var(--ambt); text-decoration: underline; text-underline-offset: 3px; }
+.lp-thinking { display: flex; gap: 5px; align-items: center; height: 20px; }
+
+.lp-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+.lp-sug { min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font-size: 13px; text-align: left; transition: border-color .2s, background-color .2s; }
+.lp-sug:hover:not(:disabled) { border-color: var(--amb); background: var(--ambs); }
+.lp-sug:disabled { opacity: .5; }
+
+.lp-ask-row { display: flex; gap: 8px; align-items: center; }
+.lp-ask-row .inp { min-width: 0; }
+.lp-ask-row .go { padding: 0 16px; }
+.lp-mic { width: 48px; height: 48px; flex: none; border-radius: 12px; border: 1px solid var(--bd2); background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 3px; transition: background-color .2s, border-color .2s, color .2s; }
+.lp-mic:hover:not(:disabled) { border-color: var(--amb); }
+.lp-mic:disabled { opacity: .45; }
+.lp-mic[aria-pressed="true"] { background: var(--amb); border-color: var(--amb); color: var(--on-amb); }
+/* Three bars while the mic is live; 14px is the resting height under reduced motion */
+.lp-eq { width: 4px; height: 14px; border-radius: 1px; background: var(--on-amb); animation: lp-eq .7s ease-in-out infinite alternate; }
+.lp-eq:nth-child(2) { animation-delay: .2s; }
+.lp-eq:nth-child(3) { animation-delay: .4s; }
+@keyframes lp-eq { from { height: 6px; } to { height: 22px; } }
+.lp-note { margin: 0; }
+
+/* ─── Sections under the player ─────────────────────────────────────────── */
+.lp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 40px; }
+.lp-sec { padding: 16px 0 28px; min-width: 0; }
+.lp-h { font-size: 26px; }
+.lp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* Small mono tag. Colour carries state: amber current, green done, blue waiting. */
+.lp-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--hair); background: var(--sf2); font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.lp-tag.mut { color: var(--mut); }
+.lp-tag.amb { background: var(--ambs); color: var(--ambt); border-color: rgba(245, 158, 11, .35); }
+.lp-tag.grn { background: var(--grns); color: var(--grn); border-color: transparent; }
+.lp-tag.blu { background: var(--blus); color: var(--blu); border-color: transparent; }

@@ -27,7 +27,7 @@ This is the web frontend (Next.js). It talks to the [DSA Runway backend](https:/
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript |
-| Styling | Tailwind CSS v4 + one CSS-variable token set (`src/app/globals.css`) for dark/light; fonts via `next/font` (Bricolage Grotesque, Inter, JetBrains Mono, Playfair Display) |
+| Styling | Plain CSS: one design system in `src/app/globals.css` (tokens for the night and day themes plus every shared class) and a small scoped stylesheet per page; fonts via `next/font` (Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono, Playfair Display) |
 | Backend | DSA Runway FastAPI (`src/lib/api.ts` is the typed client) |
 | Auth | Supabase JS, configured at runtime from the backend's `GET /config`; guest mode by default |
 | Code execution | Wandbox compile API |
@@ -66,7 +66,9 @@ The free Render instance sleeps when idle; the first request can take ~30 s. The
 ## Architecture notes
 
 - **Theme** — `data-theme` on `<html>`, applied before paint by an inline script in `layout.tsx`; every colour reads a CSS variable, so pages don't branch on theme.
-- **Shared shell** — `PageShell` (background + navbar) wraps every content page; `/learn` and the auth screens have their own chrome. Page-specific CSS is scoped under a `.pg-*` class.
+- **Design system** — "night airfield": a film behind the hero, a floating glass navbar, soft dark panels and one amber signal colour. Colour carries meaning (amber = active, green = done, blue = queued, red = error); difficulty is one to three bars plus the word; progress is a dashed runway centre-line. `globals.css` documents each class where it is defined. The design handoff (screens, artboards, film sources) lives in `animations/`.
+- **Shared shell** — the root layout mounts the navbar and footer once, so they persist across navigations (both step aside on the auth screens) and only the page fades in. Every page except the landing page and auth opens with `<PageHeader>` (breadcrumb, title, description and main action over the runway still). Anything that runs (visualizer stage, tutor, compiler, lesson player) sits in the same work panel (`.panel`).
+- **Films** — seven looping films in `public/media` (`video/*.mp4` with `posters/*.jpg`), played through `<Film>`: fetched and played only while on screen, poster only under `prefers-reduced-motion`. Replace a file under the same name to swap a film.
 - **Authored content** — Markdown under `src/content/<topic>/<id>.md`, parsed server-side (`src/content/registry.ts`) for `/lesson/[id]` and `GET /api/content/[id]` (`?format=prompt` returns the grounded tutor prompt).
 - **Client persistence** — playground files, DSR points, terminal theme, sheet ticks and the backend session id live in `localStorage`, each behind a small load/save function.
 

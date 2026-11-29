@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { useTheme } from "@/context/ThemeContext";
-import type { LessonInfo, LessonStatus } from "../lib/useTutor";
-import { useSpeech } from "../lib/useSpeech";
-import { AGENTS, QUICK_PROMPTS, toSlug, type AgentId, type Msg } from "../lib/data";
+import type { Tutor } from "../lib/useTutor";
+import { useSpeak, useSpeech } from "../lib/useSpeech";
+import { ACCEPT, attachmentText, readAttachments, type AttachKind, type Attachment } from "../lib/attachments";
+import { highlightCode } from "../lib/highlight";
+import { QUICK_PROMPTS, type Agent, type Msg } from "../lib/data";
 import { Icon, ICONS } from "./Icons";
 
-// ─── Mini markdown renderer (bold lines, bullets, numbered, **inline**, `code`) ──
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ─── Tutor replies: paragraphs, bullets, **bold**, `code` and fenced code blocks ──
 function inline(line: string): ReactNode[] {
   return line.split(/(\*\*.*?\*\*|`.*?`)/g).map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**") && p.length > 4) return <strong key={i}>{p.slice(2, -2)}</strong>;
@@ -17,138 +20,196 @@ function inline(line: string): ReactNode[] {
   });
 }
 
-export function renderContent(content: string) {
-  return content.split("\n").map((line, li) => {
+function prose(text: string) {
+  return text.split("\n").map((line, li) => {
     if (line.startsWith("**") && line.endsWith("**") && !line.slice(2, -2).includes("**"))
-      return <p key={li} className="md-h">{line.slice(2, -2)}</p>;
-    if (line.startsWith("- ")) return <p key={li} className="md-li">• {inline(line.slice(2))}</p>;
-    if (/^\d+\./.test(line)) return <p key={li} className="md-li">{inline(line)}</p>;
+      return <p key={li} className="lw-md-h">{line.slice(2, -2)}</p>;
+    if (line.startsWith("- ")) return <p key={li} className="lw-md-li">• {inline(line.slice(2))}</p>;
+    if (/^\d+\./.test(line)) return <p key={li} className="lw-md-li">{inline(line)}</p>;
     return line ? <p key={li}>{inline(line)}</p> : <br key={li} />;
   });
 }
 
-function CodeBlock({ code }: { code: string }) {
+const FENCE_LANG: Record<string, string> = { py: "python", python: "python", cpp: "cpp", "c++": "cpp", c: "cpp", java: "java", js: "javascript", javascript: "javascript" };
+
+function CodeBlock({ lang, code }: { lang: string; code: string }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const known = FENCE_LANG[lang.toLowerCase()];
+  const copy = () => {
+    navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
+  };
   return (
-    <div data-theme="dark" className="code-in" style={{ marginTop: "12px", borderRadius: "10px", overflow: "hidden", border: "1px solid var(--line)", background: "var(--bg)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", height: "32px", borderBottom: "1px solid var(--line)", fontFamily: "var(--font-mono), monospace" }}>
-        <span style={{ fontSize: "11px", color: "var(--mut)" }}>python</span>
-        <button
-          className="copy-btn"
-          onClick={() => {
-            navigator.clipboard?.writeText(code).catch(() => {});
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-          }}
-        >
-          <Icon d={ICONS.copy} size={12} />
-          {copied ? "Copied!" : "Copy"}
-        </button>
+    <div data-theme="dark" className="tar lw-codeblock">
+      <div className="m lw-codeblock-bar">
+        <span>{lang || "code"}</span>
+        <button type="button" onClick={copy}><Icon d={ICONS.copy} size={13} />{copied ? "Copied" : "Copy"}</button>
       </div>
-      <pre style={{ margin: 0, padding: "12px 14px", fontSize: "12px", lineHeight: 1.65, fontFamily: "var(--font-mono), monospace", color: "#d4d4d4", overflowX: "auto" }}>{code}</pre>
+      <pre className="m">{known ? highlightCode(code, known) : code}</pre>
     </div>
   );
 }
 
+function Reply({ content }: { content: string }) {
+  // split() with two capture groups yields [text, lang, code, text, lang, code, …]
+  const parts = content.split(/```([\w+#-]*)\n?([\s\S]*?)```/g);
+  return (
+    <div className="lw-md">
+      {parts.map((part, i) => {
+        if (i % 3 === 1) return null;
+        if (i % 3 === 2) return <CodeBlock key={i} lang={parts[i - 1]} code={part.replace(/\n$/, "")} />;
+        return part.trim() ? <Fragment key={i}>{prose(part.trim())}</Fragment> : null;
+      })}
+    </div>
+  );
+}
+
+// ─── Message time ────────────────────────────────────────────────────────────
+// The welcome message exists before the page loads, so it has no time of its own: on the client
+// it shows when the session opened (nothing on the server, which keeps hydration exact).
+let openedAt: number | null = null;
+const subscribeNever = () => () => {};
+const sessionOpened = () => (openedAt ??= Date.now());
+
+function MsgTime({ at }: { at?: number }) {
+  const opened = useSyncExternalStore<number | null>(subscribeNever, sessionOpened, () => null);
+  const ms = at ?? opened;
+  if (ms === null) return null;
+  return <time dateTime={new Date(ms).toISOString()}>{new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>;
+}
+
 type ChatProps = {
-  messages: Msg[];
-  isTyping: boolean;
+  tutor: Tutor;
+  agent: Agent;
+  topic: string;
   input: string;
   setInput: (v: string) => void;
-  onSend: () => void;
-  selectedAgent: AgentId;
-  setSelectedAgent: (id: AgentId) => void;
-  activeTopic: string;
-  activeCategory: string;
+  attachments: Attachment[];
+  setAttachments: (list: Attachment[]) => void;
 };
 
-export function ChatMain({ messages, isTyping, input, setInput, onSend, selectedAgent, setSelectedAgent, activeTopic, activeCategory }: ChatProps) {
-  const agent = AGENTS.find(a => a.id === selectedAgent) ?? AGENTS[0];
+export function ChatPane({ tutor, agent, topic, input, setInput, attachments, setAttachments }: ChatProps) {
+  const { messages, isTyping } = tutor;
   const [dragOver, setDragOver] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
-
+  const fileRef = useRef<HTMLInputElement>(null);
+  const speak = useSpeak();
   const speech = useSpeech(text => setInput(input ? `${input.replace(/\s+$/, "")} ${text}` : text));
   const micTitle = !speech.supported
     ? "Voice input isn't supported in this browser"
     : speech.error ?? (speech.listening ? "Listening… click to stop" : "Voice input");
 
+  // Keep the newest message in view by scrolling the list itself, never the page.
+  // A fresh chat stays at its top (the welcome message); after that, follow the conversation.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || (messages.length === 1 && !isTyping)) return;
+    box.scrollTo({ top: box.scrollHeight, behavior: calm() ? "auto" : "smooth" });
+  }, [messages.length, isTyping]);
+
+  const canSend = (input.trim() !== "" || attachments.length > 0) && !isTyping;
   const send = () => {
-    onSend();
+    if (!canSend) return;
+    tutor.send(input, agent.id, attachments.length ? { names: attachments.map(a => a.name), text: attachmentText(attachments) } : undefined);
+    setInput("");
+    setAttachments([]);
+    setNotice(null);
     if (inputRef.current) inputRef.current.style.height = "";
   };
 
+  const addFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    const { added, rejected } = await readAttachments(Array.from(list));
+    const fresh = added.filter(a => !attachments.some(x => x.id === a.id));
+    if (fresh.length) setAttachments([...attachments, ...fresh]);
+    setNotice(rejected.length ? rejected.join(" ") : null);
+  };
+  const pick = (kind: AttachKind) => {
+    const el = fileRef.current;
+    if (!el) return;
+    el.accept = ACCEPT[kind];
+    el.click();
+  };
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    void addFiles(e.dataTransfer.files);
+  };
+
+  const lastId = messages[messages.length - 1]?.id;
+  const asked = messages.some(m => m.ask);
+  /** Only the newest reply can be asked again: its replacement lands at the end of the list. */
+  const canRedo = (m: Msg) => m.id === lastId && asked && !isTyping;
+
   return (
-    <main style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: "var(--pan)" }}>
-      {/* agent tabs */}
-      <div role="tablist" aria-label="Agents" style={{ display: "flex", background: "var(--pan2)", borderBottom: "1px solid var(--line)", flex: "none", overflowX: "auto" }}>
-        {AGENTS.map(a => {
-          const on = a.id === selectedAgent;
-          return (
-            <button key={a.id} role="tab" aria-selected={on} className="tab" onClick={() => setSelectedAgent(a.id)}
-              style={{ borderTopColor: on ? a.color : "transparent", color: on ? "var(--tx)" : undefined, background: on ? "var(--pan)" : "transparent" }}>
-              <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: a.color }} />
-              {a.file}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* breadcrumb */}
-      <div style={{ padding: "0 16px", height: "32px", display: "flex", alignItems: "center", fontSize: "12px", color: "var(--mut)", borderBottom: "1px solid var(--line)", flex: "none" }}>
-        DSA › {activeCategory} › <span style={{ color: "var(--cy)" }}>{toSlug(activeTopic)}.dsa</span>
-      </div>
-
-      {/* messages */}
-      <div
-        className="msgs"
-        aria-live="polite"
-        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={e => { e.preventDefault(); setDragOver(false); }}
-      >
-        {dragOver && (
-          <div className="drop">
-            <div style={{ borderRadius: "14px", padding: "40px 48px", textAlign: "center", border: "2px dashed #f59e0b", background: "var(--pan)" }}>
-              <Icon d={ICONS.pdf} size={44} style={{ color: "#f59e0b", margin: "0 auto 12px", display: "block" }} />
-              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--tx)", fontFamily: "var(--font-sans), sans-serif" }}>Drop your file here</p>
-              <p style={{ fontSize: "13px", color: "var(--mut)", marginTop: "6px", fontFamily: "var(--font-sans), sans-serif" }}>PDF, image, or document</p>
-            </div>
+    <div
+      className="lw-chat"
+      onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragOver(true); } }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false); }}
+      onDrop={onDrop}
+    >
+      {dragOver && (
+        <div className="lw-drop" aria-hidden="true">
+          <div>
+            <Icon d={ICONS.attach} size={32} />
+            <b>Drop a file here</b>
+            <span>Text and code files are sent with your question</span>
           </div>
-        )}
+        </div>
+      )}
 
+      <div ref={boxRef} className="lw-msgs" role="log" aria-live="polite" aria-label="Conversation" tabIndex={0}>
         {messages.map((m, i) => {
           const u = m.role === "user";
           // Stagger the opening messages; later ones arrive one at a time and animate immediately.
           const delay = i < 4 ? `${i * 0.07}s` : undefined;
           if (m.kind === "system") {
             return (
-              <div key={m.id} className="in" role="status"
-                style={{ animationDelay: delay, alignSelf: "stretch", padding: "8px 12px", borderRadius: "10px", border: "1px dashed var(--rd)", color: "var(--rd)", fontFamily: "var(--font-mono), monospace", fontSize: "12px" }}>
-                ⚠ {m.content}
+              <div key={m.id} className="in lw-sys" style={{ animationDelay: delay }}>
+                <span><b>Could not answer.</b> {m.content}</span>
+                {canRedo(m) && <button type="button" className="alt sm" onClick={() => tutor.regenerate(m.id)}>Try again</button>}
               </div>
             );
           }
           return (
-            <div key={m.id} className="in"
-              style={{ animationDelay: delay, alignSelf: u ? "flex-end" : "flex-start", maxWidth: "78%", padding: "12px 16px", borderRadius: "12px", background: u ? "var(--tgold)" : "var(--well)", border: `1px solid ${u ? "var(--bgold)" : "var(--bd)"}` }}>
-              <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: "11px", letterSpacing: ".1em", color: u ? "var(--gt)" : (m.agentColor ?? "var(--gt)"), marginBottom: "4px" }}>
-                {u ? "YOU" : `${(m.agent ?? "Orchestrator").toUpperCase()} AGENT`}
+            <div key={m.id} className="in lw-msg" data-me={u || undefined} style={{ animationDelay: delay }}>
+              <div className="lw-bubble">
+                <div className="lab lw-who">{u ? "You" : `${m.agent ?? "Orchestrator"} agent`}</div>
+                {u ? <div style={{ whiteSpace: "pre-line" }}>{m.content}</div> : <Reply content={m.content} />}
+                {m.note && <div className="mut lw-note">{m.note}</div>}
+                {m.actions && m.actions.length > 0 && (
+                  <div className="lw-chips">
+                    {m.actions.map(a => (
+                      <Link key={a.href + a.label} href={a.href} className="sign">{a.label} <span aria-hidden="true">→</span></Link>
+                    ))}
+                  </div>
+                )}
               </div>
-              {u ? (
-                <div style={{ whiteSpace: "pre-line", color: "var(--tx)" }}>{m.content}</div>
-              ) : (
-                <div className="md">{renderContent(m.content)}</div>
-              )}
-              {m.codeBlock && <CodeBlock code={m.codeBlock} />}
-              {m.note && <div style={{ marginTop: "6px", fontSize: "12px", fontStyle: "italic", color: "var(--mut)" }}>{m.note}</div>}
-              {m.actions && m.actions.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
-                  {m.actions.map(a => (
-                    <Link key={a.href + a.label} href={a.href} className="quick chip">{a.label} →</Link>
-                  ))}
+              {!u && (
+                <div className="m mut lw-acts">
+                  <button type="button" className="ic" aria-label="Helpful" title="Helpful" aria-pressed={m.rating === "up"} onClick={() => tutor.rate(m.id, "up")}>
+                    <Icon d={ICONS.helpful} size={15} stroke={2} />
+                  </button>
+                  <button type="button" className="ic" aria-label="Not helpful" title="Not helpful" aria-pressed={m.rating === "down"} onClick={() => tutor.rate(m.id, "down")}>
+                    <Icon d={ICONS.unhelpful} size={15} stroke={2} />
+                  </button>
+                  <button type="button" className="ic" aria-label={speak.speakingId === m.id ? "Stop reading" : "Read aloud"} aria-pressed={speak.speakingId === m.id}
+                    title={speak.supported ? (speak.speakingId === m.id ? "Stop reading" : "Read aloud") : "Reading aloud isn't supported in this browser"}
+                    disabled={!speak.supported} onClick={() => speak.toggle(m.id, m.content)}>
+                    <Icon d={ICONS.speak} size={15} stroke={2} />
+                  </button>
+                  <button type="button" className="ic" aria-label="Regenerate" title={canRedo(m) ? "Ask again" : "Only the newest reply can be regenerated"}
+                    disabled={!canRedo(m)} onClick={() => tutor.regenerate(m.id)}>
+                    <Icon d={ICONS.redo} size={15} stroke={2} />
+                  </button>
+                  <MsgTime at={m.at} />
                 </div>
               )}
             </div>
@@ -156,120 +217,62 @@ export function ChatMain({ messages, isTyping, input, setInput, onSend, selected
         })}
 
         {isTyping && (
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--mut)", fontFamily: "var(--font-mono), monospace", fontSize: "12px" }}>
-            <i className="dot" />
-            <i className="dot" style={{ animationDelay: ".2s" }} />
-            <i className="dot" style={{ animationDelay: ".4s" }} /> thinking...
+          <div className="m mut lw-typing">
+            <i className="dot3" /><i className="dot3" /><i className="dot3" /> {agent.label} agent is thinking...
           </div>
         )}
 
         {messages.length === 1 && (
           <div className="in" style={{ animationDelay: ".3s" }}>
-            <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: "12px", color: "var(--mut)", marginBottom: "8px" }}>{"// Quick Start"}</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            <div className="lab" style={{ marginBottom: 8 }}>Quick start</div>
+            <div className="lw-quick">
               {QUICK_PROMPTS.map(q => (
-                <button key={q} className="quick" onClick={() => { setInput(q); inputRef.current?.focus(); }}>{q}</button>
+                <button type="button" key={q} onClick={() => { setInput(q); inputRef.current?.focus(); }}>{q}</button>
               ))}
             </div>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
-      {/* input bar */}
-      <div style={{ flex: "none", borderTop: "1px solid var(--line)", padding: "10px 16px 14px", background: "var(--pan2)" }}>
-        <div style={{ fontSize: "11px", color: "var(--mut)", marginBottom: "8px" }}>
-          <span style={{ color: agent.color }}>▶ {agent.label} Mode</span> · {activeTopic} · ⏎ send ⇧⏎ newline
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: "8px", padding: "6px", border: "1px solid var(--bd2)", borderRadius: "12px", background: "var(--pan)" }}>
-          <button className="ico-btn" aria-label="Attach file" title="Attach file"><Icon d={ICONS.attach} size={18} /></button>
-          <button className="ico-btn" aria-label="Upload image" title="Upload image"><Icon d={ICONS.image} size={18} /></button>
-          <button className="ico-btn" aria-label="Upload PDF" title="Upload PDF"><Icon d={ICONS.pdf} size={18} /></button>
+      <div className="lw-composer">
+        {attachments.length > 0 && (
+          <ul className="lw-atts" aria-label="Attached files">
+            {attachments.map(a => (
+              <li key={a.id} className="m">
+                {a.name}
+                <button type="button" aria-label={`Remove ${a.name}`} title="Remove" onClick={() => setAttachments(attachments.filter(x => x.id !== a.id))}>
+                  <Icon d={ICONS.close} size={12} stroke={2.4} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {notice && <p role="status" className="lw-notice">{notice}</p>}
+        <div className="lw-inputbox">
+          <button type="button" className="ic" aria-label="Attach file" title="Attach a text or code file" onClick={() => pick("file")}><Icon d={ICONS.attach} /></button>
+          <button type="button" className="ic" aria-label="Upload image" title="Upload image" onClick={() => pick("image")}><Icon d={ICONS.image} /></button>
+          <button type="button" className="ic" aria-label="Upload PDF" title="Upload PDF" onClick={() => pick("pdf")}><Icon d={ICONS.pdf} /></button>
           <label htmlFor="chat-in" className="sr-only">Message</label>
           <textarea
             id="chat-in"
             ref={inputRef}
-            className="chat-in"
             rows={1}
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
-            onInput={e => { const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; }}
-            placeholder={`Ask ${agent.label} Agent about ${activeTopic}...`}
+            onInput={e => { const t = e.currentTarget; t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 120)}px`; }}
+            placeholder={`Ask ${agent.label} agent about ${topic}...`}
           />
-          <button className="ico-btn" aria-label={speech.listening ? "Stop voice input" : "Voice input"} aria-pressed={speech.listening}
-            title={micTitle} disabled={!speech.supported} onClick={speech.toggle}
-            style={speech.listening ? { color: "var(--rd)", background: "var(--tpk)" } : !speech.supported ? { opacity: 0.4 } : undefined}>
-            <Icon d={ICONS.mic} size={18} />
+          <button type="button" className="ic lw-mic" aria-label={speech.listening ? "Stop voice input" : "Voice input"} aria-pressed={speech.listening}
+            title={micTitle} disabled={!speech.supported} onClick={speech.toggle}>
+            <Icon d={ICONS.mic} />
           </button>
-          <button className="send" onClick={send} disabled={!input.trim() || isTyping}>Send</button>
+          <button type="button" className="go sm" onClick={send} disabled={!canSend}>Send</button>
         </div>
+        <div className="m mut lw-hint">{agent.label} mode · {topic} · Enter sends, Shift+Enter adds a line</div>
+        <input ref={fileRef} type="file" multiple hidden tabIndex={-1} aria-hidden="true"
+          onChange={e => { void addFiles(e.target.files); e.target.value = ""; }} />
       </div>
-    </main>
-  );
-}
-
-export function OutlinePanel({ lesson, lessonStatus, activeTopic, busy, onExplain }: {
-  lesson: LessonInfo | null;
-  lessonStatus: LessonStatus;
-  activeTopic: string;
-  busy: boolean;
-  onExplain: () => void;
-}) {
-  const { isDark } = useTheme();
-  return (
-    <aside aria-label="Outline" style={{ width: "250px", flex: "none", background: "var(--pan2)", borderLeft: "1px solid var(--line)", overflowY: "auto", fontSize: "12px" }}>
-      <div className="lab" style={{ color: "var(--mut2)" }}>Outline</div>
-      <div className={`side-card${lesson ? " ok" : ""}`}>
-        <div className="lab">Grounding</div>
-        {lessonStatus === "checking" ? (
-          <span style={{ color: "var(--mut)" }}><i className="spin" style={{ width: "10px", height: "10px", marginRight: "6px" }} />Checking for a visual lesson…</span>
-        ) : lesson ? (
-          <>
-            <div style={{ color: "var(--mut2)" }}>
-              Grounded in: <b style={{ color: "var(--tx)" }}>{lesson.topic}</b> · frame {lesson.current + 1}/{lesson.total}
-            </div>
-            {lesson.frameTitle && <div style={{ color: "var(--mut)", marginTop: "2px" }}>{lesson.frameTitle}</div>}
-            <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
-              <button className="ghost-btn" style={{ minHeight: "30px", padding: "0 10px", fontSize: "12px" }} onClick={onExplain} disabled={busy}>Explain this step</button>
-              <Link href={`/lesson/visual?topic=${encodeURIComponent(lesson.topic)}`} style={{ alignSelf: "center", color: "var(--cy)" }}>Open studio →</Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <div style={{ color: "var(--mut2)" }}>No visual lesson in this session yet — the tutor needs one to ground its answers.</div>
-            <Link href={`/lesson/visual?topic=${encodeURIComponent(activeTopic)}`} style={{ display: "inline-block", marginTop: "8px", color: "var(--gt)" }}>
-              Generate a lesson on {activeTopic} →
-            </Link>
-          </>
-        )}
-      </div>
-      <div className="lab">Concept summary <span style={{ marginLeft: "auto", color: "var(--faint)" }}>05</span></div>
-      <div style={{ color: "var(--mut)" }}>
-        {["Node structure", "Head pointer", "Traversal", "Insertion", "Deletion"].map((c, i) => (
-          <div key={c} className="row" style={{ gap: "10px" }}><span className="num">{String(i + 1).padStart(2, "0")}</span>{c}</div>
-        ))}
-      </div>
-      <div className="lab">Complexity</div>
-      <table className="table" aria-label="Linked list complexity">
-        <thead><tr><th>Op</th><th style={{ color: "var(--gt)" }}>time</th><th style={{ color: "var(--vi)" }}>space</th></tr></thead>
-        <tbody>
-          {[["Access", "O(n)", "O(1)"], ["Search", "O(n)", "O(1)"], ["Insert (head)", "O(1)", "O(1)"], ["Insert (tail)", "O(n)", "O(1)"], ["Delete", "O(n)", "O(1)"]].map(([op, t, s]) => (
-            <tr key={op} className="row-hover"><td>{op}</td><td style={{ color: "var(--gt)" }}>{t}</td><td style={{ color: "var(--vi)" }}>{s}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="lab">Code skeleton</div>
-      <div data-theme="dark" className="side-card code" style={{ marginTop: 0 }}>
-        <span className="k">class</span> <span className="t">Node</span>:{"\n"}
-        {"  "}<span className="k">def</span> <span className="f">__init__</span>(self, val):{"\n"}
-        {"    "}self.val = val{"\n"}
-        {"    "}self.next = <span className="k">None</span>
-      </div>
-      <div className="side-card gold" style={{ color: isDark ? "#f3dfb4" : "var(--mut2)", fontFamily: "var(--font-sans), sans-serif", fontSize: "13px" }}>
-        <div className="lab" style={{ color: "var(--gt)" }}>Pro tip</div>
-        Draw the linked list on paper while coding. Visualizing pointer changes prevents bugs.
-      </div>
-    </aside>
+    </div>
   );
 }

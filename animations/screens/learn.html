@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSARunway learn workspace</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+
+:root,[data-theme="dark"]{--bg:#0a0b0d;--sf:#121417;--sf2:#1b1e22;--ink:#f2f3ee;--mut:#a5aaa3;--hair:#23272c;--bd2:#383d44;--amb:#f59e0b;--ambt:#f7b23b;--ambs:#2a2010;--grn:#45d18f;--grns:#10261b;--red:#ff7a66;--reds:#2e1612;--blu:#86a8ff;--blus:#151d33;--dot:rgba(242,243,238,.045);--glass:rgba(16,18,21,.62);--glassb:rgba(255,255,255,.11);color-scheme:dark}
+[data-theme="light"]{--bg:#f4f4f1;--sf:#ffffff;--sf2:#eaebe6;--ink:#121416;--mut:#555b61;--hair:#dcdfd8;--bd2:#b6bab2;--amb:#f59e0b;--ambt:#8a5300;--ambs:#fdefcf;--grn:#0b7442;--grns:#dcf1e4;--red:#c2331f;--reds:#fae3de;--blu:#1f4fd1;--blus:#e0e7fb;--dot:rgba(19,21,23,.07);--glass:rgba(255,255,255,.74);--glassb:rgba(18,20,22,.1);color-scheme:light}
+[data-theme]{color:var(--ink)}
+body{margin:0;background:var(--bg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:var(--ambt)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.d{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+.acc{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:var(--amb)}
+.m{font-family:'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--mut)}
+.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.root{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15.5px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background-color .25s}
+.go{background:var(--amb);color:#131517}.go:hover{color:#131517;transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,158,11,.75)}
+.alt{background:var(--glass);color:var(--ink);border-color:var(--bd2);backdrop-filter:blur(10px)}.alt:hover{color:var(--ink);border-color:var(--amb);transform:translateY(-2px)}
+.go:active,.alt:active{transform:translateY(0)}
+.sm{min-height:40px;padding:0 16px;font-size:14px}
+.sign{display:inline-flex;align-items:center;gap:8px;background:var(--ambs);color:var(--ambt);padding:5px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.35);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.navp{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;min-height:60px;padding:6px 8px 6px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glassb);box-shadow:0 14px 44px -20px rgba(0,0,0,.7)}
+.navl{display:flex;gap:2px;flex:1 1 auto;justify-content:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nl{position:relative;padding:9px 14px;font-weight:500;font-size:14.5px;border-radius:999px;color:var(--mut);transition:color .2s,background-color .2s}.nl:hover{background:var(--sf2);color:var(--ink)}
+.nl.on,.nl.on:hover{color:var(--ink);background:var(--sf2)}.nl.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:2px;box-shadow:0 0 10px var(--amb)}
+.undernav{padding-top:112px}
+.box{background:var(--sf);border:1px solid var(--hair);border-radius:18px;min-width:0}
+.tar{background:#101214;border:1px solid #23272c;border-radius:18px}
+.hov{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.hov:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.6);box-shadow:0 26px 60px -30px rgba(245,158,11,.45);color:inherit}
+.rule{border-top:1px solid var(--hair)}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--hair) 0 16px,transparent 16px 22px)}
+.dash>i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--amb) 0 16px,transparent 16px 22px);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,opacity .3s,border-color .25s,left .45s cubic-bezier(.2,.8,.2,1),height .3s}
+.pip{display:inline-block;width:26px;height:10px;vertical-align:-1px;margin-right:8px}
+.pE{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--bd2) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pM{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pH{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--ink) 20px 26px)}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd2)}
+.tb td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.inp{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.seg{min-height:40px;padding:0 16px;border:1px solid var(--bd2);border-radius:999px;background:transparent;font-size:14px;font-weight:500;margin-right:6px;transition:background-color .2s,color .2s}
+.in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+@keyframes in{from{opacity:.01;transform:translateY(18px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sr{from{opacity:.12;transform:translateY(48px) scale(.985)}}
+@supports (animation-timeline:view()){.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (max-width:860px){.navp{flex-wrap:wrap;border-radius:24px;padding:8px 10px 6px 18px}.navl{order:3;flex:1 1 100%;justify-content:flex-start}.undernav{padding-top:156px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 14px;text-align:left;background:none;border:0;font-size:14px}
+.row:hover{background:var(--sf2)}
+.dot3{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bnc 1.2s infinite}
+.spin{width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-1px}
+.ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--mut);border-radius:12px}.ic:hover{background:var(--sf2);color:var(--ink)}
+@keyframes bnc{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div data-theme="dark" class="root" style="min-height:1790px">
+<header style="position:sticky;top:0;z-index:50;padding:12px 16px 0;margin-bottom:-76px;pointer-events:none"><div class="navp"><a href="index.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);padding:10px 0;white-space:nowrap">DSA<span style="color:#f59e0b">Runway</span></a><nav class="navl" aria-label="Main"><a class="nl" href="index.html">Home</a><a class="nl" href="dashboard.html">Dashboard</a><a class="nl on" href="learn.html">Learn</a><a class="nl" href="visualizer.html">Visualizer</a><a class="nl" href="topics.html">Topics</a><a class="nl" href="sheets.html">Sheets</a></nav><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button aria-label="Switch between day and night theme" title="Switch theme" style="width:42px;height:42px;flex:none;border:1px solid var(--glassb);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg></button><a href="profile.html" aria-label="Profile settings" class="m" style="width:44px;height:44px;border-radius:50%;background:var(--amb);color:#131517;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">DL</a></div></div></header><section data-theme="dark" style="position:relative;background:#08090b;overflow:hidden;border-bottom:1px solid #23272c"><img src="../media/posters/runway-night.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:.8"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#0a0b0d 0%,rgba(10,11,13,.84) 42%,rgba(10,11,13,.25) 100%),linear-gradient(0deg,#0a0b0d 0%,rgba(10,11,13,0) 45%)"></div><div class="wrap undernav in" style="position:relative;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between"><div style="min-width:0"><nav aria-label="Breadcrumb" class="m mut" style="font-size:13px;margin-bottom:14px"><a href="index.html" style="text-decoration:underline">Home</a> <span aria-hidden="true">/</span> <span style="color:#f7b23b">Learn</span></nav><h1 class="d" style="font-size:clamp(38px,4.8vw,68px)">Tutor &amp; compiler</h1><p class="mut" style="margin:14px 0 0;font-size:18px;max-width:62ch">Ask the tutor a question, or write and run code. One workspace, same layout as the visualizer.</p></div><div style="display:flex"><button class="seg" style="min-height:48px;padding:0 20px;background:#f59e0b;color:#131517;border-color:rgba(255,255,255,.35)">AI tutor</button><button class="seg" style="min-height:48px;padding:0 20px;background:rgba(14,16,18,.6);color:#eef0ea;border-color:rgba(255,255,255,.35)">Compiler</button></div></div></section>
+<main class="wrap" style="padding-top:36px;padding-bottom:80px">
+<section class="in" style="border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:var(--sf)">
+
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="lab">Agent</span><div style="display:flex;flex-wrap:wrap"><button class="seg" title="Explain concepts" style="background:var(--ink);color:var(--bg)">Teacher</button><button class="seg" title="Quiz & evaluate" style="background:transparent;color:var(--ink)">Assess</button><button class="seg" title="Review mistakes" style="background:transparent;color:var(--ink)">Feedback</button><button class="seg" title="Guided nudge" style="background:transparent;color:var(--ink)">Hint</button></div></div>
+<div class="m mut" style="font-size:13px">DSA / Linear Structures / <span style="color:var(--ambt)">linked-lists.dsa</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap">
+<aside style="flex:1 1 240px;max-width:100%;min-width:0;border-right:1px solid var(--hair);max-height:640px;overflow-y:auto">
+<div style="padding:12px 14px"><label for="lq" style="position:absolute;left:-9999px">Search topics</label><input id="lq" class="inp" value="" placeholder="Search topics..." style="min-height:40px;border-width:1px"></div>
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">+</span>Gate A · Fundamentals</button>
+
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">−</span>Gate B · Linear Structures</button>
+<button class="row" style="padding-left:34px;background:var(--ambs);font-weight:700"><span style="width:6px;height:6px;background:var(--amb)"></span>Linked Lists</button><button class="row" style="padding-left:34px;background:transparent;font-weight:400"><span style="width:6px;height:6px;background:var(--mut)"></span>Stacks</button><button class="row" style="padding-left:34px;background:transparent;font-weight:400"><span style="width:6px;height:6px;background:var(--mut)"></span>Queues</button><button class="row" style="padding-left:34px;background:transparent;font-weight:400"><span style="width:6px;height:6px;background:var(--mut)"></span>Deque</button>
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">+</span>Gate C · Trees</button>
+
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">+</span>Gate D · Graphs</button>
+
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">+</span>Gate E · Algorithms</button>
+
+
+<button class="row lab" style="color:var(--ink)"><span class="m" style="width:12px">+</span>Gate F · Advanced</button>
+
+
+</aside>
+<div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column" class="root">
+<div style="height:470px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px">
+
+<div class="in" style="align-self:flex-start;max-width:80%">
+<div style="padding:12px 16px;border-radius:16px;background:var(--sf);border:1px solid var(--hair)"><div class="lab" style="font-size:11px;color:var(--blu);margin-bottom:4px">Orchestrator agent</div><div style="white-space:pre-line">Hello! I'm your DSARunway tutor. I use a Socratic approach — I'll guide you with questions rather than giving direct answers, helping you build genuine understanding. What topic would you like to explore today? You can also upload a document, image of your handwritten solution, or speak to me!</div></div>
+<div class="m mut" style="display:flex;align-items:center;gap:2px;font-size:11px;margin-top:2px"><button class="ic" aria-label="Helpful" title="Helpful" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 1H7"></path></svg></button><button class="ic" aria-label="Not helpful" title="Not helpful" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 13V4h3v9zM17 13l-4 8a2 2 0 0 1-2-2v-4H5a2 2 0 0 1-2-2l2-8a2 2 0 0 1 2-1h10"></path></svg></button><button class="ic" aria-label="Read aloud" title="Read aloud" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"></path></svg></button><button class="ic" aria-label="Regenerate" title="Regenerate" style="width:36px;height:36px"><svg aria-hidden="true" width="15" height="15" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"></path></svg></button><span style="margin-left:6px">10:30 AM</span></div>
+</div>
+
+
+<div><div class="lab" style="margin-bottom:8px">Quick start</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">Explain Linked Lists with an example</button><button style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">How does BFS differ from DFS?</button><button style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">I'm stuck on a DP problem — help?</button><button style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">Quiz me on Binary Trees</button><button style="min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--sf);font-size:14px">What's the time complexity of merge sort?</button></div></div>
+</div>
+<div style="border-top:1px solid var(--hair);padding:12px 16px;background:var(--sf)">
+<div style="display:flex;align-items:flex-end;gap:6px;border:1px solid var(--bd2);border-radius:12px;padding:4px;background:var(--sf)">
+<button class="ic" aria-label="Attach file" title="Attach file"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"></path></svg></button>
+<button class="ic" aria-label="Upload image" title="Upload image"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"></path></svg></button>
+<button class="ic" aria-label="Upload PDF" title="Upload PDF"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"></path></svg></button>
+<label for="chat-in" style="position:absolute;left:-9999px">Message</label>
+<textarea id="chat-in" rows="1" value="" placeholder="Ask Teacher agent about Linked Lists..." style="flex:1;min-height:44px;max-height:120px;resize:none;background:transparent;border:0;padding:11px 6px;outline:none"></textarea>
+<button class="ic" aria-label="Voice input" title="Voice input"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+<button class="go sm" style="min-height:44px">Send</button>
+</div>
+<div class="m mut" style="font-size:12px;margin-top:8px">Teacher mode · Linked Lists · Enter sends, Shift+Enter adds a line</div>
+</div>
+</div>
+<aside style="flex:1 1 250px;max-width:100%;min-width:0;border-left:1px solid var(--hair);padding:16px;display:flex;flex-direction:column;gap:16px;font-size:14px">
+<div><div class="lab">Outline · concept summary</div><ul style="margin:8px 0 0;padding-left:18px"><li>Node structure</li><li>Head pointer</li><li>Traversal</li><li>Insertion</li><li>Deletion</li></ul></div>
+<div><div class="lab">Complexity · time / space</div><div class="m" style="display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;margin-top:8px;font-size:13px"><span>Access</span><span>O(n)</span><span class="mut">O(1)</span><span>Search</span><span>O(n)</span><span class="mut">O(1)</span><span>Insert (head)</span><span>O(1)</span><span class="mut">O(1)</span><span>Insert (tail)</span><span>O(n)</span><span class="mut">O(1)</span><span>Delete</span><span>O(n)</span><span class="mut">O(1)</span></div></div>
+<div><div class="lab">Code skeleton</div><div class="m tar" data-theme="dark" style="margin-top:8px;padding:12px;font-size:13px;white-space:pre;overflow-x:auto;color:#d8dbd4">class Node:
+    def __init__(self, val):
+        self.val = val
+        self.next = None</div></div>
+<div style="padding:12px;background:var(--ambs);border:1px solid var(--ink);border-radius:12px"><b>Pro tip</b><br>Draw the linked list on paper while coding. Visualizing pointer changes prevents bugs.</div>
+</aside>
+</div>
+
+
+
+
+<div class="m" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:8px 16px;background:#131517;color:#d8dbd4;font-size:12px;border-top:1px solid var(--hair)">
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span style="background:#f59e0b;color:#131517;padding:1px 8px;border-radius:6px;font-weight:600">Teacher agent</span><span>Linked Lists</span><span style="color:#45d18f">● Online</span></div>
+<div style="display:flex;gap:16px"><span>Python</span><span>UTF-8</span><span style="color:#f59e0b">DSARunway</span></div>
+</div>
+</section>
+</main><footer style="background:#0c0d0f;color:#d8dbd4;border-top:1px solid #23272c;overflow:hidden" data-theme="dark">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:32px;padding-top:56px;padding-bottom:36px">
+<div><a href="index.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:#f2f3ee">DSA<span style="color:#f59e0b">Runway</span></a><p class="mut" style="font-size:14px;margin:12px 0 0">Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.</p></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Learn</div><a style="padding:8px 0" href="learn.html">AI Tutor Session</a><a style="padding:8px 0" href="visualizer.html">Algorithm Visualizer</a><a style="padding:8px 0" href="topics.html">DSA Topics</a><a style="padding:8px 0" href="sheets.html">DSA Sheets</a><a style="padding:8px 0" href="dashboard.html">Progress Dashboard</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">DSARunway</div><a style="padding:8px 0" href="index.html">Home</a><a style="padding:8px 0" href="login.html">Learner Login</a><a style="padding:8px 0" href="login.html">Create Account</a><a style="padding:8px 0" href="profile.html">My Profile</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Follow</div><a style="padding:8px 0" href="#">YouTube</a><a style="padding:8px 0" href="#">Twitter</a><a style="padding:8px 0" href="#">Instagram</a><a style="padding:8px 0" href="#">LinkedIn</a></div>
+</div>
+<div class="wrap m mut" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:12.5px;padding-top:18px;padding-bottom:8px;border-top:1px solid #23272c"><span>© 2025–26 DSARunway. A capstone project at Thapar Institute of Engineering &amp; Technology, TIET–UQ Centre of Excellence in Data Science and AI.</span><span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi</span></div>
+<div aria-hidden="true" style="font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(72px,17vw,260px);line-height:.86;text-align:center;white-space:nowrap;margin-bottom:-.14em;color:#17191c">DSA<span style="color:#2b2110">Runway</span></div>
+</footer>
+</div>
+<script>
+/* static preview only: the theme button works, everything else is a picture of the opening state */
+document.querySelectorAll('button[aria-label^="Switch between day"]').forEach(function(b){b.addEventListener('click',function(){var r=document.querySelector('[data-theme]');r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark');});});
+</script>
+</body>
+</html>

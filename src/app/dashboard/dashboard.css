@@ -1,84 +1,122 @@
-/* Dashboard-only styles. Every selector is scoped under .pg-dashboard — global CSS leaks across routes.
-   Cards use the shared .card scale (14px radius, 1px hairline); only the padding is set here. */
+/* Dashboard-only styles. Global once loaded, so every class is prefixed db-. */
 
-.pg-dashboard .blob { filter: blur(110px); }
+.db-main { padding-top: 36px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 28px; }
 
-.pg-dashboard .card { padding: 20px 22px; }
-/* Revealed cards still lift on hover (the reveal's `transform: none` would otherwise win). */
-.pg-dashboard .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
+/* ─── Header band: the date control ─── */
+.db-date { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 1px solid var(--bd2); border-radius: 12px; background: rgba(14, 16, 18, .6); cursor: pointer; transition: border-color .2s; }
+.db-date:hover, .db-date:focus-within { border-color: var(--amb); }
+.db-date input { background: transparent; border: 0; padding: 0; font-size: 14px; min-height: 40px; cursor: pointer; }
 
-/* ─── Section header: title left, meta right, one 32px line ─── */
-.pg-dashboard .ct { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
-.pg-dashboard .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 14px; }
-.pg-dashboard .eyebrow { letter-spacing: .14em; color: var(--mut); font-size: 11px; }
+/* A scroll box must be the containing block of what is inside it: an absolutely
+   positioned .sr-only label would otherwise escape the clip and widen the page. */
+.db-scroll { position: relative; }
 
-/* ─── Stat tiles: equal height, numbers on one baseline, footnote pinned ─── */
-.pg-dashboard .stat { gap: 8px; }
-.pg-dashboard .stat-n { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 4px; }
-.pg-dashboard .stat-n small { font-size: 22px; color: var(--faint); font-weight: 600; }
-.pg-dashboard .stat-f { font-size: 13px; min-height: 20px; }
+/* ─── Section headings ─── */
+.db-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-top: 14px; }
+.db-h2 { font-size: 30px; }
+.db-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
+.db-box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.db-more { font-size: 14px; padding: 10px 0; }
+/* 18px tall, so it never makes the label row it sits in taller */
+.db-sample { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; color: var(--mut); padding: 0 7px; border: 1px dashed var(--bd2); border-radius: 999px; white-space: nowrap; cursor: help; vertical-align: 1px; }
 
-/* ─── Progress bars: fill from 0 once the enclosing [data-reveal] is in view ─── */
-.pg-dashboard .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.pg-dashboard .bar > div { height: 100%; width: 0; border-radius: 99px; transition: width 1.1s cubic-bezier(.2, .7, .2, 1) .25s; }
-.pg-dashboard [data-reveal][data-in] .bar > div { width: var(--w, 0%); }
+/* ─── First row: "Next on your path" stage + the four numbers ─── */
+.db-top { display: flex; flex-wrap: wrap; gap: 20px; }
+.db-next { flex: 999 1 560px; padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+.db-next-h { font-size: clamp(38px, 9vw, 52px); margin-top: 8px; overflow-wrap: anywhere; }
+/* #30343a: the hairline on the fixed night stage, as in the design */
+.db-recs-wrap { border-top: 1px solid #30343a; padding-top: 16px; }
+.db-recs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0 28px; }
+.db-recs li > * { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid #30343a; }
+.db-recs .m { font-size: 13px; white-space: nowrap; }
+.db-recs a { transition: border-color .2s; }
+.db-recs a:hover { border-bottom-color: #f59e0b; }
 
-/* ─── Charts: line draws, area fades up, donut arcs sweep in ─── */
-.pg-dashboard .chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.pg-dashboard [data-reveal][data-in] .chart-line { animation: draw 1.6s cubic-bezier(.2, .7, .2, 1) .2s forwards; }
-.pg-dashboard .chart-fill { opacity: 0; transition: opacity .8s ease 1s; }
-.pg-dashboard [data-reveal][data-in] .chart-fill { opacity: 1; }
-.pg-dashboard .chart-dot { opacity: 0; transition: opacity .3s ease 1.7s; }
-.pg-dashboard [data-reveal][data-in] .chart-dot { opacity: 1; }
-.pg-dashboard .donut { stroke-dasharray: 0 377; transition: stroke-dasharray 1s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
-.pg-dashboard [data-reveal][data-in] .donut { stroke-dasharray: var(--f) 377; }
-.pg-dashboard .legend-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; min-height: 28px; font-size: 13px; }
+.db-stats { flex: 1 1 340px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.db-stat { padding: 18px 0 18px 16px; min-width: 0; }
+.db-stat:nth-child(odd) { padding: 18px 16px 18px 0; border-right: 1px solid var(--hair); }
+.db-stat:nth-child(-n+2) { border-bottom: 1px solid var(--hair); }
+.db-stat-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.db-stat-n { font-size: 60px; margin-top: 6px; white-space: nowrap; }
+.db-stat-n[data-long] { font-size: 44px; line-height: 1.42; }
+.db-stat-f { font-size: 13px; }
 
-/* ─── Recent sessions table ─── */
-.pg-dashboard .table td, .pg-dashboard .table th { padding: 10px 10px; }
-.pg-dashboard .table td:first-child, .pg-dashboard .table th:first-child { padding-left: 4px; width: 2ch; }
-.pg-dashboard .table td:last-child, .pg-dashboard .table th:last-child { padding-right: 4px; text-align: right; }
-.pg-dashboard .table tbody tr { transition: background .18s; }
-.pg-dashboard .table tbody tr:hover { background: var(--well); }
+/* ─── DSA progress ─── */
+.db-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 48px; }
+.db-progress > div { padding: 14px 0; border-bottom: 1px solid var(--hair); }
+/* Dashes below the fold fill when their block is revealed, not while it is off screen */
+html[data-js] .db-main [data-reveal]:not([data-in]) .dash > i,
+html[data-js] .db-main [data-reveal]:not([data-in]) .db-track-fill { animation-play-state: paused; }
 
-/* ─── Achievements / reward tiers ─── */
-.pg-dashboard .tile { padding: 16px; border-radius: 10px; gap: 6px; }
-.pg-dashboard .tile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.pg-dashboard .tier-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--bd2); font-size: 12px; }
+/* ─── Charts ─── */
+.db-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 20px; }
+.db-area { position: relative; margin: 14px 0 38px; }
+.db-area svg { display: block; width: 100%; height: auto; }
+.db-area-labels { position: absolute; inset: 0; font-size: 12px; line-height: 1.5; color: var(--mut); pointer-events: none; }
+.db-area-labels span { position: absolute; margin-top: 6px; }
+.db-area-labels .db-area-end { color: var(--on-amb); font-weight: 600; padding-right: 6px; }
+.db-pt { fill: transparent; }
+.db-pt:hover { fill: var(--ink); fill-opacity: .16; }
+.db-split { display: flex; height: 56px; margin-top: 28px; border: 1px solid var(--bd2); border-radius: 12px; overflow: hidden; }
+.db-split > div { display: flex; align-items: center; padding-left: 12px; font-weight: 600; min-width: 0; }
+.db-split > div + div { border-left: 2px solid var(--ink); }
+.db-split [data-level="Easy"] { background: var(--grns); color: var(--grn); }
+.db-split [data-level="Medium"] { background: var(--amb); color: var(--on-amb); }
+.db-split [data-level="Hard"] { background: var(--ink); color: var(--bg); }
+.db-split-key { display: flex; margin-top: 10px; }
+/* A narrow band still shows its whole label; the wider ones give up the room */
+.db-split-key > span { white-space: nowrap; min-width: max-content; }
 
-/* ─── Heatmap: cells fade in column by column (delay capped at .6s) ─── */
-.pg-dashboard .hm-cell { width: 14px; height: 14px; border-radius: 3px; opacity: 0; position: relative; }
-/* Current-streak days: red ring plus a centre dot so the cue is not colour-only */
-.pg-dashboard .hm-cell.streak { outline: 2px solid var(--rd); outline-offset: -2px; }
-.pg-dashboard .hm-cell.streak::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--tx); opacity: .85; }
-.pg-dashboard [data-reveal][data-in] .hm-cell { animation: pg-hm-in .45s ease both; animation-delay: var(--d, 0s); }
-/* Check marks draw only once their section is revealed */
-.pg-dashboard .check-draw { animation: none; }
-.pg-dashboard [data-reveal][data-in] .check-draw { animation: check .5s ease-out forwards; }
-.pg-dashboard .hm-col { display: flex; flex-direction: column; gap: 3px; }
+/* ─── Recent sessions + quick actions ─── */
+.db-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.db-sessions { flex: 999 1 580px; min-width: 0; }
+.db-quick { flex: 1 1 300px; min-width: 0; }
+.db-qa { padding: 0 12px; }
+.db-tb { min-width: 560px; }
+.db-tb tbody tr { transition: background-color .18s; }
+.db-tb tbody tr:hover { background: var(--sf2); }
+.db-topic { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.db-topic > :first-child { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; }
+.db-resume { display: inline-block; font-size: 13px; font-weight: 600; padding: 10px 0; white-space: nowrap; }
+.db-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 0; }
+.db-link { background: none; border: 0; padding: 10px 0; color: var(--ambt); text-decoration: underline; text-underline-offset: 3px; }
+.db-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--bd2); border-radius: 12px; }
+.db-skel-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 49px; padding: 0 12px; border-bottom: 1px solid var(--hair); }
 
-/* ─── Buttons / quick actions ─── */
-.pg-dashboard .btn { color: #0a0f1e; }
-.pg-dashboard .btn:hover { background: #ffb938; color: #0a0f1e; }
-.pg-dashboard .qa {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 44px; border-radius: 10px; border: 1px solid var(--bd2);
-  color: var(--tx); font-weight: 600; font-size: 14px; background: transparent;
-  transition: border-color .2s, background .2s;
-}
-.pg-dashboard .qa:hover { border-color: #f59e0b; color: var(--tx); background: var(--well); }
-.pg-dashboard main a:not(.btn):not(.qa):hover { color: #ffd27a; }
+/* ─── Achievements ─── */
+.db-ach { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.db-ach li { padding: 16px; border-radius: 12px; border: 2px dashed var(--hair); }
+.db-ach .d { font-size: 20px; margin-top: 8px; color: var(--mut); }
+.db-ach [data-earned] { border: 2px solid var(--ink); background: var(--sf); }
+.db-ach [data-earned] .lab { color: var(--grn); }
+.db-ach [data-earned] .d { color: var(--ink); }
 
-/* Rows in "AI recommends": one 48px line each */
-.pg-dashboard .rec { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 10px; }
+/* ─── DSR rewards: a night stage, so fixed hexes from the design ─── */
+.db-rewards { padding: 26px; }
+.db-earn { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.db-earn span { padding: 6px 10px; border: 1px solid #474c53; border-radius: 12px; }
+.db-earn b { color: #f59e0b; }
+.db-track { position: relative; min-width: 620px; height: 74px; }
+.db-track > div { position: absolute; }
+.db-track-line { left: 0; right: 0; top: 34px; height: 6px; background: repeating-linear-gradient(90deg, #5d636a 0 18px, transparent 18px 28px); }
+.db-track-fill { left: 0; top: 34px; height: 6px; background: #f59e0b; animation: grow 1.3s var(--ease) both; }
+.db-track-you { top: 0; background: #f59e0b; color: #131517; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.db-track-stem { top: 24px; width: 2px; height: 26px; background: #f59e0b; }
+.db-track-tick { top: 26px; width: 2px; height: 22px; background: #eef0ea; }
+.db-track-at { top: 54px; font-size: 12px; white-space: nowrap; }
+.db-tiers { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0 28px; }
+.db-tiers li { padding: 14px 0; border-top: 1px solid #30343a; }
 
-@keyframes pg-hm-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-
-/* Reduced motion: globals disables animations/transitions, so every animation-revealed element needs its resting state. */
-@media (prefers-reduced-motion: reduce) {
-  .pg-dashboard .hm-cell, .pg-dashboard .chart-fill, .pg-dashboard .chart-dot { opacity: 1; }
-  .pg-dashboard .chart-line { stroke-dasharray: none; stroke-dashoffset: 0; }
-  .pg-dashboard .donut { stroke-dasharray: var(--f) 377; }
-  .pg-dashboard .bar > div { width: var(--w, 0%); }
-  .pg-dashboard .check-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
-}
+/* ─── Learning streak heatmap ─── */
+.db-select { min-height: 40px; padding: 0 10px; border-radius: 12px; background: var(--sf); border: 1px solid var(--ink); cursor: pointer; }
+.db-hm-months { position: relative; height: 18px; font-size: 11px; color: var(--mut); }
+.db-hm-months span { position: absolute; top: 0; }
+.db-hm { display: flex; gap: 3px; }
+.db-hm > div { display: flex; flex-direction: column; gap: 3px; }
+.db-hm i { width: 14px; height: 14px; border-radius: 6px; }
+/* Current-streak days are ringed, so the cue is a shape and not a colour */
+.db-hm-on { box-shadow: inset 0 0 0 2px var(--ink); }
+.db-hm-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 14px; }
+.db-hm-key { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
+.db-hm-key i { width: 12px; height: 12px; }

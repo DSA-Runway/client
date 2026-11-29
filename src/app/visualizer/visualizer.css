@@ -1,71 +1,113 @@
-/* Visualizer-only styles. Every selector is scoped under .pg-visualizer. */
-.pg-visualizer .card.lift[data-reveal][data-in]:hover { transform: translateY(-3px); }
+/* Visualizer (/visualizer). Everything here is scoped by the .vz- prefix; the work
+   panel itself is the shared .panel / .panel-bar / .panel-foot / .seg from globals.css. */
+.vz { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
-/* ─── Tab cards: equal height, dot + title on one line, description pinned ─── */
-.pg-visualizer .tab-card { padding: 16px 18px; text-align: left; gap: 6px; cursor: pointer; }
-.pg-visualizer .tab-head { display: flex; align-items: center; gap: 10px; min-height: 24px; }
-.pg-visualizer .tab-idx { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-left: auto; }
+/* ─── Structure buttons: the chosen one is amber on a night tile, in both themes ─── */
+.vz-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.vz-tab { text-align: left; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--bd2); background: var(--sf); color: var(--ink); transition: background-color .2s, color .2s, border-color .2s; }
+.vz-tab:hover { border-color: var(--amb); }
+.vz-tab[aria-pressed="true"] { background: #131517; color: #f59e0b; }
+.vz-tab > span { display: block; }
+.vz-tab > .d { font-size: 24px; }
+.vz-tab > span + span { font-size: 14px; margin-top: 6px; opacity: .8; }
 
-/* ─── Controls row: everything on one 40px line ─── */
-.pg-visualizer .vctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 20px; border-bottom: 1px solid var(--bd); }
-.pg-visualizer .vctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pg-visualizer .vctl .pill { height: 40px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
-.pg-visualizer .go {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 40px; padding: 0 18px; border-radius: 10px; border: 0;
-  background: #f59e0b; color: #060913; font-weight: 700; font-size: 13px;
-  transition: transform .2s, box-shadow .2s;
+/* ─── Toolbar additions ─── */
+.vz-segs { display: flex; flex-wrap: wrap; gap: 6px 0; }
+.vz-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vz-add .inp { width: 90px; min-height: 40px; }
+.vz-speed { min-height: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--bd2); background: var(--sf); color: var(--ink); font-size: 14px; }
+.vz-speed:hover { border-color: var(--amb); }
+.vz-count { min-width: 13ch; text-align: right; }
+/* Wide enough for both "Sort" and "Pause", so the buttons beside it stay put */
+.vz-run { min-width: 96px; }
+
+/* ─── Stage and code column: a night surface in both themes ─── */
+.vz-work {
+  --vz-cur: #f59e0b; --vz-done: #45d18f; --vz-wait: #86a8ff; --vz-idle: #eef0ea;
+  --vz-bg: #15171a; --vz-on: #131517; --vz-dim: #a2a8a1; --vz-line: #30343a;
+  display: flex; flex-wrap: wrap; background: var(--vz-bg); container-type: inline-size;
 }
-.pg-visualizer .go:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(245, 158, 11, .8); }
-.pg-visualizer .go:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-.pg-visualizer .status { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--bd); background: var(--pan2); font-size: 12px; color: var(--mut2); white-space: nowrap; }
-.pg-visualizer .ll-val {
-  width: 84px; height: 40px; padding: 0 10px; border-radius: 10px;
-  border: 1px solid var(--bd2); background: var(--pan); color: var(--tx); font-size: 13px;
+.vz-stage { flex: 999 1 560px; min-width: 0; min-height: 400px; display: flex; flex-direction: column; justify-content: center; padding: 34px 22px; overflow-x: auto; }
+.vz-side { flex: 1 1 340px; min-width: 0; border-left: 1px solid var(--vz-line); padding: 18px 0; display: flex; flex-direction: column; gap: 16px; }
+/* 560 + 340: below this the code column has wrapped under the stage */
+@container (width < 900px) {
+  .vz-stage { min-height: 320px; }
+  .vz-side { border-left: 0; border-top: 1px solid var(--vz-line); }
 }
-.pg-visualizer .ll-val:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
-.pg-visualizer .sm { transition: all .3s cubic-bezier(.3, 1.4, .5, 1); }
-
-/* ─── Stage: re-keyed per tab so the "img" reveal replays; children pop in ─── */
-.pg-visualizer .stage { min-height: 380px; display: flex; align-items: center; justify-content: center; padding: 36px 22px; overflow-x: auto; }
-.pg-visualizer .viz-pop { animation: pg-viz-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
-.pg-visualizer .viz-bar { transform-origin: bottom; animation: pg-viz-grow .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0s); }
-.pg-visualizer .viz-g { transform-box: fill-box; transform-origin: center; animation: pg-viz-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
-.pg-visualizer .viz-edge { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0s); }
-
-/* Linked list node: pop in when added, red delete badge on hover/focus. */
-.pg-visualizer .ll-node { position: relative; animation: pg-viz-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
-.pg-visualizer .ll-del {
-  position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%;
-  border: 0; background: var(--rd); color: #fff; font-size: 13px; line-height: 1;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity .2s;
+/* Phone: the drawing is scaled to under half size, so its nodes and labels are drawn larger to stay legible */
+@container (width < 520px) {
+  .vz-stage { padding: 28px 12px; }
+  .vz-svg .vz-vn circle { r: 36px; stroke-width: 5px; }
+  .vz-svg .vz-vn text { font-size: 26px; transform: translateY(3px); }
+  .vz-svg .vz-edge { stroke-width: 3px; }
+  .vz-svg .vz-edge[data-s="done"] { stroke-width: 6px; }
 }
-.pg-visualizer .ll-node:hover .ll-del,
-.pg-visualizer .ll-node:focus-within .ll-del,
-.pg-visualizer .ll-del:focus-visible { opacity: 1; }
-@media (hover: none) { .pg-visualizer .ll-del { opacity: 1; } }
 
-/* ─── Footer: order chips pop in, legend on one line ─── */
-.pg-visualizer .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 12px 20px; border-top: 1px solid var(--bd); font-size: 13px; min-height: 56px; }
-.pg-visualizer .chip {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 26px; padding: 0 8px;
-  border-radius: 8px; background: var(--tgr); color: var(--gr); border: 1px solid var(--bgr); font-size: 12px;
-  animation: pg-viz-pop .35s cubic-bezier(.3, 1.4, .5, 1) both;
-}
-.pg-visualizer .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.pg-visualizer .legend > span { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; }
+/* Linked list */
+.vz-list { display: flex; align-items: flex-start; gap: 10px; min-width: max-content; margin: 0 auto; }
+.vz-list ol { display: flex; align-items: flex-start; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.vz-list li { display: flex; align-items: flex-start; gap: 10px; }
+.vz-list-mark, .vz-arrow { margin-top: 14px; }
+.vz-arrow { font-size: 20px; line-height: 1.6; color: var(--vz-dim); transition: color .25s; }
+.vz-list > .vz-arrow { color: var(--vz-idle); }
+.vz-arrow[data-s="cur"] { color: var(--vz-cur); }
+.vz-arrow[data-s="done"] { color: var(--vz-done); }
+.vz-null { margin-top: 16px; color: var(--vz-dim); transition: color .25s; }
+.vz-null[data-s="cur"] { color: var(--vz-cur); }
+.vz-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.vz-nd { --c: var(--vz-idle); display: flex; border: 2px solid var(--c); border-radius: 12px; overflow: hidden; }
+.vz-nd[data-s="cur"] { --c: var(--vz-cur); transform: translateY(-8px); }
+.vz-nd[data-s="done"] { --c: var(--vz-done); }
+.vz-nd-val { min-width: 58px; height: 54px; padding: 0 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; background: var(--vz-bg); color: var(--vz-idle); transition: background-color .25s, color .25s; }
+.vz-nd[data-s="cur"] .vz-nd-val { background: var(--vz-cur); color: var(--vz-on); }
+.vz-nd-next { width: 28px; height: 54px; border-left: 2px solid var(--c); display: flex; align-items: center; justify-content: center; transition: border-color .25s; }
+.vz-nd-next > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); transition: background-color .25s; }
+.vz-idx { font-size: 11px; color: var(--vz-dim); }
+.vz-del { min-width: 44px; min-height: 40px; padding: 0 8px; border: 1px solid #474c53; background: transparent; border-radius: 12px; font-size: 11px; color: var(--vz-dim); transition: border-color .2s, color .2s; }
+.vz-del:hover { border-color: #ff7a66; color: #ff7a66; }
 
-/* ─── Complexity cards ─── */
-.pg-visualizer .cx { padding: 18px 20px; gap: 10px; }
-.pg-visualizer .cx-row { display: grid; grid-template-columns: 2ch 1fr; gap: 10px; align-items: center; min-height: 28px; border-bottom: 1px solid var(--line); font-size: 13px; }
-.pg-visualizer .cx-row:last-child { border-bottom: 0; }
+/* Graph and tree */
+.vz-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+.vz-edge { stroke: #5d636a; stroke-width: 2px; transition: stroke .25s, stroke-width .25s; }
+.vz-edge[data-s="done"] { stroke: var(--vz-done); stroke-width: 4px; }
+.vz-vn circle { fill: var(--vz-bg); stroke: var(--vz-idle); stroke-width: 3px; transition: fill .25s, stroke .25s; }
+.vz-vn text { fill: var(--vz-idle); font-family: var(--font-mono); font-size: 16px; font-weight: 600; transition: fill .25s; }
+.vz-vn[data-s="cur"] circle { fill: var(--vz-cur); stroke: var(--vz-cur); }
+.vz-vn[data-s="done"] circle { fill: var(--vz-done); stroke: var(--vz-done); }
+.vz-vn[data-s="wait"] circle { stroke: var(--vz-wait); }
+.vz-vn[data-s="cur"] text, .vz-vn[data-s="done"] text { fill: var(--vz-on); }
 
-@keyframes pg-viz-pop { from { opacity: 0; transform: scale(.3); } }
-@keyframes pg-viz-grow { from { opacity: 0; transform: scaleY(0); } }
+/* Sorting: bars are positioned by `left` (transitioned by .mv), so they slide past each other */
+.vz-bars { position: relative; height: 300px; width: 100%; max-width: 640px; margin: 0 auto; border-bottom: 2px solid var(--vz-idle); }
+.vz-bar { position: absolute; bottom: 0; padding: 0 5px; }
+.vz-bar > div { height: 100%; background: var(--vz-idle); border-radius: 6px 2px 0 0; }
+.vz-bar > span { position: absolute; top: -24px; left: 0; right: 0; text-align: center; font-size: 14px; color: var(--vz-idle); transition: color .25s; }
+.vz-bar[data-s="cur"] > div { background: var(--vz-cur); }
+.vz-bar[data-s="cur"] > span { color: var(--vz-cur); }
+.vz-bar[data-s="done"] > div { background: var(--vz-done); }
 
-/* Reduced motion: globals disables animations, so give every animation-revealed element its resting state. */
-@media (prefers-reduced-motion: reduce) {
-  .pg-visualizer .viz-edge { stroke-dasharray: none; stroke-dashoffset: 0; }
-  .pg-visualizer .viz-pop, .pg-visualizer .viz-bar, .pg-visualizer .viz-g, .pg-visualizer .ll-node, .pg-visualizer .chip { opacity: 1; transform: none; }
-}
+/* Code column */
+.vz-pad { padding: 0 18px; }
+.vz-code { margin: 0; overflow-x: auto; font-size: 14px; }
+.vz-code > code { display: grid; width: max-content; min-width: 100%; font: inherit; }
+.vz-code span { padding: 3px 18px; white-space: pre; color: #d8dbd4; transition: background-color .25s, color .25s; }
+.vz-code span[aria-current] { background: var(--vz-cur); color: var(--vz-on); }
+.vz-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.vz-facts dd { margin: 6px 0 0; font-size: 15px; min-height: 24px; }
+.vz-now { margin-top: 6px; font-size: 15px; min-height: 48px; }
+.vz-now > span { color: var(--vz-cur); }
+.vz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 30px; font-size: 15px; }
+.vz-chip { min-width: 30px; padding: 3px 8px; text-align: center; border-radius: 6px; background: var(--vz-done); color: var(--vz-on); font-weight: 600; }
+
+/* ─── Legend row: the swatches are the stage's colours, so they are fixed too ─── */
+.vz-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.vz-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.vz-legend i[data-s="cur"] { background: #f59e0b; }
+.vz-legend i[data-s="done"] { background: #45d18f; border-radius: 50%; }
+.vz-legend i[data-s="wait"] { border: 3px solid #86a8ff; border-radius: 50%; }
+
+/* ─── Complexity reference ─── */
+.vz-ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 32px; }
+.vz-ref > div { padding: 14px 0 20px; }
+.vz-ref h3 { font-size: 22px; }
+.vz-ref ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; }

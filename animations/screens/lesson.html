@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSARunway visual lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+
+:root,[data-theme="dark"]{--bg:#0a0b0d;--sf:#121417;--sf2:#1b1e22;--ink:#f2f3ee;--mut:#a5aaa3;--hair:#23272c;--bd2:#383d44;--amb:#f59e0b;--ambt:#f7b23b;--ambs:#2a2010;--grn:#45d18f;--grns:#10261b;--red:#ff7a66;--reds:#2e1612;--blu:#86a8ff;--blus:#151d33;--dot:rgba(242,243,238,.045);--glass:rgba(16,18,21,.62);--glassb:rgba(255,255,255,.11);color-scheme:dark}
+[data-theme="light"]{--bg:#f4f4f1;--sf:#ffffff;--sf2:#eaebe6;--ink:#121416;--mut:#555b61;--hair:#dcdfd8;--bd2:#b6bab2;--amb:#f59e0b;--ambt:#8a5300;--ambs:#fdefcf;--grn:#0b7442;--grns:#dcf1e4;--red:#c2331f;--reds:#fae3de;--blu:#1f4fd1;--blus:#e0e7fb;--dot:rgba(19,21,23,.07);--glass:rgba(255,255,255,.74);--glassb:rgba(18,20,22,.1);color-scheme:light}
+[data-theme]{color:var(--ink)}
+body{margin:0;background:var(--bg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:var(--ambt)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.d{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+.acc{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:var(--amb)}
+.m{font-family:'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--mut)}
+.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.root{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15.5px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background-color .25s}
+.go{background:var(--amb);color:#131517}.go:hover{color:#131517;transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(245,158,11,.75)}
+.alt{background:var(--glass);color:var(--ink);border-color:var(--bd2);backdrop-filter:blur(10px)}.alt:hover{color:var(--ink);border-color:var(--amb);transform:translateY(-2px)}
+.go:active,.alt:active{transform:translateY(0)}
+.sm{min-height:40px;padding:0 16px;font-size:14px}
+.sign{display:inline-flex;align-items:center;gap:8px;background:var(--ambs);color:var(--ambt);padding:5px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.35);font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.navp{pointer-events:auto;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;min-height:60px;padding:6px 8px 6px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glassb);box-shadow:0 14px 44px -20px rgba(0,0,0,.7)}
+.navl{display:flex;gap:2px;flex:1 1 auto;justify-content:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nl{position:relative;padding:9px 14px;font-weight:500;font-size:14.5px;border-radius:999px;color:var(--mut);transition:color .2s,background-color .2s}.nl:hover{background:var(--sf2);color:var(--ink)}
+.nl.on,.nl.on:hover{color:var(--ink);background:var(--sf2)}.nl.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:2px;box-shadow:0 0 10px var(--amb)}
+.undernav{padding-top:112px}
+.box{background:var(--sf);border:1px solid var(--hair);border-radius:18px;min-width:0}
+.tar{background:#101214;border:1px solid #23272c;border-radius:18px}
+.hov{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.hov:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.6);box-shadow:0 26px 60px -30px rgba(245,158,11,.45);color:inherit}
+.rule{border-top:1px solid var(--hair)}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--hair) 0 16px,transparent 16px 22px)}
+.dash>i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--amb) 0 16px,transparent 16px 22px);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,opacity .3s,border-color .25s,left .45s cubic-bezier(.2,.8,.2,1),height .3s}
+.pip{display:inline-block;width:26px;height:10px;vertical-align:-1px;margin-right:8px}
+.pE{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--bd2) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pM{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--bd2) 20px 26px)}
+.pH{background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px 16px,transparent 16px 20px,var(--ink) 20px 26px)}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd2)}
+.tb td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.inp{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd2);background:var(--sf);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.seg{min-height:40px;padding:0 16px;border:1px solid var(--bd2);border-radius:999px;background:transparent;font-size:14px;font-weight:500;margin-right:6px;transition:background-color .2s,color .2s}
+.in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+@keyframes in{from{opacity:.01;transform:translateY(18px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sr{from{opacity:.12;transform:translateY(48px) scale(.985)}}
+@supports (animation-timeline:view()){.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (max-width:860px){.navp{flex-wrap:wrap;border-radius:24px;padding:8px 10px 6px 18px}.navl{order:3;flex:1 1 100%;justify-content:flex-start}.undernav{padding-top:156px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cell{height:58px;border:2px solid;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600}
+.eq{width:4px;border-radius:1px;background:#131517;animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{from{height:6px}to{height:22px}}
+</style>
+</head>
+<body>
+<div data-theme="dark" class="root" style="min-height:2250px">
+<header style="position:sticky;top:0;z-index:50;padding:12px 16px 0;margin-bottom:-76px;pointer-events:none"><div class="navp"><a href="index.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);padding:10px 0;white-space:nowrap">DSA<span style="color:#f59e0b">Runway</span></a><nav class="navl" aria-label="Main"><a class="nl" href="index.html">Home</a><a class="nl" href="dashboard.html">Dashboard</a><a class="nl" href="learn.html">Learn</a><a class="nl" href="visualizer.html">Visualizer</a><a class="nl on" href="topics.html">Topics</a><a class="nl" href="sheets.html">Sheets</a></nav><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button aria-label="Switch between day and night theme" title="Switch theme" style="width:42px;height:42px;flex:none;border:1px solid var(--glassb);border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg></button><a href="profile.html" aria-label="Profile settings" class="m" style="width:44px;height:44px;border-radius:50%;background:var(--amb);color:#131517;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">DL</a></div></div></header><section data-theme="dark" style="position:relative;background:#08090b;overflow:hidden;border-bottom:1px solid #23272c"><img src="../media/posters/runway-night.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:.8"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#0a0b0d 0%,rgba(10,11,13,.84) 42%,rgba(10,11,13,.25) 100%),linear-gradient(0deg,#0a0b0d 0%,rgba(10,11,13,0) 45%)"></div><div class="wrap undernav in" style="position:relative;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between"><div style="min-width:0"><nav aria-label="Breadcrumb" class="m mut" style="font-size:13px;margin-bottom:14px"><a href="index.html" style="text-decoration:underline">Home</a> <span aria-hidden="true">/</span> <a href="topics.html" style="text-decoration:underline">Topics</a> <span aria-hidden="true">/</span> <span style="color:#f7b23b">Gate A · Fundamentals</span> <span aria-hidden="true">/</span> <span style="color:#f7b23b">Binary Search</span></nav><h1 class="d" style="font-size:clamp(38px,4.8vw,68px)">Binary search on a sorted array</h1><p class="mut" style="margin:14px 0 0;font-size:18px;max-width:62ch">Halve the search space each step by comparing the target with the middle element. Works only when the array is sorted.</p></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><span class="lab" style="color:#d8dbd4"><i class="pip pE"></i>Easy · 6 frames</span><span class="sign">Watch a lesson +10 DSR</span></div></div></section>
+<main class="wrap" style="padding-top:36px;padding-bottom:80px;display:flex;flex-direction:column;gap:24px">
+
+<div class="box in" style="padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;animation-delay:.08s">
+<label for="gen" class="lab">Generate a visual lesson</label>
+<input id="gen" class="inp" value="Binary Search on a sorted array" placeholder="Any DSA topic or problem" style="flex:1 1 280px">
+<button class="go">Generate lesson</button>
+
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section class="in" style="flex:999 1 620px;min-width:0;border:1px solid var(--bd2);border-radius:16px;overflow:hidden;animation-delay:.16s">
+<div data-theme="dark" style="background:#15171a;padding:18px 18px 22px;overflow-x:auto">
+<div class="m" style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span><span style="color:#f59e0b">FRAME 2 / 6</span> · target = 23</span><span class="mut">invariant: answer in [0, 9]</span></div>
+<div style="min-width:620px;position:relative;margin-top:26px">
+<div aria-hidden="true" style="position:absolute;left:40px;right:40px;top:61px;height:2px;background:repeating-linear-gradient(90deg,#5d636a 0 18px,transparent 18px 30px)"></div>
+<div style="display:flex;gap:10px;align-items:flex-start;position:relative">
+<div aria-hidden="true" style="width:30px;height:58px;margin-top:32px;background:repeating-linear-gradient(0deg,#eef0ea 0 5px,transparent 5px 10px)"></div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:1">LOW</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">2</div><span class="m mut" style="font-size:11px">0</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">5</div><span class="m mut" style="font-size:11px">1</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">8</div><span class="m mut" style="font-size:11px">2</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">12</div><span class="m mut" style="font-size:11px">3</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#f59e0b;color:#131517;opacity:1">MID</span><div class="cell m mv" style="width:100%;border-color:#f59e0b;background:#f59e0b;color:#131517;opacity:1;transform:translateY(-6px)">16</div><span class="m mut" style="font-size:11px">4</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">23</div><span class="m mut" style="font-size:11px">5</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">38</div><span class="m mut" style="font-size:11px">6</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">56</div><span class="m mut" style="font-size:11px">7</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:0">·</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">72</div><span class="m mut" style="font-size:11px">8</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="m mv" style="height:26px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#86a8ff;color:#131517;opacity:1">HIGH</span><div class="cell m mv" style="width:100%;border-color:#eef0ea;background:#15171a;color:#eef0ea;opacity:1;transform:none">91</div><span class="m mut" style="font-size:11px">9</span></div>
+</div>
+<div aria-hidden="true" style="width:30px;height:58px;margin-top:32px;background:repeating-linear-gradient(0deg,#eef0ea 0 5px,transparent 5px 10px)"></div>
+</div>
+</div>
+<p style="max-width:62ch;margin:20px 0 0;font-size:17px;min-height:54px"><span style="color:#f59e0b">▸</span> mid = (0 + 9) // 2 = 4. The value there is 16.</p>
+</div>
+<div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sf);border-top:1px solid var(--hair)">
+<button class="alt sm">← Prev</button><button class="go sm">▶ Play</button><button class="alt sm">Next →</button>
+<div style="flex:1 1 160px;display:flex;gap:4px;align-items:center"><button aria-label="Go to frame 1" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--ink)"></span></button><button aria-label="Go to frame 2" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--amb)"></span></button><button aria-label="Go to frame 3" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--hair)"></span></button><button aria-label="Go to frame 4" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--hair)"></span></button><button aria-label="Go to frame 5" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--hair)"></span></button><button aria-label="Go to frame 6" style="flex:1;height:44px;padding:17px 0;background:none;border:0"><span style="display:block;height:10px;background:var(--hair)"></span></button></div>
+<button class="alt sm">Explain this frame</button>
+</div>
+<div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sf);border-top:1px solid var(--hair)"><span class="lab">Jump to concept</span><div style="display:flex;flex-wrap:wrap"><button class="seg" style="background:transparent;color:var(--ink)">Search space</button><button class="seg" style="background:var(--ink);color:var(--bg)">Midpoint</button><button class="seg" style="background:transparent;color:var(--ink)">Discard half</button><button class="seg" style="background:transparent;color:var(--ink)">Found</button></div></div>
+</section>
+
+<aside class="box in" style="flex:1 1 340px;padding:18px;display:flex;flex-direction:column;gap:12px;animation-delay:.24s">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="d" style="font-size:26px">Ask a doubt</h2><span class="lab" style="color:var(--grn)">● grounded in frame 2</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;max-height:330px;overflow-y:auto">
+<div class="in" style="align-self:flex-start;max-width:94%;padding:10px 14px;border-radius:12px;background:var(--sf2);border:1px solid var(--hair);font-size:15px"><div class="lab" style="font-size:10px;color:var(--blu)">Teacher</div>Step through the frames, then ask anything. I answer from the frame you are looking at.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><button style="min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--ink);background:transparent;font-size:13px">Why did low move?</button><button style="min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--ink);background:transparent;font-size:13px">What if the target is 24?</button><button style="min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--ink);background:transparent;font-size:13px">Go back to the midpoint</button></div>
+<div style="display:flex;gap:8px;align-items:center">
+<label for="doubt" style="position:absolute;left:-9999px">Your doubt</label><input id="doubt" class="inp" value="" placeholder="Why did low move to 5?">
+<button aria-label="Voice doubt session" title="Voice doubt session" style="width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--bd2);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:3px"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+<button class="go" style="padding:0 16px">Ask</button>
+</div>
+<p class="lab" style="margin:0;text-transform:none;letter-spacing:0">The mic starts a real-time voice doubt session.</p>
+</aside>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:0 40px">
+<section class="rule" style="padding:16px 0 28px">
+<h2 class="d" style="font-size:26px">Intuition</h2>
+<p style="margin:10px 0 22px">Opening a dictionary in the middle tells you which half your word is in. Every comparison throws away half of what is left, so 10 elements need at most 4 looks.</p>
+<h2 class="d" style="font-size:26px">Approaches</h2>
+<div style="margin-top:10px;padding:12px 0;border-top:1px solid var(--hair)"><div style="display:flex;justify-content:space-between;gap:10px"><b>1 · Linear scan</b><span class="m" style="font-size:13px">O(n) · O(1)</span></div><div class="mut" style="font-size:15px">Check every element from the left. Ignores that the array is sorted.</div></div>
+<div style="padding:12px;background:var(--ambs);border:1px solid var(--bd2);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:10px"><b>2 · Binary search (optimal)</b><span class="m" style="font-size:13px">O(log n) · O(1)</span></div><div class="mut" style="font-size:15px">Keep low and high. Compare the middle with the target and drop the half that cannot contain it.</div></div>
+<h2 class="d" style="font-size:26px;margin-top:22px">Worked example</h2>
+<div class="m" style="font-size:14px;margin-top:10px">Input: [2,5,8,12,16,23,38,56,72,91], target 23<br>Output: 5<br><span class="mut">mid 4 → 16 &lt; 23 · mid 7 → 56 &gt; 23 · mid 5 → found</span></div>
+</section>
+<section class="rule" style="padding:16px 0 28px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><h2 class="d" style="font-size:26px">Code</h2><div style="display:flex"><button class="seg" style="background:transparent;color:var(--ink)">C++</button><button class="seg" style="background:transparent;color:var(--ink)">Java</button><button class="seg" style="background:var(--ink);color:var(--bg)">Python</button></div></div>
+<div data-theme="dark" class="m tar" style="margin-top:12px;padding:16px;color:#d8dbd4;font-size:13.5px;line-height:1.7;white-space:pre;overflow-x:auto">def binary_search(nums, target):
+    low, high = 0, len(nums) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1</div>
+<a class="go" href="learn.html" style="margin-top:16px">Practice in the compiler <span aria-hidden="true">→</span></a>
+</section>
+<section class="rule" style="padding:16px 0 28px">
+<h2 class="d" style="font-size:26px">Edge cases</h2>
+<ul class="mut" style="margin:10px 0 20px;padding-left:18px"><li>Empty array: the loop never runs, return -1.</li><li>Target smaller than the first or larger than the last element.</li><li>Duplicates: any matching index is returned, not necessarily the first.</li></ul>
+<h2 class="d" style="font-size:26px">Pitfalls</h2>
+<ul class="mut" style="margin:10px 0 20px;padding-left:18px"><li>Writing low &lt; high instead of low &lt;= high skips the last candidate.</li><li>(low + high) can overflow in C++ and Java. Use low + (high - low) / 2.</li><li>Setting low = mid instead of mid + 1 loops forever.</li></ul>
+<h2 class="d" style="font-size:26px">Common doubts</h2>
+<div style="margin-top:10px"><b>Why must the array be sorted?</b><div class="mut" style="font-size:15px">Only order lets one comparison rule out a whole half.</div></div>
+<div style="margin-top:10px"><b>Why mid + 1 and not mid?</b><div class="mut" style="font-size:15px">mid was already checked, so it leaves the search space.</div></div>
+</section>
+</div>
+</main><footer style="background:#0c0d0f;color:#d8dbd4;border-top:1px solid #23272c;overflow:hidden" data-theme="dark">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:32px;padding-top:56px;padding-bottom:36px">
+<div><a href="index.html" style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:#f2f3ee">DSA<span style="color:#f59e0b">Runway</span></a><p class="mut" style="font-size:14px;margin:12px 0 0">Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.</p></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Learn</div><a style="padding:8px 0" href="learn.html">AI Tutor Session</a><a style="padding:8px 0" href="visualizer.html">Algorithm Visualizer</a><a style="padding:8px 0" href="topics.html">DSA Topics</a><a style="padding:8px 0" href="sheets.html">DSA Sheets</a><a style="padding:8px 0" href="dashboard.html">Progress Dashboard</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">DSARunway</div><a style="padding:8px 0" href="index.html">Home</a><a style="padding:8px 0" href="login.html">Learner Login</a><a style="padding:8px 0" href="login.html">Create Account</a><a style="padding:8px 0" href="profile.html">My Profile</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><div class="lab" style="margin-bottom:8px">Follow</div><a style="padding:8px 0" href="#">YouTube</a><a style="padding:8px 0" href="#">Twitter</a><a style="padding:8px 0" href="#">Instagram</a><a style="padding:8px 0" href="#">LinkedIn</a></div>
+</div>
+<div class="wrap m mut" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:12.5px;padding-top:18px;padding-bottom:8px;border-top:1px solid #23272c"><span>© 2025–26 DSARunway. A capstone project at Thapar Institute of Engineering &amp; Technology, TIET–UQ Centre of Excellence in Data Science and AI.</span><span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi</span></div>
+<div aria-hidden="true" style="font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(72px,17vw,260px);line-height:.86;text-align:center;white-space:nowrap;margin-bottom:-.14em;color:#17191c">DSA<span style="color:#2b2110">Runway</span></div>
+</footer>
+</div>
+<script>
+/* static preview only: the theme button works, everything else is a picture of the opening state */
+document.querySelectorAll('button[aria-label^="Switch between day"]').forEach(function(b){b.addEventListener('click',function(){var r=document.querySelector('[data-theme]');r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark');});});
+</script>
+</body>
+</html>

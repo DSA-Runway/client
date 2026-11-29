@@ -1,10 +1,9 @@
-// Zero-dependency syntax highlighter (VS Code dark / light palettes).
+// Zero-dependency syntax highlighter. Code is a night surface in both themes,
+// so there is one palette: the fixed hexes from the design's code blocks.
 import type { ReactNode } from "react";
 
-export const HL_PALETTE = {
-  dark:  { kw: "#c586c0", type: "#569cd6", str: "#ce9178", com: "#6a9955", num: "#b5cea8", fn: "#dcdcaa", cls: "#4ec9b0", def: "#d4d4d4" },
-  light: { kw: "#af00db", type: "#0000ff", str: "#a31515", com: "#008000", num: "#098658", fn: "#795e26", cls: "#267f99", def: "#1f2328" },
-};
+/** Types and built-ins share the keyword colour and class names stay plain, as in the design. */
+export const HL = { kw: "#d7a0e0", str: "#e0a070", com: "#6d9a6a", num: "#b9d7a8", fn: "#e6d08a", def: "#d8dbd4" };
 
 const HL_LANGS: Record<string, { pattern: string; flags: string; kw: Set<string>; type: Set<string> }> = {
   cpp: {
@@ -33,8 +32,7 @@ const HL_LANGS: Record<string, { pattern: string; flags: string; kw: Set<string>
   },
 };
 
-export function highlightCode(code: string, langId: string, isDark: boolean): ReactNode[] {
-  const P = isDark ? HL_PALETTE.dark : HL_PALETTE.light;
+export function highlightCode(code: string, langId: string): ReactNode[] {
   const cfg = HL_LANGS[langId] ?? HL_LANGS.javascript;
   const rx = new RegExp(cfg.pattern, cfg.flags);
   const out: ReactNode[] = [];
@@ -44,19 +42,17 @@ export function highlightCode(code: string, langId: string, isDark: boolean): Re
     if (m.index > last) out.push(<span key={key++}>{code.slice(last, m.index)}</span>);
     const tok = m[0];
     const g = m.groups ?? {};
-    let color = P.def;
-    if (g.com !== undefined) color = P.com;
-    else if (g.pre !== undefined) color = P.kw;
-    else if (g.str !== undefined) color = P.str;
-    else if (g.num !== undefined) color = P.num;
+    let color = HL.def;
+    if (g.com !== undefined) color = HL.com;
+    else if (g.pre !== undefined) color = HL.kw;
+    else if (g.str !== undefined) color = HL.str;
+    else if (g.num !== undefined) color = HL.num;
     else if (g.id !== undefined) {
-      if (cfg.kw.has(tok)) color = P.kw;
-      else if (cfg.type.has(tok)) color = P.type;
+      if (cfg.kw.has(tok) || cfg.type.has(tok)) color = HL.kw;
       else {
         let j = rx.lastIndex;
         while (j < code.length && code[j] === " ") j++;
-        if (code[j] === "(") color = P.fn;
-        else if (/^[A-Z]/.test(tok)) color = P.cls;
+        if (code[j] === "(") color = HL.fn;
       }
     }
     out.push(<span key={key++} style={{ color }}>{tok}</span>);
