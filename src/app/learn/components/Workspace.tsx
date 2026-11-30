@@ -58,8 +58,8 @@ export default function Workspace() {
         <CompilerStage pg={pg} />
       )}
 
-      {/* Status row: a night strip in both themes, as in the design */}
-      <div className="panel-foot lw-foot" data-theme="dark">
+      {/* Status row */}
+      <div className="panel-foot lw-foot">
         <div role="status">
           <span className="lw-chip">{chip}</span>
           <span>{status}</span>
@@ -70,7 +70,7 @@ export default function Workspace() {
         <div>
           <span>{pg.lang?.label ?? "Plain text"}</span>
           <span>UTF-8</span>
-          <span style={{ color: "var(--amb)" }}>DSARunway</span>
+          <span style={{ color: "var(--ambk)" }}>DSARunway</span>
         </div>
       </div>
     </section>

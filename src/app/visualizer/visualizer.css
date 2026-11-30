@@ -2,12 +2,12 @@
    panel itself is the shared .panel / .panel-bar / .panel-foot / .seg from globals.css. */
 .vz { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
-/* ─── Structure buttons: the chosen one is amber on a night tile, in both themes ─── */
+/* ─── Structure buttons: the chosen one is amber on its own tile (night tile by night, amber wash by day) ─── */
 .vz-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
 .vz-tab { text-align: left; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--bd2); background: var(--sf); color: var(--ink); transition: background-color .2s, color .2s, border-color .2s; }
 .vz-tab:hover { border-color: var(--amb); }
 @media (max-width: 700px) { .vz-tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
-.vz-tab[aria-pressed="true"] { background: #131517; color: #f59e0b; }
+.vz-tab[aria-pressed="true"] { background: var(--sel); color: var(--ambk); border-color: var(--amb); }
 .vz-tab > span { display: block; }
 .vz-tab > .d { font-size: 24px; }
 .vz-tab > span + span { font-size: 14px; margin-top: 6px; opacity: .8; }
@@ -22,10 +22,10 @@
 /* Wide enough for both "Sort" and "Pause", so the buttons beside it stay put */
 .vz-run { min-width: 96px; }
 
-/* ─── Stage and code column: a night surface in both themes ─── */
+/* ─── Stage and code column ─── */
 .vz-work {
-  --vz-cur: #f59e0b; --vz-done: #45d18f; --vz-wait: #86a8ff; --vz-idle: #eef0ea;
-  --vz-bg: #15171a; --vz-on: #131517; --vz-dim: #a2a8a1; --vz-line: #30343a;
+  --vz-cur: var(--amb); --vz-done: #45d18f; --vz-wait: var(--blu); --vz-idle: var(--ink);
+  --vz-bg: var(--stage2); --vz-on: #131517; --vz-dim: var(--mut); --vz-line: var(--line1);
   display: flex; flex-wrap: wrap; background: var(--vz-bg); container-type: inline-size;
 }
 .vz-stage { flex: 999 1 560px; min-width: 0; min-height: 400px; display: flex; flex-direction: column; justify-content: center; padding: 34px 22px; overflow-x: auto; }
@@ -51,10 +51,10 @@
 .vz-list-mark, .vz-arrow { margin-top: 14px; }
 .vz-arrow { font-size: 20px; line-height: 1.6; color: var(--vz-dim); transition: color .25s; }
 .vz-list > .vz-arrow { color: var(--vz-idle); }
-.vz-arrow[data-s="cur"] { color: var(--vz-cur); }
-.vz-arrow[data-s="done"] { color: var(--vz-done); }
+.vz-arrow[data-s="cur"] { color: var(--ambk); }
+.vz-arrow[data-s="done"] { color: var(--grn); }
 .vz-null { margin-top: 16px; color: var(--vz-dim); transition: color .25s; }
-.vz-null[data-s="cur"] { color: var(--vz-cur); }
+.vz-null[data-s="cur"] { color: var(--ambk); }
 .vz-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .vz-nd { --c: var(--vz-idle); display: flex; border: 2px solid var(--c); border-radius: 12px; overflow: hidden; }
 .vz-nd[data-s="cur"] { --c: var(--vz-cur); transform: translateY(-8px); }
@@ -64,12 +64,12 @@
 .vz-nd-next { width: 28px; height: 54px; border-left: 2px solid var(--c); display: flex; align-items: center; justify-content: center; transition: border-color .25s; }
 .vz-nd-next > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); transition: background-color .25s; }
 .vz-idx { font-size: 11px; color: var(--vz-dim); }
-.vz-del { min-width: 44px; min-height: 40px; padding: 0 8px; border: 1px solid #474c53; background: transparent; border-radius: 12px; font-size: 11px; color: var(--vz-dim); transition: border-color .2s, color .2s; }
-.vz-del:hover { border-color: #ff7a66; color: #ff7a66; }
+.vz-del { min-width: 44px; min-height: 40px; padding: 0 8px; border: 1px solid var(--line2); background: transparent; border-radius: 12px; font-size: 11px; color: var(--vz-dim); transition: border-color .2s, color .2s; }
+.vz-del:hover { border-color: var(--red); color: var(--red); }
 
 /* Graph and tree */
 .vz-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
-.vz-edge { stroke: #5d636a; stroke-width: 2px; transition: stroke .25s, stroke-width .25s; }
+.vz-edge { stroke: var(--line3); stroke-width: 2px; transition: stroke .25s, stroke-width .25s; }
 .vz-edge[data-s="done"] { stroke: var(--vz-done); stroke-width: 4px; }
 .vz-vn circle { fill: var(--vz-bg); stroke: var(--vz-idle); stroke-width: 3px; transition: fill .25s, stroke .25s; }
 .vz-vn text { fill: var(--vz-idle); font-family: var(--font-mono); font-size: 16px; font-weight: 600; transition: fill .25s; }
@@ -84,28 +84,28 @@
 .vz-bar > div { height: 100%; background: var(--vz-idle); border-radius: 6px 2px 0 0; }
 .vz-bar > span { position: absolute; top: -24px; left: 0; right: 0; text-align: center; font-size: 14px; color: var(--vz-idle); transition: color .25s; }
 .vz-bar[data-s="cur"] > div { background: var(--vz-cur); }
-.vz-bar[data-s="cur"] > span { color: var(--vz-cur); }
+.vz-bar[data-s="cur"] > span { color: var(--ambk); }
 .vz-bar[data-s="done"] > div { background: var(--vz-done); }
 
 /* Code column */
 .vz-pad { padding: 0 18px; }
 .vz-code { margin: 0; overflow-x: auto; font-size: 14px; }
 .vz-code > code { display: grid; width: max-content; min-width: 100%; font: inherit; }
-.vz-code span { padding: 3px 18px; white-space: pre; color: #d8dbd4; transition: background-color .25s, color .25s; }
+.vz-code span { padding: 3px 18px; white-space: pre; color: var(--ink2); transition: background-color .25s, color .25s; }
 .vz-code span[aria-current] { background: var(--vz-cur); color: var(--vz-on); }
 .vz-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
 .vz-facts dd { margin: 6px 0 0; font-size: 15px; min-height: 24px; }
 .vz-now { margin-top: 6px; font-size: 15px; min-height: 48px; }
-.vz-now > span { color: var(--vz-cur); }
+.vz-now > span { color: var(--ambk); }
 .vz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 30px; font-size: 15px; }
 .vz-chip { min-width: 30px; padding: 3px 8px; text-align: center; border-radius: 6px; background: var(--vz-done); color: var(--vz-on); font-weight: 600; }
 
 /* ─── Legend row: the swatches are the stage's colours, so they are fixed too ─── */
 .vz-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .vz-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
-.vz-legend i[data-s="cur"] { background: #f59e0b; }
+.vz-legend i[data-s="cur"] { background: var(--amb); }
 .vz-legend i[data-s="done"] { background: #45d18f; border-radius: 50%; }
-.vz-legend i[data-s="wait"] { border: 3px solid #86a8ff; border-radius: 50%; }
+.vz-legend i[data-s="wait"] { border: 3px solid var(--blu); border-radius: 50%; }
 
 /* ─── Complexity reference ─── */
 .vz-ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 32px; }

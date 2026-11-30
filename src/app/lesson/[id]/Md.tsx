@@ -79,7 +79,7 @@ export default function Md({ children, inline = false, idPrefix }: { children: s
     h4: ({ children: c }) => <h5 id={idFor(c)}>{c}</h5>,
     // tabIndex: a scrollable region has to be reachable from the keyboard
     table: ({ children: c }) => <div className="md-scroll" tabIndex={0} role="region" aria-label="Table"><table>{c}</table></div>,
-    pre: ({ children: c }) => <pre data-theme="dark" tabIndex={0}>{c}</pre>,
+    pre: ({ children: c }) => <pre tabIndex={0}>{c}</pre>,
     ...(inline ? { p: ({ children: c }) => <span>{c}</span> } : null),
   };
 

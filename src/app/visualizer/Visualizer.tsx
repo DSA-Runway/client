@@ -121,7 +121,7 @@ function Workbench({ structure, algo, onSelect }: Selection & { onSelect?: (next
           </div>
         </div>
 
-        <div className="vz-work" data-theme="dark">
+        <div className="vz-work">
           <div className="vz-stage">
             {frame.kind === "list" && <ListStage list={list} frame={frame} onDelete={deleteNode} />}
             {(frame.kind === "graph" || frame.kind === "tree") && <NodeStage frame={frame} />}

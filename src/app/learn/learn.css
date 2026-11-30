@@ -11,9 +11,9 @@
 }
 .lw-loading { height: calc(var(--lw-h) + 104px); }
 
-/* The band's mode buttons sit on the film still, so they are fixed night colours. */
-.seg.lw-mode { min-height: 48px; padding: 0 20px; background: rgba(14, 16, 18, .6); color: #eef0ea; border-color: rgba(255, 255, 255, .35); }
-.seg.lw-mode[aria-pressed="true"] { background: var(--amb); color: var(--on-amb); border-color: rgba(255, 255, 255, .35); }
+/* The band's mode buttons sit on the header picture: glass, so they read on it in both themes. */
+.seg.lw-mode { min-height: 48px; padding: 0 20px; background: var(--glass); color: var(--ink); border-color: var(--line3); }
+.seg.lw-mode[aria-pressed="true"] { background: var(--amb); color: var(--on-amb); border-color: var(--amb); }
 
 /* ─── Toolbar ───────────────────────────────────────────────────────────── */
 .lw-pills { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; }
@@ -82,7 +82,7 @@ button.lw-topic[aria-current]:hover { background: var(--ambs); font-weight: 700;
 .lw-codeblock-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 14px; border-bottom: 1px solid var(--stage-line); font-size: 12px; color: var(--mut); }
 .lw-codeblock-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; background: none; border: 0; border-radius: 8px; color: inherit; }
 .lw-codeblock-bar button:hover { color: var(--ink); }
-.lw-codeblock pre { margin: 0; padding: 12px 14px; font-size: 13px; line-height: 1.65; overflow-x: auto; color: #d8dbd4; }
+.lw-codeblock pre { margin: 0; padding: 12px 14px; font-size: 13px; line-height: 1.65; overflow-x: auto; color: var(--ink2); }
 
 .lw-acts { display: flex; align-items: center; gap: 2px; font-size: 11px; margin-top: 2px; }
 .lw-acts .ic { width: 36px; height: 36px; }
@@ -129,7 +129,7 @@ button.lw-topic[aria-current]:hover { background: var(--ambs); font-weight: 700;
 .lw-cx { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; }
 .lw-cx th { padding: 2px 0; text-align: left; font-weight: 400; }
 .lw-cx td { width: 1%; padding: 2px 0 2px 14px; text-align: right; white-space: nowrap; }
-.lw-skeleton { margin: 8px 0 0; padding: 12px; font-size: 13px; line-height: 1.6; white-space: pre; overflow-x: auto; color: #d8dbd4; }
+.lw-skeleton { margin: 8px 0 0; padding: 12px; font-size: 13px; line-height: 1.6; white-space: pre; overflow-x: auto; color: var(--ink2); }
 .lw-tip { padding: 12px; background: var(--ambs); border: 1px solid var(--ink); border-radius: 12px; }
 .lw-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 10px 0 0; }
 .lw-kv dd { margin: 0; font-weight: 700; }
@@ -141,13 +141,13 @@ button.lw-topic[aria-current]:hover { background: var(--ambs); font-weight: 700;
 .lw-files .ic:hover:not(:disabled) { color: var(--red); }
 textarea.lw-stdin { display: block; margin-top: 8px; min-height: 64px; padding: 10px 12px; font-size: 13px; }
 
-/* ─── Editor and terminal (night in both themes) ────────────────────────── */
-.lw-work { display: flex; flex-direction: column; background: #15171a; }
-.lw-editor { flex: 1; min-height: 110px; overflow: auto; display: flex; font-size: 14px; line-height: 22px; color: #d8dbd4; }
+/* ─── Editor and terminal (the editor follows the theme; the terminal has its own themes) ─── */
+.lw-work { display: flex; flex-direction: column; background: var(--stage2); }
+.lw-editor { flex: 1; min-height: 110px; overflow: auto; display: flex; font-size: 14px; line-height: 22px; color: var(--ink2); }
 .lw-editor:focus-within { box-shadow: inset 2px 0 0 var(--amb); }
 .lw-editor-empty { flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font-family: var(--font-sans); color: var(--mut); }
 .lw-editor-empty p { margin: 0; font-size: 14px; }
-.lw-gutter { flex: none; width: 48px; padding: 14px 12px 14px 0; text-align: right; color: #6d737a; white-space: pre; user-select: none; }
+.lw-gutter { flex: none; width: 48px; padding: 14px 12px 14px 0; text-align: right; color: var(--mut2); white-space: pre; user-select: none; }
 .lw-code { display: grid; flex: 1 0 auto; }
 .lw-code > pre,
 .lw-code > textarea { grid-area: 1 / 1; margin: 0; padding: 14px 16px 14px 4px; font: inherit; white-space: pre; tab-size: 4; }
@@ -156,16 +156,16 @@ textarea.lw-stdin { display: block; margin-top: 8px; min-height: 64px; padding: 
 /* The typed text is transparent (the highlighted copy shows through), so the selection must be see-through too. */
 .lw-code > textarea::selection { background: rgba(245, 158, 11, .32); }
 
-.lw-term { position: relative; flex: none; display: flex; flex-direction: column; min-height: 120px; max-height: calc(100% - 110px); border-top: 2px solid #30343a; font-size: 14px; transition: background-color .25s; }
+.lw-term { position: relative; flex: none; display: flex; flex-direction: column; min-height: 120px; max-height: calc(100% - 110px); border-top: 2px solid var(--line1); font-size: 14px; transition: background-color .25s; }
 .lw-grip { position: absolute; top: -6px; left: 0; right: 0; z-index: 2; height: 10px; cursor: ns-resize; touch-action: none; }
 .lw-grip:hover,
 .lw-grip:focus-visible { outline: none; background: var(--amb); opacity: .55; }
-.lw-term-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 10px; border-bottom: 1px solid #30343a; font-size: 12.5px; }
+.lw-term-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 10px; border-bottom: 1px solid var(--line1); font-size: 12.5px; }
 .lw-term-bar [role="tablist"] { display: flex; }
 .lw-term-bar [role="tab"] { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; }
 .lw-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 600; }
 .lw-term-note { margin-left: auto; }
-.lw-term-btn { min-height: 36px; padding: 0 10px; background: none; border: 1px solid #474c53; border-radius: 12px; font: inherit; }
+.lw-term-btn { min-height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line2); border-radius: 12px; font: inherit; }
 .lw-term-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; cursor: text; }
 .lw-term-body:focus-visible { outline-offset: -2px; }
 .lw-line { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -174,7 +174,7 @@ textarea.lw-stdin { display: block; margin-top: 8px; min-height: 64px; padding: 
 .lw-prompt input { flex: 1; min-width: 60px; min-height: 32px; padding: 0; background: transparent; border: 0; outline: none; font: inherit; caret-color: var(--amb); }
 
 /* ─── Status row ────────────────────────────────────────────────────────── */
-.lw-foot { padding: 8px 16px; font-size: 12px; color: #d8dbd4; background: #131517; }
+.lw-foot { padding: 8px 16px; font-size: 12px; color: var(--ink2); background: var(--sf2); }
 .lw-foot > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
 .lw-chip { padding: 1px 8px; border-radius: 6px; background: var(--amb); color: var(--on-amb); font-weight: 600; }
 .lw-offline { max-width: min(420px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--red); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, ReactNode } from "react";
 
 interface ThemeContextType {
   isDark: boolean;
@@ -45,6 +45,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       requestAnimationFrame(() => requestAnimationFrame(done));
     }
   }, []);
+
+  // The browser's own chrome (the phone address bar) takes the page colour of the chosen
+  // theme, not of the system setting the server-rendered tags are keyed on.
+  useEffect(() => {
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(m => {
+      m.removeAttribute("media");
+      m.content = isDark ? "#0a0b0d" : "#f4f4f1";
+    });
+  }, [isDark]);
 
   const value = useMemo(() => ({ isDark, toggleTheme }), [isDark, toggleTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

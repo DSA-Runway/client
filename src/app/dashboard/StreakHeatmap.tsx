@@ -7,7 +7,7 @@ import { CURRENT_STREAK } from "./data";
 import { buildHeatmap, dateFromIso } from "./heatmap";
 
 /** Cell fills, least to most active. Amber here is a magnitude ramp over one hue. */
-const LEVELS = ["var(--sf2)", "rgba(245,158,11,.3)", "rgba(245,158,11,.55)", "rgba(245,158,11,.8)", "var(--amb)"];
+const LEVELS = ["var(--empty)", "rgba(245,158,11,.3)", "rgba(245,158,11,.55)", "rgba(245,158,11,.8)", "var(--amb)"];
 const COL = 17; // 14px cell + 3px gap
 
 /** "Learning streak": a year of daily activity, with the current streak ringed. */
@@ -83,7 +83,7 @@ export default function StreakHeatmap() {
           Less
           {LEVELS.map(c => <i key={c} style={{ background: c }} />)}
           More
-          <i className="db-hm-on" style={{ background: "var(--sf2)", marginLeft: 10 }} />
+          <i className="db-hm-on" style={{ background: "var(--empty)", marginLeft: 10 }} />
           current streak
         </span>
       </div>

@@ -2,8 +2,8 @@
    DSARunway design system ("night airfield", from the DSARunway Redesign canvas).
 
    Theme: data-theme on <html>; dark ("night") is the default, light ("day") the
-   alternative. A nested data-theme="dark" forces the night palette on a region:
-   films, code and stages stay dark in both themes.
+   alternative. Every surface follows it: header band, footer, stages and code
+   included. Films are drawn for the night and are shown light by day (--film).
 
    Colour meaning: amber = active or current, green = done or visited,
    blue = waiting in a queue, red = error. Never decorative.
@@ -18,6 +18,19 @@
   --blu: #86a8ff; --blus: #151d33;
   --dot: rgba(242, 243, 238, .045);
   --glass: rgba(16, 18, 21, .62); --glassb: rgba(255, 255, 255, .11);
+  /* Second-level ink and muted, and amber when it is text (on a day surface plain amber is too pale to read) */
+  --ink2: #d8dbd4; --mut2: #6d737a; --ambk: #f59e0b;
+  /* Stages, code and other working surfaces, with their own rules */
+  --stage: #101214; --stage2: #15171a; --pit: #0d0f11; --stage-line: #23272c;
+  --line1: #30343a; --line2: #474c53; --line3: #5d636a; --track: #23272c; --empty: #1b1e22;
+  /* A chosen tile or balance chip; the footer; the header band; the deepest card */
+  --sel: #131517; --foot: #0c0d0f; --band: #08090b; --deep: #0b0c0e;
+  /* Channels, for scrims and fades that need an alpha */
+  --bg-rgb: 10 11 13; --hero-rgb: 5 6 8; --deep-rgb: 11 12 14; --ink-rgb: 242 243 238;
+  /* Films are drawn for the night: by day the same film is shown light (see .film) */
+  --film: none; --film-dim: blur(5px) brightness(.34); --band-img: .8;
+  /* Syntax colours (learn/lib/highlight.tsx) */
+  --hl-kw: #d7a0e0; --hl-str: #e0a070; --hl-com: #6d9a6a; --hl-num: #b9d7a8; --hl-fn: #e6d08a;
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -28,8 +41,14 @@
   --red: #c2331f; --reds: #fae3de;
   --blu: #1f4fd1; --blus: #e0e7fb;
   --dot: rgba(19, 21, 23, .07);
-  /* Near-opaque: the navbar pill floats over the night header band, where a thinner white turns grey */
-  --glass: rgba(255, 255, 255, .93); --glassb: rgba(18, 20, 22, .12);
+  --glass: rgba(255, 255, 255, .86); --glassb: rgba(18, 20, 22, .12);
+  --ink2: #33383d; --mut2: #8a8f94; --ambk: #8a5300;
+  --stage: #ffffff; --stage2: #f9f9f6; --pit: #eef0ea; --stage-line: #dcdfd8;
+  --line1: #dcdfd8; --line2: #b6bab2; --line3: #9a9f97; --track: #c6cac2; --empty: #dcdfd8;
+  --sel: #fdefcf; --foot: #eaebe6; --band: #f4f4f1; --deep: #ffffff;
+  --bg-rgb: 244 244 241; --hero-rgb: 244 244 241; --deep-rgb: 255 255 255; --ink-rgb: 18 20 22;
+  --film: invert(1) hue-rotate(180deg); --film-dim: invert(1) hue-rotate(180deg) blur(5px) opacity(.5); --band-img: .5;
+  --hl-kw: #8a2da5; --hl-str: #a2470a; --hl-com: #4f7a4c; --hl-num: #2c7a3d; --hl-fn: #7a5a00;
   color-scheme: light;
 }
 [data-theme] { color: var(--ink); }
@@ -46,8 +65,8 @@ html[data-theme-switch] *, html[data-theme-switch] *::before, html[data-theme-sw
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", Consolas, monospace;
   --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  /* Ink on amber, and the fixed night surfaces used by stages and code */
-  --on-amb: #131517; --stage: #101214; --stage-line: #23272c;
+  /* Ink on amber: the same in both themes */
+  --on-amb: #131517;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -133,7 +152,7 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 
 /* ─── Surfaces ──────────────────────────────────────────────────────────── */
 .box { background: var(--sf); border: 1px solid var(--hair); border-radius: 18px; min-width: 0; }
-/* .tar ("tarmac"): the fixed night surface for stages and code; pair with data-theme="dark" */
+/* .tar ("tarmac"): the surface of stages and code */
 .tar { background: var(--stage); border: 1px solid var(--stage-line); border-radius: 18px; min-width: 0; }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border: 1px solid var(--glassb); }
 .hov { transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; }
@@ -148,7 +167,7 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 
 /* ─── Data ──────────────────────────────────────────────────────────────── */
 /* Progress is a dashed runway centre-line: <div class="dash"><i style="width:50%"/></div> */
-.dash { height: 10px; background: repeating-linear-gradient(90deg, var(--hair) 0 16px, transparent 16px 22px); }
+.dash { height: 10px; background: repeating-linear-gradient(90deg, var(--track) 0 16px, transparent 16px 22px); }
 .dash > i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--amb) 0 16px, transparent 16px 22px); animation: grow 1.3s var(--ease) both; }
 
 /* Difficulty is one, two or three bars plus the word, never colour alone */
@@ -207,14 +226,14 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .mmenu-cta > * { flex: 1; }
 
 /* ─── Page header band (PageHeader.tsx) ─────────────────────────────────── */
-.band { position: relative; background: #08090b; overflow: hidden; border-bottom: 1px solid var(--stage-line); }
-.band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 58%; opacity: .8; }
-.band-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0b0d 0%, rgba(10, 11, 13, .84) 42%, rgba(10, 11, 13, .25) 100%), linear-gradient(0deg, #0a0b0d 0%, rgba(10, 11, 13, 0) 45%); }
+.band { position: relative; background: var(--band); overflow: hidden; border-bottom: 1px solid var(--stage-line); }
+.band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 58%; opacity: var(--band-img); filter: var(--film); }
+.band-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--bg-rgb)) 0%, rgb(var(--bg-rgb) / .84) 42%, rgb(var(--bg-rgb) / .25) 100%), linear-gradient(0deg, rgb(var(--bg-rgb)) 0%, rgb(var(--bg-rgb) / 0) 45%); }
 .band-in { position: relative; padding-bottom: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: flex-end; justify-content: space-between; }
 .band-crumbs { font-family: var(--font-mono); font-size: 13px; color: var(--mut); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 0 8px; }
 .band-crumbs a { text-decoration: underline; text-underline-offset: 3px; }
 /* Links are the way back; everything that is not a link (the current section and page) is amber */
-.band-crumbs > span:not([aria-hidden]) { color: #f7b23b; }
+.band-crumbs > span:not([aria-hidden]) { color: var(--ambt); }
 .band-title { font-size: clamp(38px, 4.8vw, 68px); }
 /* The highlighted word in a band title, e.g. the learner's name */
 .band-title mark, .hl { background: var(--amb); color: var(--on-amb); padding: 0 .1em; }
@@ -222,15 +241,15 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .band-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 /* ─── Footer (Footer.tsx) ───────────────────────────────────────────────── */
-.foot { background: #0c0d0f; color: #d8dbd4; border-top: 1px solid var(--stage-line); overflow: hidden; }
+.foot { background: var(--foot); color: var(--ink2); border-top: 1px solid var(--stage-line); overflow: hidden; }
 .foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; padding-top: 56px; padding-bottom: 36px; }
 .foot-col { display: flex; flex-direction: column; gap: 2px; }
 .foot-col a { padding: 8px 0; }
 .foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 12.5px; padding-top: 18px; padding-bottom: 8px; border-top: 1px solid var(--stage-line); color: var(--mut); }
 /* The closing wordmark: heavy grotesque, as wide as the page, solid at the cap line and fading out towards the baseline */
 .foot-mark { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 17.6vw, 270px); letter-spacing: -.055em; line-height: .9; text-align: center; white-space: nowrap; padding: 28px 0 .17em; user-select: none; }
-.foot-mark > span { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, #f2f3ee 8%, rgba(242, 243, 238, .05) 96%); }
-.foot-mark > span + span { background-image: linear-gradient(180deg, #f59e0b 8%, rgba(245, 158, 11, .05) 96%); }
+.foot-mark > span { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, rgb(var(--ink-rgb)) 8%, rgb(var(--ink-rgb) / .05) 96%); }
+.foot-mark > span + span { background-image: linear-gradient(180deg, var(--amb) 8%, rgba(245, 158, 11, .05) 96%); }
 
 /* ─── Motion ────────────────────────────────────────────────────────────── */
 /* .in   entrance on mount; stagger with style={{ animationDelay: ".08s" }}
@@ -238,8 +257,8 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
    Films: <Film /> (components/media/Film.tsx); .vid zooms inside a .hov card. */
 .in { animation: in .7s var(--ease) backwards; }
 .mv { transition: transform .45s var(--ease), background-color .25s, color .25s, opacity .3s, border-color .25s, left .45s var(--ease), height .3s; }
-.film { display: block; width: 100%; height: 100%; object-fit: cover; background: #0e1012; }
-.vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0e1012; transition: transform .6s var(--ease); }
+.film { display: block; width: 100%; height: 100%; object-fit: cover; background: #0e1012; filter: var(--film); }
+.vid { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0e1012; filter: var(--film); transition: transform .6s var(--ease); }
 .hov:hover .vid { transform: scale(1.035); }
 
 /* Scroll reveal: RevealObserver sets data-in once an element enters the viewport.

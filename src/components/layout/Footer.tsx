@@ -28,16 +28,16 @@ const COLUMNS = [
   },
 ];
 
-/** Link columns, the Thapar credit and the page-wide wordmark that fades out downwards. Night palette in both themes. */
+/** Link columns, the Thapar credit and the page-wide wordmark that fades out downwards. */
 export default function Footer() {
   const pathname = usePathname();
   if (isBareRoute(pathname)) return null;
 
   return (
-    <footer className="foot" data-theme="dark">
+    <footer className="foot">
       <div className="wrap foot-cols">
         <div>
-          <Wordmark style={{ color: "#f2f3ee" }} />
+          <Wordmark style={{ color: "var(--ink)" }} />
           <p className="mut" style={{ fontSize: 14, margin: "12px 0 0", maxWidth: "42ch" }}>
             Learn DSA through Socratic AI tutoring, live visualizations, and personalized learning paths — built by the DSARunway team at Thapar Institute.
           </p>

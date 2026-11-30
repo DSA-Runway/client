@@ -31,7 +31,7 @@ export default function LessonPlayer({
 
   return (
     <section id="player" className="panel lp-player in" aria-label="Step-through player" style={{ animationDelay: ".16s" }}>
-      <div data-theme="dark" className="lp-stage">
+      <div className="lp-stage">
         <div className="m lp-top">
           <span><span className="lp-on">FRAME {frame + 1} / {count}</span> · <Md inline>{approach.name}</Md></span>
           {approach.complexity && <span className="mut"><Md inline>{`${approach.complexity.time} · ${approach.complexity.space}`}</Md></span>}

@@ -46,7 +46,9 @@ export const TERM_THEMES = [
   { id: "matrix",   label: "Matrix",   bg: "#010b01", border: "#0c2b0c", cmd: "#facc15", out: "#22c55e", err: "#f87171", sys: "#4ade80", ok: "#4ade80" },
 ];
 export type TermTheme = (typeof TERM_THEMES)[number];
-export const TERM_THEME_KEY = "dsr-term-theme";
+/* Only a theme the learner picked is stored. (The older "dsr-term-theme" key also held the
+   untouched default, so it cannot tell a choice from none and is no longer read.) */
+export const TERM_THEME_KEY = "dsr-term-pick";
 
 // ─── Playground languages ────────────────────────────────────────────────────
 export const LANGS = [

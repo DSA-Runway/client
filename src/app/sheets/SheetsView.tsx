@@ -177,7 +177,7 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
                 </div>
               </>
             ) : tier && (
-              <div key={tier.title} className="tar in sh-lock" data-theme="dark">
+              <div key={tier.title} className="tar in sh-lock">
                 <span className={`sign${unlocked ? " sh-ok" : ""}`}>{unlocked ? "Unlocked" : `Locked · unlocks at ${tier.at} DSR`}</span>
                 <h2 className="d" id="sheet-title">{tier.title}</h2>
                 <p className="mut">{tier.desc}</p>

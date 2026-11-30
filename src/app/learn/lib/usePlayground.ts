@@ -3,6 +3,7 @@
 // The compiler's state: playground files (auto-saved to localStorage), the open tabs, real runs on
 // Wandbox, and the terminal with its command set and themes.
 import { useEffect, useState, type KeyboardEvent } from "react";
+import { useTheme } from "@/context/ThemeContext";
 import { awardDaily } from "@/lib/dsr";
 import {
   DEFAULT_FILES, LANGS, TERM_THEMES, TERM_THEME_KEY,
@@ -43,7 +44,10 @@ export function usePlayground() {
   const [stdin, setStdin] = useState("");
   const [lines, setLines] = useState<TermLine[]>([WELCOME]);
   const [running, setRunning] = useState(false);
-  const [themeId, setThemeId] = useState(TERM_THEMES[0].id);
+  // null until the learner picks one: until then the terminal follows the page (Midnight by night, Paper by day).
+  const { isDark } = useTheme();
+  const [pickedTheme, setThemeId] = useState<string | null>(null);
+  const themeId = pickedTheme ?? (isDark ? "midnight" : "paper");
   const [tab, setTab] = useState<PanelTab>("terminal");
   const [lastRun, setLastRun] = useState<LastRun | null>(null);
 
@@ -69,7 +73,7 @@ export function usePlayground() {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => { if (hydrated) savePlayground({ files, openIds, activeId }); }, [files, openIds, activeId, hydrated]);
-  useEffect(() => { if (hydrated) try { localStorage.setItem(TERM_THEME_KEY, themeId); } catch {} }, [themeId, hydrated]);
+  useEffect(() => { if (hydrated && pickedTheme) try { localStorage.setItem(TERM_THEME_KEY, pickedTheme); } catch {} }, [pickedTheme, hydrated]);
 
   const print = (...rows: TermLine[]) => setLines(prev => [...prev, ...rows].slice(-MAX_LINES));
   const say = (type: TermLine["type"], text: string) => print({ type, text });

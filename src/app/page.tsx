@@ -72,7 +72,7 @@ export default function LandingPage() {
   return (
     <main id="main">
       {/* ── Hero: starts at the very top, under the floating navbar ── */}
-      <section data-theme="dark" className="ld-hero">
+      <section className="ld-hero">
         <Film name="takeoff" eager className="ld-hero-film" />
         <div aria-hidden="true" className="ld-hero-scrim" />
         <div className="wrap undernav" style={{ position: "relative", paddingBottom: 36 }}>
@@ -168,7 +168,7 @@ export default function LandingPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(480px,100%),1fr))", gap: 18 }}>
           {FILMS.map((f, i) => (
             <Link key={f.film} data-reveal className="box hov" href={f.href} style={{ overflow: "hidden", display: "block", ...delay((i % 2) * 0.1) }}>
-              <div data-theme="dark" style={{ overflow: "hidden" }}>
+              <div style={{ overflow: "hidden" }}>
                 <Film name={f.film} label={f.label} className="vid" />
               </div>
               <div style={{ padding: "18px 22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "4px 10px" }}>
@@ -195,7 +195,7 @@ export default function LandingPage() {
         </div>
         <div data-reveal className="ld-beam" style={{ flex: "999 1 560px", minWidth: 0, ...delay(0.1) }}>
           <i aria-hidden="true" />
-          <div data-theme="dark" style={{ position: "relative", borderRadius: 19, overflow: "hidden" }}>
+          <div style={{ position: "relative", borderRadius: 19, overflow: "hidden" }}>
             <Film name="keyboard-typing" className="vid" label="Code being typed into the editor while the matching keys light up, then a successful run" />
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function LandingPage() {
             <span className="sign">Curriculum</span>
             <h2 className="d ld-h2" style={{ margin: "18px 0 30px" }}>Full DSA <span className="acc">curriculum</span> coverage</h2>
           </div>
-          <div data-reveal className="tar tb-scroll" data-theme="dark" tabIndex={0} role="group" aria-label="Curriculum by gate">
+          <div data-reveal className="tar tb-scroll" tabIndex={0} role="group" aria-label="Curriculum by gate">
             <table className="tb" style={{ minWidth: 760 }}>
               <thead>
                 <tr>
@@ -221,10 +221,10 @@ export default function LandingPage() {
               <tbody>
                 {BOARD.map(r => (
                   <tr key={r.gate}>
-                    <td className="d" style={{ color: "#f59e0b", fontSize: 26, paddingLeft: 22 }}>{r.gate}</td>
+                    <td className="d" style={{ color: "var(--ambk)", fontSize: 26, paddingLeft: 22 }}>{r.gate}</td>
                     <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.category}</td>
                     <td className="mut" style={{ fontSize: 14.5 }}>{r.topics}</td>
-                    <td className="m" style={{ textAlign: "right", color: r.lessons ? "#45d18f" : "#a5aaa3", whiteSpace: "nowrap", paddingRight: 22 }}>{r.lessons || "in progress"}</td>
+                    <td className="m" style={{ textAlign: "right", color: r.lessons ? "var(--grn)" : "var(--mut)", whiteSpace: "nowrap", paddingRight: 22 }}>{r.lessons || "in progress"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -249,17 +249,17 @@ export default function LandingPage() {
 
       {/* ── Call to action ── */}
       <section className="wrap ld-sec" style={{ paddingBottom: 110 }}>
-        <div data-reveal data-theme="dark" className="ld-cta">
+        <div data-reveal className="ld-cta">
           <Film name="keyboard-typing" className="ld-cta-film" />
           <div aria-hidden="true" className="ld-cta-glow" />
           <span className="sign">Your journey starts here</span>
           <h2 className="d" style={{ fontSize: "clamp(44px,7vw,104px)", lineHeight: 0.98 }}>Ready to master <span className="acc">DSA?</span></h2>
-          <p style={{ margin: 0, maxWidth: "46ch", fontSize: 19, color: "#d8dbd4" }}>Learn DSA the smarter way — with a tutor that adapts to you.</p>
+          <p style={{ margin: 0, maxWidth: "46ch", fontSize: 19, color: "var(--ink2)" }}>Learn DSA the smarter way — with a tutor that adapts to you.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
             <Link className="go lg" href="/learn">Start free session <Arrow /></Link>
             <Link className="alt lg" href="/dashboard">View dashboard</Link>
           </div>
-          <div className="lab" style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", justifyContent: "center", color: "#d8dbd4" }}>
+          <div className="lab" style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", justifyContent: "center", color: "var(--ink2)" }}>
             <span>Curriculum-aligned</span><span>Multi-agent AI</span><span>RAG-powered</span>
           </div>
         </div>

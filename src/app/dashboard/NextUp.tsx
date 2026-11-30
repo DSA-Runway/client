@@ -21,14 +21,14 @@ function nextOnPath() {
   return { name: topic.name, category: category?.category ?? "", about, done, total };
 }
 
-/** "Next on your path": the stage card. A night surface in both themes. */
+/** "Next on your path": the stage card. */
 export default function NextUp() {
   const next = nextOnPath();
   return (
-    <section className="tar db-next" data-theme="dark" aria-labelledby="db-next-h">
+    <section className="tar db-next" aria-labelledby="db-next-h">
       <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 32px", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div style={{ minWidth: 0 }}>
-          <div className="lab" style={{ color: "#f59e0b" }}>Next on your path</div>
+          <div className="lab" style={{ color: "var(--ambk)" }}>Next on your path</div>
           <h2 id="db-next-h" className="d db-next-h">{next ? next.name : "Path complete"}</h2>
           <p className="mut" style={{ margin: "8px 0 0" }}>{next ? next.about : "Every topic on the path is done. Revisit any of them from Topics."}</p>
         </div>

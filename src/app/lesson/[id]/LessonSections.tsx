@@ -146,7 +146,7 @@ export default function LessonSections({
               {sample && sample.language !== lang && ` · no ${LANGUAGE_LABELS[lang]} sample, showing ${LANGUAGE_LABELS[sample.language]}`}
             </p>
             {sample ? (
-              <pre key={`${ai}-${sample.language}`} data-theme="dark" className="m tar ls-code lp-swap" tabIndex={0} aria-label={`${mdPlain(approach.name)} in ${LANGUAGE_LABELS[sample.language]}`}>
+              <pre key={`${ai}-${sample.language}`} className="m tar ls-code lp-swap" tabIndex={0} aria-label={`${mdPlain(approach.name)} in ${LANGUAGE_LABELS[sample.language]}`}>
                 {/* One element per line: the gutter numbers are what the L-notes below point at. */}
                 <code>{sample.code.split("\n").map((line, i) => <span key={i} className="ls-line">{line}{"\n"}</span>)}</code>
               </pre>

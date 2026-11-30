@@ -159,7 +159,7 @@ export function OutlinePanel({ tutor, topic }: { tutor: Tutor; topic: string }) 
           </div>
           <div>
             <div className="lab">Code skeleton</div>
-            <pre data-theme="dark" className="m tar lw-skeleton">{highlightCode(LL_SKELETON, "python")}</pre>
+            <pre className="m tar lw-skeleton">{highlightCode(LL_SKELETON, "python")}</pre>
           </div>
           <div className="lw-tip"><b>Pro tip</b><br />Draw the linked list on paper while coding. Visualizing pointer changes prevents bugs.</div>
         </>

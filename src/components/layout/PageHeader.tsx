@@ -8,7 +8,7 @@ export type Crumb = { label: string; href?: string };
  * The page header band: breadcrumb, title, one line of description and the
  * page's main action, over the runway-at-night still with a dark scrim. Every
  * page except the landing page and auth opens with it. Its top padding
- * (.undernav) leaves room for the floating navbar. Night palette in both themes.
+ * (.undernav) leaves room for the floating navbar. By day the still is shown light.
  *
  *   <PageHeader
  *     crumbs={[{ label: "Home", href: "/" }, { label: "Dashboard" }]}
@@ -32,7 +32,7 @@ export default function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="band" data-theme="dark">
+    <section className="band">
       <Image className="band-img" src="/media/posters/runway-night.jpg" alt="" fill priority sizes="100vw" />
       <div className="band-scrim" />
       <div className="wrap undernav band-in in">

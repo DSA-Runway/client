@@ -49,7 +49,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
       <AuthThemeButton />
       <main id="main" className="au-main">
         <AuthCard>
-          <div className="au-film" data-theme="dark">
+          <div className="au-film">
             <Film name="runway-night" eager className="film au-film-vid" />
             <div className="au-scrim" />
             <div className="au-tags m">

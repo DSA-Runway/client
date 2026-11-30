@@ -4,9 +4,9 @@
 .pf { max-width: 760px; padding-top: 36px; padding-bottom: 80px; }
 .pf-stack { display: flex; flex-direction: column; gap: 22px; }
 
-/* Identity card: a night surface in both themes */
+/* Identity card */
 .pf-id { padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-.pf-avatar { width: 76px; height: 76px; flex: none; border-radius: 12px; background: #f59e0b; color: #131517; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+.pf-avatar { width: 76px; height: 76px; flex: none; border-radius: 12px; background: var(--amb); color: #131517; font-size: 34px; display: flex; align-items: center; justify-content: center; }
 .pf-who { flex: 1 1 220px; min-width: 0; }
 .pf-name { font-size: 34px; overflow-wrap: anywhere; }
 .pf-mail { font-size: 14px; margin-top: 6px; overflow-wrap: anywhere; }

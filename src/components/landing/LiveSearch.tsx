@@ -98,13 +98,13 @@ export default function LiveSearch() {
     setIndex(i => (i + 1) % TIMELINE.length);
   };
 
-  const hot = frame.found ? "#45d18f" : "#f59e0b";
+  const hot = frame.found ? "#45d18f" : "var(--amb)";
   const glow = frame.found ? "rgba(69,209,143,.6)" : "rgba(245,158,11,.6)";
 
   return (
-    <div ref={ref} className="tar ld-search" data-theme="dark">
+    <div ref={ref} className="tar ld-search">
       <div className="m ld-search-bar">
-        <span><span style={{ color: "#f59e0b" }}>Runway 09/27</span> · binary_search(nums, target = <b>{frame.target}</b>)</span>
+        <span><span style={{ color: "var(--ambk)" }}>Runway 09/27</span> · binary_search(nums, target = <b>{frame.target}</b>)</span>
         <span className="mut">comparisons {frame.comparisons} · live, not a video</span>
       </div>
       <div className="ld-search-cols">
@@ -122,15 +122,15 @@ export default function LiveSearch() {
                     const marks = [k === frame.low && "low", isMid && "mid", k === frame.high && "high"].filter(Boolean);
                     return (
                       <div key={value} style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }}>
-                        <span className="m mv ld-mark" style={{ background: isMid ? "#f59e0b" : "#86a8ff", opacity: marks.length ? 1 : 0 }}>
+                        <span className="m mv ld-mark" style={{ background: isMid ? "var(--amb)" : "#86a8ff", opacity: marks.length ? 1 : 0 }}>
                           {marks.join(" · ") || "·"}
                         </span>
                         <div
                           className="m mv ld-cell"
                           style={{
-                            borderColor: isMid ? hot : inRange ? "#eef0ea" : "#474c53",
-                            background: isMid ? hot : "#101214",
-                            color: isMid ? "#131517" : "#eef0ea",
+                            borderColor: isMid ? hot : inRange ? "var(--ink)" : "var(--line2)",
+                            background: isMid ? hot : "var(--stage)",
+                            color: isMid ? "#131517" : "var(--ink)",
                             opacity: inRange ? 1 : 0.3,
                             transform: isMid ? "translateY(-6px)" : "none",
                             boxShadow: isMid ? `0 0 34px ${glow}` : "none",
@@ -150,7 +150,7 @@ export default function LiveSearch() {
           <div className="ld-search-foot">
             {/* Announced only while paused: a step the visitor asked for, not every beat of the loop. */}
             <p className="m ld-search-msg" aria-live={paused ? "polite" : "off"}>
-              <span aria-hidden="true" style={{ color: "#f59e0b" }}>▸</span> {frame.msg}
+              <span aria-hidden="true" style={{ color: "var(--ambk)" }}>▸</span> {frame.msg}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <button type="button" className="alt sm" style={{ minWidth: 76 }} onClick={() => setChoice(paused ? "playing" : "paused")}>
@@ -166,7 +166,7 @@ export default function LiveSearch() {
             {CODE.map((text, i) => {
               const on = i + 1 === frame.line;
               return (
-                <div key={i} className="m mv ld-code-line" aria-current={on ? "step" : undefined} style={{ background: on ? "#f59e0b" : "transparent", color: on ? "#131517" : "#d8dbd4" }}>
+                <div key={i} className="m mv ld-code-line" aria-current={on ? "step" : undefined} style={{ background: on ? "var(--amb)" : "transparent", color: on ? "#131517" : "var(--ink2)" }}>
                   <span aria-hidden="true" style={{ opacity: 0.55 }}>{String(i + 1).padStart(2, " ")}</span>
                   <span>{text}</span>
                 </div>

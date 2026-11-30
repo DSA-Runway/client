@@ -50,7 +50,7 @@ export default function PlayerPanel(s: Props) {
 
   return (
     <section className="panel lp-player in" aria-label="Lesson player" style={{ animationDelay: ".16s" }}>
-      <div data-theme="dark" className="lp-stage">
+      <div className="lp-stage">
         <div className="m lp-top">
           <span>
             <span className={hasLesson ? "lp-on" : "mut"}>FRAME {hasLesson ? idx + 1 : "–"} / {total || "–"}</span>
@@ -86,7 +86,7 @@ export default function PlayerPanel(s: Props) {
             </>
           ) : generating || loading ? (
             <div className="st-wait skel" role="status">
-              <span className="lab" style={{ color: "#f7b23b" }}>{job ? `${job.pct}%` : "Stage"}</span>
+              <span className="lab" style={{ color: "var(--ambt)" }}>{job ? `${job.pct}%` : "Stage"}</span>
               <span className="d" style={{ fontSize: 22 }}>{stageLabel}</span>
               <span className="mut" style={{ maxWidth: "46ch", fontSize: 14 }}>{generating ? `Frames appear here as soon as the render finishes · ${fmtElapsed(elapsed)}` : "One moment."}</span>
             </div>
@@ -159,7 +159,7 @@ export default function PlayerPanel(s: Props) {
           <div ref={railRef} className="st-rail">
             {frames.map((f, i) => (
               <button key={f.id} type="button" className="st-card" aria-current={i === at ? "step" : undefined} onClick={() => s.goto(f.id)} disabled={navBusy} aria-label={`Go to frame ${i + 1}: ${f.title}`}>
-                <span className="st-thumb" data-theme="dark">
+                <span className="st-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote backend thumbnail */}
                   <img className="st-fade" src={img(f)} alt="" loading="lazy" decoding="async" width={160} height={90} onLoad={markLoaded} />
                 </span>

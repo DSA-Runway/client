@@ -1,9 +1,10 @@
-// Zero-dependency syntax highlighter. Code is a night surface in both themes,
+// Zero-dependency syntax highlighter. Colours are theme tokens (--hl-* in globals.css),
 // so there is one palette: the fixed hexes from the design's code blocks.
 import type { ReactNode } from "react";
 
 /** Types and built-ins share the keyword colour and class names stay plain, as in the design. */
-export const HL = { kw: "#d7a0e0", str: "#e0a070", com: "#6d9a6a", num: "#b9d7a8", fn: "#e6d08a", def: "#d8dbd4" };
+/* Theme tokens (globals.css): the same code reads on the night and the day surface. */
+export const HL = { kw: "var(--hl-kw)", str: "var(--hl-str)", com: "var(--hl-com)", num: "var(--hl-num)", fn: "var(--hl-fn)", def: "var(--ink2)" };
 
 const HL_LANGS: Record<string, { pattern: string; flags: string; kw: Set<string>; type: Set<string> }> = {
   cpp: {

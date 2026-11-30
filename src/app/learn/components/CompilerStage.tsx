@@ -61,7 +61,7 @@ export function CompilerStage({ pg }: { pg: Playground }) {
         </div>
       </div>
       <div className="lw-stage lw-compiler">
-        <div className="lw-work" data-theme="dark" id="lw-editor" role="tabpanel" aria-label={activeFile ? activeFile.name : "Editor"}>
+        <div className="lw-work" id="lw-editor" role="tabpanel" aria-label={activeFile ? activeFile.name : "Editor"}>
           <Editor file={activeFile} onChange={pg.setContent} onKeyDown={pg.onEditorKey} />
           <TerminalPanel pg={pg} />
         </div>

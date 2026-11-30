@@ -1,8 +1,8 @@
 /* DSA sheets: sheet list on the left, the chosen sheet on the right. Every class is prefixed sh-. */
 
-/* ─── Header band (night in both themes, so fixed hexes) ─── */
-.sh-bal { background: #131517; border-radius: 12px; padding: 14px 18px; box-shadow: inset 0 0 0 1px #f59e0b; }
-.sh-bal .lab { color: #f59e0b; }
+/* ─── Header band ─── */
+.sh-bal { background: var(--sel); border-radius: 12px; padding: 14px 18px; box-shadow: inset 0 0 0 1px var(--amb); }
+.sh-bal .lab { color: var(--ambk); }
 .sh-bal .d { font-size: 44px; margin-top: 4px; white-space: nowrap; }
 
 .sh-cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
@@ -54,14 +54,14 @@
 .sh-lnk { display: inline-block; padding: 12px 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .sh-off { color: var(--mut); font-weight: 500; text-decoration: none; cursor: default; }
 
-/* ─── Reward sheet (night in both themes) ─── */
+/* ─── Reward sheet ─── */
 .sh-lock { padding: 56px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .sh-lock h2 { font-size: clamp(36px, 4.6vw, 64px); }
 .sh-lock > p { margin: 0; max-width: 46ch; font-size: 18px; }
 .sh-lock-prog { width: 100%; max-width: 520px; }
 .sh-lock-prog .m { font-size: 13px; margin-top: 8px; }
-.sh-lock .sh-ok { background: #10261b; color: #45d18f; border-color: rgba(69, 209, 143, .35); }
-.sh-lock > .sh-ok-note { font-size: 14px; color: #45d18f; }
+.sh-lock .sh-ok { background: var(--grns); color: var(--grn); border-color: rgba(69, 209, 143, .35); }
+.sh-lock > .sh-ok-note { font-size: 14px; color: var(--grn); }
 
 @media (max-width: 560px) {
   .sh-lock { padding: 36px 20px; }

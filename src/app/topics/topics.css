@@ -3,7 +3,7 @@
 /* ─── Header band: overall progress ─── */
 /* .band-actions shrink-wraps its content, so the width is stated outright (and capped to the phone's gutters) */
 .tp-prog { width: min(360px, calc(100vw - 40px)); }
-.tp-prog-l { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #d8dbd4; }
+.tp-prog-l { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--ink2); }
 
 .tp-main { display: flex; flex-direction: column; gap: 26px; }
 

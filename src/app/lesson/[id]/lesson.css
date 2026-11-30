@@ -21,8 +21,8 @@
 .pg-lesson .md strong { font-weight: 600; color: var(--ink); }
 .pg-lesson .md a { color: var(--ambt); text-decoration: underline; text-underline-offset: 3px; }
 .pg-lesson .md code { font-family: var(--font-mono); font-size: .88em; padding: 1px 6px; border-radius: 6px; background: var(--sf2); border: 1px solid var(--hair); color: var(--ink); overflow-wrap: anywhere; }
-/* Block code is a night surface in both themes (data-theme="dark" on the <pre>) */
-.pg-lesson .md pre { margin: 0 0 1em; padding: 16px; border-radius: 14px; overflow-x: auto; background: var(--stage); border: 1px solid var(--stage-line); color: #d8dbd4; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; }
+/* Block code sits on the stage surface */
+.pg-lesson .md pre { margin: 0 0 1em; padding: 16px; border-radius: 14px; overflow-x: auto; background: var(--stage); border: 1px solid var(--stage-line); color: var(--ink2); font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; }
 .pg-lesson .md pre code { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; overflow-wrap: normal; }
 .pg-lesson .md blockquote { margin: 0 0 1em; padding: 10px 16px; border-left: 3px solid var(--amb); background: var(--ambs); border-radius: 0 12px 12px 0; }
 .pg-lesson .md blockquote > :last-child { margin-bottom: 0; }
@@ -40,19 +40,19 @@
 
 /* ─── Stage drawing: the sample input as runway cells ───────────────────── */
 .pg-lesson .ls-strip { position: relative; margin: 26px auto 0; min-width: calc(var(--n) * 54px + 80px); max-width: calc(var(--n) * 92px + 80px); }
-.pg-lesson .ls-centre { position: absolute; left: 40px; right: 40px; top: 28px; height: 2px; background: repeating-linear-gradient(90deg, #5d636a 0 18px, transparent 18px 30px); }
+.pg-lesson .ls-centre { position: absolute; left: 40px; right: 40px; top: 28px; height: 2px; background: repeating-linear-gradient(90deg, var(--line3) 0 18px, transparent 18px 30px); }
 .pg-lesson .ls-strip-row { display: flex; gap: 10px; align-items: flex-start; position: relative; }
-.pg-lesson .ls-thresh { width: 30px; height: 58px; flex: none; background: repeating-linear-gradient(0deg, #eef0ea 0 5px, transparent 5px 10px); }
+.pg-lesson .ls-thresh { width: 30px; height: 58px; flex: none; background: repeating-linear-gradient(0deg, var(--ink) 0 5px, transparent 5px 10px); }
 .pg-lesson .ls-cells { flex: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
 .pg-lesson .ls-cellcol { display: flex; flex-direction: column; gap: 6px; align-items: center; min-width: 0; }
-.pg-lesson .ls-cell { width: 100%; height: 58px; padding: 0 4px; border: 2px solid #eef0ea; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; background: #15171a; color: #eef0ea; }
+.pg-lesson .ls-cell { width: 100%; height: 58px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; background: var(--stage2); color: var(--ink); }
 .pg-lesson .ls-cell.small { font-size: 14px; }
-.pg-lesson .ls-cell.on { border-color: #f59e0b; background: #f59e0b; color: #131517; transform: translateY(-6px); }
-.pg-lesson .ls-cell.off { border-color: #474c53; color: #8b9198; }
+.pg-lesson .ls-cell.on { border-color: var(--amb); background: var(--amb); color: #131517; transform: translateY(-6px); }
+.pg-lesson .ls-cell.off { border-color: var(--line2); color: var(--mut); }
 .pg-lesson .ls-idx { font-size: 11px; }
 .pg-lesson .ls-chain { display: flex; align-items: center; gap: 10px; width: max-content; margin: 26px auto 0; font-size: 13px; }
 .pg-lesson .ls-chain .ls-cell { width: auto; min-width: 58px; padding: 0 10px; }
-.pg-lesson .ls-arrow { color: #8b9198; }
+.pg-lesson .ls-arrow { color: var(--mut); }
 
 /* Steps of the chosen approach, each one a frame */
 .pg-lesson .ls-stepbox { padding: 12px 16px 14px; background: var(--sf); border-top: 1px solid var(--hair); }
@@ -102,12 +102,12 @@
 .pg-lesson .ls-ex .ls-list { margin-bottom: 0; font-size: 15px; }
 .pg-lesson .ls-list li + li { margin-top: 4px; }
 
-/* Code: a night surface in both themes. The gutter numbers are CSS counters, so
+/* Code, on the stage surface. The gutter numbers are CSS counters, so
    selecting and copying the code never picks them up. */
-.pg-lesson .ls-code { margin: 12px 0 0; padding: 16px 16px 16px 0; color: #d8dbd4; font-size: 13.5px; line-height: 1.7; white-space: pre; overflow-x: auto; counter-reset: ln; }
+.pg-lesson .ls-code { margin: 12px 0 0; padding: 16px 16px 16px 0; color: var(--ink2); font-size: 13.5px; line-height: 1.7; white-space: pre; overflow-x: auto; counter-reset: ln; }
 .pg-lesson .ls-code code { font: inherit; display: block; width: max-content; min-width: 100%; }
 .pg-lesson .ls-line { display: block; }
-.pg-lesson .ls-line::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #7d838a; }
+.pg-lesson .ls-line::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: var(--mut2); }
 .pg-lesson .ls-notes { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14.5px; }
 .pg-lesson .ls-notes li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--hair); }
 .pg-lesson .ls-notes li:first-child { border-top: 0; }

@@ -15,11 +15,11 @@
 .lp-player { flex: 999 1 620px; }
 .lp-ask { flex: 1 1 340px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 
-/* ─── Stage: a night surface in both themes (data-theme="dark" on the element) ─ */
-.lp-stage { background: #15171a; padding: 18px 18px 22px; overflow-x: auto; }
+/* ─── Stage ─────────────────────────────────────────────────────────────── */
+.lp-stage { background: var(--stage2); padding: 18px 18px 22px; overflow-x: auto; }
 .lp-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
 .lp-top > span { min-width: 0; overflow-wrap: anywhere; }
-.lp-on { color: #f59e0b; }
+.lp-on { color: var(--ambk); }
 .lp-narr { max-width: 62ch; margin: 20px 0 0; font-size: 17px; min-height: 54px; }
 .lp-narr-sub { max-width: 62ch; margin: 8px 0 0; font-size: 15px; }
 /* Frame text swaps with a short rise; the keyed child remounts, the live region stays */

@@ -59,7 +59,7 @@ export default async function LessonPage({ params }: Props) {
         sub={<Md inline>{content.summary}</Md>}
         actions={
           <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
-            <span className="lab" style={{ color: "#d8dbd4" }}>
+            <span className="lab" style={{ color: "var(--ink2)" }}>
               <i className={`pip ${PIP[content.difficulty] ?? "pE"}`} aria-hidden="true" />
               {content.difficulty} · {approaches} approach{approaches === 1 ? "" : "es"}
             </span>

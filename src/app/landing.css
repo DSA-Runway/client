@@ -1,16 +1,15 @@
 /* Landing page (/): what the design adds on top of the shared set in globals.css.
-   Classes and keyframes are ld- prefixed. The hexes are the fixed night colours
-   of films, stages and code, which stay dark in the day theme. */
+   Classes and keyframes are ld- prefixed. */
 
 /* ─── Hero ──────────────────────────────────────────────────────────────── */
-.ld-hero { position: relative; background: #050608; overflow: hidden; }
-.ld-hero-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% 50%; }
+.ld-hero { position: relative; background: rgb(var(--hero-rgb)); overflow: hidden; }
+.ld-hero-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% 50%; filter: var(--film); }
 /* Left to right keeps the headline readable over the film; bottom up lands the hero on the page. */
 .ld-hero-scrim {
   position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, rgba(5, 6, 8, .92) 0%, rgba(5, 6, 8, .62) 40%, rgba(5, 6, 8, 0) 74%),
-    linear-gradient(0deg, #0a0b0d 0%, rgba(10, 11, 13, 0) 30%);
+    linear-gradient(90deg, rgb(var(--hero-rgb) / .92) 0%, rgb(var(--hero-rgb) / .62) 40%, rgb(var(--hero-rgb) / 0) 74%),
+    linear-gradient(0deg, rgb(var(--bg-rgb)) 0%, rgb(var(--bg-rgb) / 0) 30%);
 }
 .ld-live { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; font-size: 13px; }
 .ld-live > span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #45d18f; box-shadow: 0 0 10px #45d18f; animation: blink 1.6s infinite; }
@@ -19,7 +18,7 @@
 .ld-w:nth-child(2) { animation-delay: .12s; }
 .ld-w:nth-child(3) { animation-delay: .26s; }
 .ld-w:nth-child(4) { animation-delay: .4s; }
-.ld-lede { font-size: 20px; max-width: 48ch; margin: 28px 0 34px; color: #d8dbd4; }
+.ld-lede { font-size: 20px; max-width: 48ch; margin: 28px 0 34px; color: var(--ink2); }
 
 .ld-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); margin: clamp(48px, 7vw, 84px) 0 0; border-radius: 22px; padding: 6px 10px; }
 /* The label is the term and comes first in the markup; the number is shown above it. */
@@ -27,7 +26,7 @@
 .ld-stats dd { font-size: 46px; margin: 0; font-variant-numeric: tabular-nums; }
 .ld-stats dt { font-size: 14px; margin-top: 4px; }
 
-.ld-cue { width: 1px; height: 46px; background: linear-gradient(#f59e0b, transparent); animation: ld-cue 1.8s ease-in-out infinite; }
+.ld-cue { width: 1px; height: 46px; background: linear-gradient(var(--amb), transparent); animation: ld-cue 1.8s ease-in-out infinite; }
 
 /* ─── Ticker and topic marquee ──────────────────────────────────────────── */
 /* .ld-loop holds the same list three times; the track moves left by one copy.
@@ -57,43 +56,43 @@
 .ld-side { flex: 1 1 320px; margin: 0; font-size: 18px; }
 
 /* Card border beam: a light travelling round a 1px frame */
-.ld-beam { position: relative; padding: 1px; border-radius: 20px; overflow: hidden; background: #23272c; }
-.ld-beam > i { position: absolute; inset: -100%; background: conic-gradient(from 0deg, transparent 0 76%, #f59e0b 90%, #ffd58a 94%, transparent 100%); animation: spin 7s linear infinite; }
+.ld-beam { position: relative; padding: 1px; border-radius: 20px; overflow: hidden; background: var(--stage-line); }
+.ld-beam > i { position: absolute; inset: -100%; background: conic-gradient(from 0deg, transparent 0 76%, var(--amb) 90%, #ffd58a 94%, transparent 100%); animation: spin 7s linear infinite; }
 
 /* ─── Live binary search (LiveSearch.tsx) ───────────────────────────────── */
 .tar.ld-search { position: relative; border: 0; border-radius: 19px; overflow: hidden; }
-.ld-search-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 14px 20px; border-bottom: 1px solid #23272c; font-size: 13px; }
+.ld-search-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 14px 20px; border-bottom: 1px solid var(--stage-line); font-size: 13px; }
 /* The code column carries a left and a top rule, each pulled 1px outside this box:
    side by side only the left one shows, stacked only the top one. */
 .ld-search-cols { display: flex; flex-wrap: wrap; overflow: hidden; }
 .ld-search-main { flex: 999 1 600px; min-width: 0; }
 .ld-stage-scroll { overflow-x: auto; padding: 26px 20px 20px; }
 .ld-stage { min-width: 620px; position: relative; }
-.ld-centre-line { position: absolute; left: 40px; right: 40px; top: 61px; height: 2px; background: repeating-linear-gradient(90deg, #5d636a 0 18px, transparent 18px 30px); }
-.ld-thresh { width: 30px; height: 58px; margin-top: 32px; flex: none; background: repeating-linear-gradient(0deg, #eef0ea 0 5px, transparent 5px 10px); }
+.ld-centre-line { position: absolute; left: 40px; right: 40px; top: 61px; height: 2px; background: repeating-linear-gradient(90deg, var(--line3) 0 18px, transparent 18px 30px); }
+.ld-thresh { width: 30px; height: 58px; margin-top: 32px; flex: none; background: repeating-linear-gradient(0deg, var(--ink) 0 5px, transparent 5px 10px); }
 .ld-cells { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .ld-mark { height: 26px; padding: 3px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; color: #131517; }
 .ld-cell { width: 100%; height: 58px; border: 2px solid; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; }
 .ld-search-foot { padding: 0 20px 18px; }
 .ld-search-msg { margin: 0 0 16px; font-size: 15px; min-height: 46px; }
-.ld-code { flex: 1 1 400px; min-width: 0; margin: -1px 0 0 -1px; border-left: 1px solid #23272c; border-top: 1px solid #23272c; padding: 20px 0; overflow-x: auto; }
+.ld-code { flex: 1 1 400px; min-width: 0; margin: -1px 0 0 -1px; border-left: 1px solid var(--stage-line); border-top: 1px solid var(--stage-line); padding: 20px 0; overflow-x: auto; }
 /* As wide as the longest line, so the highlight spans it when the column scrolls */
 .ld-code > div { min-width: max-content; }
 .ld-code-line { display: flex; gap: 12px; padding: 3px 18px; font-size: 13px; white-space: pre; }
 .ld-stage-scroll:focus-visible, .ld-code:focus-visible { outline-offset: -3px; }
 
 /* ─── Feature tiles (FeatureTiles.tsx) ──────────────────────────────────── */
-.ld-vis { height: 196px; display: flex; align-items: center; justify-content: center; background: #0d0f11; border-bottom: 1px solid var(--hair); overflow: hidden; position: relative; }
+.ld-vis { height: 196px; display: flex; align-items: center; justify-content: center; background: var(--pit); border-bottom: 1px solid var(--hair); overflow: hidden; position: relative; }
 .ld-orb { animation: spin 18s linear infinite; }
 .ld-orb2 { animation: spin 11s linear infinite reverse; }
 .ld-pulse { animation: pulse 2.6s infinite; }
 /* The resting heights are what reduced motion shows: a still waveform, not a flat line */
-.ld-eq { width: 4px; height: 20px; border-radius: 6px; background: #f59e0b; animation: ld-eq .9s ease-in-out infinite alternate; }
+.ld-eq { width: 4px; height: 20px; border-radius: 6px; background: var(--amb); animation: ld-eq .9s ease-in-out infinite alternate; }
 .ld-eq:nth-child(3n) { height: 34px; }
 .ld-eq:nth-child(4n + 1) { height: 10px; }
-.ld-chipx { padding: 6px 12px; border-radius: 999px; border: 1px solid #383d44; font-size: 13px; color: #d8dbd4; animation: ld-flt 5s ease-in-out infinite alternate; }
-.ld-src { padding: 9px 12px; border: 1px solid #2c3036; border-radius: 10px; display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: #a5aaa3; animation: ld-src 4.5s infinite; }
-.ld-mbf { height: 100%; border-radius: 99px; background: #f59e0b; transform-origin: left; animation: ld-mb 4.5s var(--ease) infinite; }
+.ld-chipx { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bd2); font-size: 13px; color: var(--ink2); animation: ld-flt 5s ease-in-out infinite alternate; }
+.ld-src { padding: 9px 12px; border: 1px solid var(--line1); border-radius: 10px; display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--mut); animation: ld-src 4.5s infinite; }
+.ld-mbf { height: 100%; border-radius: 99px; background: var(--amb); transform-origin: left; animation: ld-mb 4.5s var(--ease) infinite; }
 
 /* ─── Agent routing (AgentRouter.tsx) ───────────────────────────────────── */
 .ld-router { flex: 999 1 560px; padding: 26px; }
@@ -111,13 +110,13 @@
 
 /* ─── Call to action ────────────────────────────────────────────────────── */
 .ld-cta {
-  position: relative; overflow: hidden; border-radius: 32px; border: 1px solid rgba(245, 158, 11, .35); background: #0b0c0e;
+  position: relative; overflow: hidden; border-radius: 32px; border: 1px solid rgba(245, 158, 11, .35); background: var(--deep);
   padding: clamp(48px, 8vw, 116px) 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px;
 }
 .ld-cta > * { position: relative; }
 /* Oversized by the blur radius so the soft edge falls outside the card */
-.ld-cta > .ld-cta-film { position: absolute; inset: -12px; display: block; width: calc(100% + 24px); height: calc(100% + 24px); max-width: none; object-fit: cover; filter: blur(5px) brightness(.34); }
-.ld-cta > .ld-cta-glow { position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 110%, rgba(245, 158, 11, .38), rgba(11, 12, 14, 0) 70%); }
+.ld-cta > .ld-cta-film { position: absolute; inset: -12px; display: block; width: calc(100% + 24px); height: calc(100% + 24px); max-width: none; object-fit: cover; filter: var(--film-dim); }
+.ld-cta > .ld-cta-glow { position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 110%, rgba(245, 158, 11, .38), rgb(var(--deep-rgb) / 0) 70%); }
 
 /* ─── Keyframes ─────────────────────────────────────────────────────────── */
 @keyframes ld-wd { from { opacity: 0; transform: translateY(.45em) rotate(3deg); filter: blur(12px); } }
@@ -132,8 +131,8 @@
 @keyframes ld-eq { from { height: 6px; } to { height: 40px; } }
 @keyframes ld-flt { to { transform: translateY(-8px); } }
 @keyframes ld-src {
-  0%, 100% { border-color: #2c3036; color: #a5aaa3; background: transparent; }
-  8%, 30% { border-color: #f59e0b; color: #f2f3ee; background: #2a2010; }
+  0%, 100% { border-color: var(--line1); color: var(--mut); background: transparent; }
+  8%, 30% { border-color: var(--amb); color: var(--ink); background: var(--ambs); }
 }
 @keyframes ld-mb { 0% { transform: scaleX(0); } 40%, 100% { transform: scaleX(1); } }
 @keyframes ld-hp { to { transform: translateY(110px); opacity: .15; } }
@@ -179,5 +178,5 @@
   .ld-marq { width: auto; }
   .ld-marq > ul { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; padding-right: 0; }
   .ld-pk { left: calc(100% - 12px); }
-  .ld-src:first-child { border-color: #f59e0b; color: #f2f3ee; background: #2a2010; }
+  .ld-src:first-child { border-color: var(--amb); color: var(--ink); background: var(--ambs); }
 }

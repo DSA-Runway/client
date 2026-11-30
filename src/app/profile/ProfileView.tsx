@@ -98,7 +98,7 @@ export default function ProfileView() {
 
   return (
     <div className="pf-stack">
-      <section className="tar in pf-id" data-theme="dark" aria-label="Your profile" style={delay(0.08)}>
+      <section className="tar in pf-id" aria-label="Your profile" style={delay(0.08)}>
         <div className="d pf-avatar" aria-hidden="true">{initialsOf(shown)}</div>
         <div className="pf-who">
           <div className="d pf-name">{shown}</div>
@@ -149,7 +149,7 @@ export default function ProfileView() {
         <div className="pf-row">
           <div className="pf-text">
             <b id="pf-theme">Theme</b>
-            <div className="pf-help">Night is the default. Films, code and stages stay night in both. Saved in this browser.</div>
+            <div className="pf-help">Night is the default. Day lights every page, films and code included. Saved in this browser.</div>
           </div>
           <div role="group" aria-labelledby="pf-theme" className="pf-actions">
             <button type="button" className="seg" aria-pressed={isDark} onClick={() => { if (!isDark) toggleTheme(); }}>Night</button>

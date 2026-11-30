@@ -45,7 +45,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
     }).catch(() => {});
   };
   return (
-    <div data-theme="dark" className="tar lw-codeblock">
+    <div className="tar lw-codeblock">
       <div className="m lw-codeblock-bar">
         <span>{lang || "code"}</span>
         <button type="button" onClick={copy}><Icon d={ICONS.copy} size={13} />{copied ? "Copied" : "Copy"}</button>

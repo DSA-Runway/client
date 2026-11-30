@@ -10,15 +10,15 @@
 .pg-studio .st-regen { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--ambs); border-color: rgba(245, 158, 11, .35); }
 
 /* ─── Stage: the backend's rendered frame, in a fixed 16:9 box so nothing jumps
-   while a picture loads. Night in both themes. ─────────────────────────── */
-.pg-studio .st-frame { position: relative; aspect-ratio: 16 / 9; margin-top: 16px; border-radius: 12px; overflow: hidden; background: #101214; border: 1px solid #23272c; }
-.pg-studio .st-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #101214; opacity: 0; transition: opacity .4s ease, transform .5s var(--ease); }
+   while a picture loads. ─────────────────────────── */
+.pg-studio .st-frame { position: relative; aspect-ratio: 16 / 9; margin-top: 16px; border-radius: 12px; overflow: hidden; background: var(--stage); border: 1px solid var(--stage-line); }
+.pg-studio .st-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: var(--stage); opacity: 0; transition: opacity .4s ease, transform .5s var(--ease); }
 .pg-studio .st-img.from-next { transform: translateX(18px) scale(1.02); }
 .pg-studio .st-img.from-prev { transform: translateX(-18px) scale(1.02); }
 .pg-studio .st-img[data-loaded] { opacity: 1; transform: none; }
-.pg-studio .st-note { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; border-radius: 10px; background: #2e1612; border: 1px solid #ff7a66; color: #f2f3ee; font-size: 14px; }
+.pg-studio .st-note { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; border-radius: 10px; background: var(--reds); border: 1px solid var(--red); color: var(--ink); font-size: 14px; }
 .pg-studio .st-wait { position: absolute; inset: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; }
-.pg-studio .st-empty { inset: 8px; border: 1px dashed #383d44; border-radius: 8px; }
+.pg-studio .st-empty { inset: 8px; border: 1px dashed var(--bd2); border-radius: 8px; }
 .pg-studio .st-title { font-size: 22px; margin-top: 18px; }
 
 /* ─── Storyboard rail: 16:9 thumbnails, the current card outlined in amber ─ */
@@ -27,7 +27,7 @@
 .pg-studio .st-card { flex: none; width: 176px; padding: 8px; border-radius: 12px; text-align: left; color: var(--ink); border: 1px solid var(--hair); background: var(--sf2); scroll-snap-align: start; transition: border-color .2s, transform .2s; }
 .pg-studio .st-card:hover:not(:disabled) { border-color: var(--bd2); transform: translateY(-2px); }
 .pg-studio .st-card[aria-current="step"] { border-color: var(--amb); box-shadow: 0 0 0 1px var(--amb) inset; }
-.pg-studio .st-thumb { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #101214; border: 1px solid #23272c; }
+.pg-studio .st-thumb { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--stage); border: 1px solid var(--stage-line); }
 .pg-studio .st-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .pg-studio .st-fade { opacity: 0; transition: opacity .4s ease; }
 .pg-studio .st-fade[data-loaded] { opacity: 1; }

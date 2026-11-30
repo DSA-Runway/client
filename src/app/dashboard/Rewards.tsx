@@ -7,7 +7,7 @@ import { useDashboard } from "./DashboardState";
 const TOP = Math.max(...REWARD_TIERS.map(t => t.at));
 const EARN = [["Daily visit", 1], ["Solve a problem", 10], ["Watch a lesson", 10]] as const;
 
-/** DSR rewards: the learner's real points on a runway of reward tiers. A night stage in both themes. */
+/** DSR rewards: the learner's real points on a runway of reward tiers. */
 export default function Rewards() {
   const { dsr } = useDashboard();
   const points = dsr?.points ?? null;
@@ -19,7 +19,7 @@ export default function Rewards() {
     : `You have ${points.toLocaleString()} DSR. Rewards unlock at ${REWARD_TIERS.map(t => t.at.toLocaleString()).join(", ")} DSR.`;
 
   return (
-    <section className="tar db-rewards" data-theme="dark" data-reveal aria-busy={points === null}>
+    <section className="tar db-rewards" data-reveal aria-busy={points === null}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px 24px" }}>
         <div>
           <h2 className="d db-h2">DSR rewards</h2>
@@ -57,10 +57,10 @@ export default function Rewards() {
           const unlocked = points !== null && points >= t.at;
           return (
             <li key={t.at}>
-              <div className="lab" style={unlocked ? { color: "#45d18f" } : undefined}>{unlocked ? "✓ Unlocked" : "Locked"} · {t.at} DSR</div>
+              <div className="lab" style={unlocked ? { color: "var(--grn)" } : undefined}>{unlocked ? "✓ Unlocked" : "Locked"} · {t.at} DSR</div>
               <div style={{ fontWeight: 700, marginTop: 4 }}>{t.title}</div>
               <div className="mut" style={{ fontSize: 14 }}>{t.desc}</div>
-              <div className="m" style={{ fontSize: 13, marginTop: 6, color: unlocked ? "#45d18f" : "#f59e0b" }}>
+              <div className="m" style={{ fontSize: 13, marginTop: 6, color: unlocked ? "var(--grn)" : "var(--ambk)" }}>
                 {points === null ? " " : unlocked ? "Unlocked" : `${(t.at - points).toLocaleString()} DSR to go`}
               </div>
             </li>

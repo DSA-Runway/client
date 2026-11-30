@@ -17,7 +17,7 @@ export default function StudioHeader({ topic, total = 0, frameNo, dsr = "idle" }
       sub="Type any DSA topic. The AI teacher storyboards it, renders every frame, and answers doubts about the exact frame you're on."
       actions={
         <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
-          {total > 0 && <span className="lab" style={{ color: "#d8dbd4" }}>{total} frames{frameNo ? ` · frame ${frameNo} / ${total}` : ""}</span>}
+          {total > 0 && <span className="lab" style={{ color: "var(--ink2)" }}>{total} frames{frameNo ? ` · frame ${frameNo} / ${total}` : ""}</span>}
           {/* Green once earned: done */}
           <span className="sign" aria-live="polite" style={dsr === "earned" ? { background: "var(--grns)", color: "var(--grn)", borderColor: "transparent" } : undefined}>{DSR_TEXT[dsr]}</span>
         </div>
