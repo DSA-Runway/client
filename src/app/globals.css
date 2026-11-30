@@ -28,10 +28,16 @@
   --red: #c2331f; --reds: #fae3de;
   --blu: #1f4fd1; --blus: #e0e7fb;
   --dot: rgba(19, 21, 23, .07);
-  --glass: rgba(255, 255, 255, .74); --glassb: rgba(18, 20, 22, .1);
+  /* Near-opaque: the navbar pill floats over the night header band, where a thinner white turns grey */
+  --glass: rgba(255, 255, 255, .93); --glassb: rgba(18, 20, 22, .12);
   color-scheme: light;
 }
 [data-theme] { color: var(--ink); }
+
+/* Switching theme (ThemeContext): the page cross-fades as one picture, and no
+   element runs its own colour transition underneath it. */
+html[data-theme-switch] *, html[data-theme-switch] *::before, html[data-theme-switch] *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; animation-timing-function: ease; }
 
 /* Fonts come from next/font variables set on <html> in layout.tsx */
 :root {

@@ -25,9 +25,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = useCallback(() => {
-    const next = !getSnapshot();
-    try { localStorage.setItem("dsa-theme", next ? "dark" : "light"); } catch {}
-    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    const root = document.documentElement;
+    const next = getSnapshot() ? "light" : "dark";
+    try { localStorage.setItem("dsa-theme", next); } catch {}
+
+    // While the palette changes, every element's own colour transition is off (see
+    // html[data-theme-switch] in globals.css): otherwise buttons and chips fade over
+    // a quarter second while the page around them has already changed.
+    const done = () => root.removeAttribute("data-theme-switch");
+    root.setAttribute("data-theme-switch", "");
+    const apply = () => root.setAttribute("data-theme", next);
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still && typeof document.startViewTransition === "function") {
+      // The whole page cross-fades as one picture.
+      document.startViewTransition(apply).finished.then(done, done);
+    } else {
+      apply();
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    }
   }, []);
 
   const value = useMemo(() => ({ isDark, toggleTheme }), [isDark, toggleTheme]);

@@ -28,8 +28,8 @@ const MENTOR_POST = "Director, Centre of Excellence in Data Science and AI (TIET
 const TEAM: Person[] = [
   { name: "Sachin Goyal", role: "Backend & Agents", photo: "/team/Sachin-cap.jpg", linkedin: "https://www.linkedin.com/in/sachingoyal27/" },
   { name: "Aksh Khurana", role: "Frontend & Integration", photo: "/team/aksh-cap.jpg", linkedin: "https://www.linkedin.com/in/akshkhurana/" },
-  { name: "Prachi", role: "Literature Survey", photo: "/team/prachi-cap.png", linkedin: "https://www.linkedin.com/in/prachi-98109a2aa/" },
-  { name: "Raghav Chhabra", role: "Documentation", photo: "/team/raghav-cap.png", linkedin: "https://www.linkedin.com/in/raghav-chhabra-32218729b/" },
+  { name: "Prachi", role: "Literature Review & Research", photo: "/team/prachi-cap.png", linkedin: "https://www.linkedin.com/in/prachi-98109a2aa/" },
+  { name: "Raghav Chhabra", role: "Data Curation & Documentation", photo: "/team/raghav-cap.png", linkedin: "https://www.linkedin.com/in/raghav-chhabra-32218729b/" },
 ];
 
 const LINK = "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2";
@@ -66,7 +66,7 @@ export default function TeamPage() {
       <main id="main" className="wrap tm">
         <div className="tm-beam in">
           <i aria-hidden="true" />
-          <section className="tar tm-mentor" data-theme="dark" aria-labelledby="tm-mentor">
+          <section className="tm-mentor" aria-labelledby="tm-mentor">
             <div aria-hidden="true" className="tm-glow" />
             <div className="tm-ring tm-ring-lg">
               <Image src={MENTOR.photo} alt={`Photo of ${MENTOR.name}`} width={136} height={136} preload />
