@@ -6,12 +6,17 @@
  * - Supabase reachable + signed in → the real user; the access token goes out as
  *   `Authorization: Bearer` via setAuthToken, and on a fresh sign-in the current
  *   anonymous lesson session is claimed for the user.
- * - Supabase disabled, or no session → guest: an "authenticated" demo user with
- *   isGuest = true, so every page keeps working (the backend treats everyone as
- *   a guest anyway).
- * - Backend slow or unreachable (asleep) → a guest after a short grace, with
- *   `available: null`; it keeps retrying with backoff, so a stored session or an
- *   OAuth return (`?code=`) is still picked up once the backend wakes.
+ * - Supabase disabled, or no session → signed out ("unauthenticated", no user).
+ *   Nobody is handed the demo identity by default: the public pages work signed
+ *   out, and the personal ones (dashboard, profile) ask for a sign-in (AuthGate).
+ * - Guest mode is a choice: "Continue as guest" (continueAsGuest) remembers it in
+ *   this browser, and from then on no session → an "authenticated" demo user with
+ *   isGuest = true (the backend treats everyone as a guest anyway). Signing out,
+ *   or clearing guest data, forgets the choice.
+ * - Backend slow or unreachable (asleep) → signed out (or guest, if chosen) after
+ *   a short grace, with `available: null`; it keeps retrying with backoff, so a
+ *   stored session or an OAuth return (`?code=`) is still picked up once the
+ *   backend wakes.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -20,7 +25,7 @@ import { backend, clearStoredSession, getStoredSessionId, setAuthToken } from "@
 import { getSupabase, lookupSupabase, withTimeout } from "@/lib/supabase";
 
 export type AuthUser = { id: string; name: string; email: string };
-export type AuthStatus = "loading" | "authenticated";
+export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 export type AuthResult = { error: string | null };
 
 type AuthState = {
@@ -34,9 +39,17 @@ type AuthState = {
 const GUEST_ID = "guest-user";
 const GUEST_EMAIL = "guest@dsarunway.com";
 const CLAIM_KEY = "dsa-claimed-session";
+/** Set once the visitor picks "Continue as guest"; without it, no session means signed out. */
+const GUEST_KEY = "dsa-guest";
+/** Fired on this window when the guest choice changes, so the provider re-reads it. */
+const GUEST_CHANGED = "dsa:guest";
 const DISPLAY_NAME_KEY = "user_display_name";
 const RETRY_DELAYS_MS = [0, 4_000, 10_000, 20_000, 40_000];
 const GUEST_GRACE_MS = 1_200;
+
+function guestChosen() {
+  try { return localStorage.getItem(GUEST_KEY) === "1"; } catch { return false; }
+}
 
 function guestUser(): AuthUser {
   let name = "";
@@ -77,9 +90,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let currentUserId: string | null = null;
+    let lastAvailable: boolean | null = null;
 
     const apply = (session: Session | null, available: boolean | null) => {
       if (cancelled) return;
+      lastAvailable = available;
       if (session) {
         const user = userFromSession(session);
         const fresh = currentUserId !== user.id;
@@ -90,9 +105,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         currentUserId = null;
         setAuthToken(null);
-        setState({ data: { user: guestUser() }, status: "authenticated", isGuest: true, available });
+        setState(guestChosen()
+          ? { data: { user: guestUser() }, status: "authenticated", isGuest: true, available }
+          : { data: null, status: "unauthenticated", isGuest: false, available });
       }
     };
+    // "Continue as guest" or "Clear guest data" while nobody is signed in.
+    const onGuestChange = () => { if (currentUserId === null) apply(null, lastAvailable); };
+    window.addEventListener(GUEST_CHANGED, onGuestChange);
 
     const attach = async (client: SupabaseClient) => {
       let session: Session | null = null;
@@ -108,7 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const attempt = async (n: number) => {
       // The free backend can take a long time to answer /config when it is asleep. Do not hold
-      // every page on its loading state for that: after a short grace, carry on as a guest
+      // every page on its loading state for that: after a short grace, carry on signed out
       // (available: null = still connecting) and upgrade if a session turns up.
       const grace = n === 0 ? setTimeout(() => apply(null, null), GUEST_GRACE_MS) : undefined;
       const res = await lookupSupabase();
@@ -116,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cancelled) return;
       if (res.state === "ready") return attach(res.client);
       if (res.state === "disabled") return apply(null, false);
-      // unreachable: usable as a guest right away, keep trying in the background
+      // unreachable: usable signed out right away, keep trying in the background
       apply(null, null);
       const delay = RETRY_DELAYS_MS[n + 1];
       if (delay !== undefined) retryTimer = setTimeout(() => void attempt(n + 1), delay);
@@ -127,6 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       clearTimeout(retryTimer);
+      window.removeEventListener(GUEST_CHANGED, onGuestChange);
       unsubscribe?.();
     };
   }, []);
@@ -185,6 +206,12 @@ export function resetPassword(email: string, opts?: { redirectTo?: string }): Pr
   });
 }
 
+/** Browse with the demo identity, kept in this browser only, until signed in or cleared. */
+export function continueAsGuest() {
+  try { localStorage.setItem(GUEST_KEY, "1"); } catch {}
+  window.dispatchEvent(new Event(GUEST_CHANGED));
+}
+
 /**
  * Sign out of Supabase on this device and forget everything personal kept in
  * the browser (display name, the lesson session, the claim marker), so the next
@@ -199,7 +226,9 @@ export async function signOut(): Promise<AuthResult> {
   setAuthToken(null);
   clearStoredSession();
   try { localStorage.removeItem(DISPLAY_NAME_KEY); } catch {}
+  try { localStorage.removeItem(GUEST_KEY); } catch {}
   try { sessionStorage.removeItem(CLAIM_KEY); } catch {}
+  window.dispatchEvent(new Event(GUEST_CHANGED));
   return { error: null };
 }
 
@@ -207,7 +236,7 @@ export function useAuthActions() {
   const { isGuest, available } = useSession();
   const out = useCallback(() => signOut(), []);
   return useMemo(
-    () => ({ signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, signOut: out, isGuest, available }),
+    () => ({ signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, continueAsGuest, signOut: out, isGuest, available }),
     [out, isGuest, available],
   );
 }

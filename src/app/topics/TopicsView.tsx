@@ -149,20 +149,23 @@ function Topic({ t, open, onToggle }: { t: TopicRow; open: boolean; onToggle: ()
             {done && <span className="m tp-done">✓ done</span>}
           </button>
         </h3>
-        <span className="lab tp-diff"><i className={`pip ${PIP[t.difficulty]}`} />{t.difficulty}</span>
-        <span className="m mut tp-meta">
-          {t.subtopics
-            ? `${count(t.subtopics, "subtopic")} · ${count(t.lessons, "lesson")}`
-            : <><span className="tp-wip">in progress</span> · {count(t.problems.length, "problem")}</>}
-        </span>
-        <span className="tp-score">
-          {done && (
-            <>
-              <span className="dash" role="img" aria-label={`Score ${t.score}%`}><i style={{ width: `${t.score}%` }} /></span>
-              <span className="m" aria-hidden="true">{t.score}%</span>
-            </>
-          )}
-        </span>
+        {/* The facts are columns of the row on a desktop and one wrapping line under the name on a phone */}
+        <div className="tp-info">
+          <span className="lab tp-diff"><i className={`pip ${PIP[t.difficulty]}`} />{t.difficulty}</span>
+          <span className="m mut tp-meta">
+            {t.subtopics
+              ? `${count(t.subtopics, "subtopic")} · ${count(t.lessons, "lesson")}`
+              : <><span className="tp-wip">in progress</span> · {count(t.problems.length, "problem")}</>}
+          </span>
+          <span className="tp-score">
+            {done && (
+              <>
+                <span className="dash" role="img" aria-label={`Score ${t.score}%`}><i style={{ width: `${t.score}%` }} /></span>
+                <span className="m" aria-hidden="true">{t.score}%</span>
+              </>
+            )}
+          </span>
+        </div>
         <Link className="alt sm tp-go" href="/learn" aria-label={`${cta} ${t.name}`}>{cta} <span aria-hidden="true">→</span></Link>
       </div>
 

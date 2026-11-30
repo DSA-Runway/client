@@ -38,10 +38,9 @@ export function TopicSidebar({ topic, onTopic, files, onFile }: {
   return (
     <aside className="lw-side" aria-label="Topics">
       <button type="button" className="lw-row lw-pick" aria-expanded={picking} aria-controls="lw-tree" onClick={() => setPicking(p => !p)}>
-        <span className="m" aria-hidden="true" style={{ width: 12 }}>{picking ? "−" : "+"}</span>
         <span className="lab">Topic</span>
         <b>{topic}</b>
-        {home && <span className="lab" style={{ marginLeft: "auto" }}>Gate {home.gate}</span>}
+        <span className="m" aria-hidden="true" style={{ marginLeft: "auto" }}>{picking ? "−" : "+"}</span>
       </button>
 
       <div id="lw-tree" className="lw-tree" data-open={picking || undefined}>

@@ -250,8 +250,8 @@ export function ChatPane({ tutor, agent, topic, input, setInput, attachments, se
         {notice && <p role="status" className="lw-notice">{notice}</p>}
         <div className="lw-inputbox">
           <button type="button" className="ic" aria-label="Attach file" title="Attach a text or code file" onClick={() => pick("file")}><Icon d={ICONS.attach} /></button>
-          <button type="button" className="ic" aria-label="Upload image" title="Upload image" onClick={() => pick("image")}><Icon d={ICONS.image} /></button>
-          <button type="button" className="ic" aria-label="Upload PDF" title="Upload PDF" onClick={() => pick("pdf")}><Icon d={ICONS.pdf} /></button>
+          <button type="button" className="ic hide-m" aria-label="Upload image" title="Upload image" onClick={() => pick("image")}><Icon d={ICONS.image} /></button>
+          <button type="button" className="ic hide-m" aria-label="Upload PDF" title="Upload PDF" onClick={() => pick("pdf")}><Icon d={ICONS.pdf} /></button>
           <label htmlFor="chat-in" className="sr-only">Message</label>
           <textarea
             id="chat-in"

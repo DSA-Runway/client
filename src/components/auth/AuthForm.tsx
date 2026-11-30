@@ -38,7 +38,7 @@ function SignedOutNotice() {
 export default function AuthForm({ mode }: { mode: AuthMode }) {
   const router = useRouter();
   const { status } = useSession();
-  const { signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, isGuest, available } = useAuthActions();
+  const { signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, continueAsGuest, isGuest, available } = useAuthActions();
   // false: the backend answered that sign-in is off. null: it has not answered yet (the free backend sleeps).
   const unavailable = available === false;
   const waking = available === null;
@@ -173,7 +173,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
               {unavailable && (
                 <div role="status" className="au-note">
                   <span>Sign-in is not available on this server right now. Everything still works as a guest.</span>
-                  <Link href={AFTER_AUTH} className="alt sm">Continue as guest</Link>
+                  <Link href={AFTER_AUTH} className="alt sm" onClick={continueAsGuest}>Continue as guest</Link>
                 </div>
               )}
               {waking && (
@@ -286,8 +286,8 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
           {isLogin && <>Don&apos;t have an account? <Link href="/signup">Sign up</Link></>}
           {isSignup && <>Already have an account? <Link href="/login">Sign in</Link></>}
           {isForgot && <Link href="/login"><span aria-hidden="true">← </span>Back to sign in</Link>}
-          {/* The whole app works without an account; when sign-in is off, the notice above already offers this. */}
-          {!isForgot && !unavailable && <span>or <Link href={AFTER_AUTH}>continue as guest</Link></span>}
+          {/* Guest mode is opt-in: this is where a visitor chooses it. When sign-in is off, the notice above already offers it. */}
+          {!isForgot && !unavailable && <span>or <Link href={AFTER_AUTH} onClick={continueAsGuest}>continue as guest</Link></span>}
         </p>
       )}
     </div>

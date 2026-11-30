@@ -6,6 +6,7 @@
 .vz-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
 .vz-tab { text-align: left; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--bd2); background: var(--sf); color: var(--ink); transition: background-color .2s, color .2s, border-color .2s; }
 .vz-tab:hover { border-color: var(--amb); }
+@media (max-width: 700px) { .vz-tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 .vz-tab[aria-pressed="true"] { background: #131517; color: #f59e0b; }
 .vz-tab > span { display: block; }
 .vz-tab > .d { font-size: 24px; }

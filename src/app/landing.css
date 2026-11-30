@@ -70,6 +70,8 @@
 .ld-stage-scroll { overflow-x: auto; padding: 26px 20px 20px; }
 .ld-stage { min-width: 620px; position: relative; }
 .ld-centre-line { position: absolute; left: 40px; right: 40px; top: 61px; height: 2px; background: repeating-linear-gradient(90deg, #5d636a 0 18px, transparent 18px 30px); }
+.ld-thresh { width: 30px; height: 58px; margin-top: 32px; flex: none; background: repeating-linear-gradient(0deg, #eef0ea 0 5px, transparent 5px 10px); }
+.ld-cells { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .ld-mark { height: 26px; padding: 3px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; color: #131517; }
 .ld-cell { width: 100%; height: 58px; border: 2px solid; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; }
 .ld-search-foot { padding: 0 20px 18px; }
@@ -144,6 +146,15 @@
   .ld-hero-film { animation: ld-hz linear both; animation-timeline: scroll(root); animation-range: 0 900px; }
 }
 
+/* Phone: the runway fits the card instead of scrolling. The thresholds go, the cells tighten. */
+@media (max-width: 700px) {
+  .ld-stage { min-width: 0; }
+  .ld-thresh { display: none; }
+  .ld-cells { gap: 3px; }
+  .ld-cell { height: 36px; font-size: 13px; border-width: 1.5px; border-radius: 7px; }
+  .ld-mark { height: 18px; padding: 2px 3px; font-size: 9px; }
+  .ld-centre-line { left: 0; right: 0; top: 42px; }
+}
 @media (max-width: 640px) {
   /* Two questions wrap to two lines here: hold the height so the routes below do not jump */
   .d.ld-query { min-height: 2.1em; }

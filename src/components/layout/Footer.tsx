@@ -20,6 +20,7 @@ const COLUMNS = [
     title: "DSARunway",
     links: [
       { href: "/", label: "Home" },
+      { href: "/team", label: "Team" },
       { href: "/login", label: "Learner Login" },
       { href: "/signup", label: "Create Account" },
       { href: "/profile", label: "My Profile" },
@@ -27,7 +28,7 @@ const COLUMNS = [
   },
 ];
 
-/** Link columns, the Thapar credit and the large faint wordmark. Night palette in both themes. */
+/** Link columns, the Thapar credit and the page-wide wordmark that fades out downwards. Night palette in both themes. */
 export default function Footer() {
   const pathname = usePathname();
   if (isBareRoute(pathname)) return null;
@@ -48,16 +49,15 @@ export default function Footer() {
           </nav>
         ))}
         <div className="foot-col">
-          <div className="lab" style={{ marginBottom: 8 }}>Capstone</div>
+          <div className="lab" style={{ marginBottom: 8 }}>Associated with</div>
           <span style={{ padding: "8px 0" }}>Thapar Institute of Engineering &amp; Technology</span>
           <span className="mut" style={{ padding: "8px 0", fontSize: 14 }}>TIET–UQ Centre of Excellence in Data Science and AI</span>
         </div>
       </div>
       <div className="wrap m foot-legal">
-        <span>© 2025–26 DSARunway. A capstone project at Thapar Institute of Engineering &amp; Technology, TIET–UQ Centre of Excellence in Data Science and AI.</span>
-        <span>Sachin Goyal · Raghav Chhabra · Aksh Khurana · Prachi</span>
+        <span>© 2025–26 DSARunway. A project associated with Centre of Excellence in Data Science and AI - Thapar University.</span>
       </div>
-      <div aria-hidden="true" className="foot-mark">DSA<span>Runway</span></div>
+      <div aria-hidden="true" className="foot-mark"><span>DSA</span><span>Runway</span></div>
     </footer>
   );
 }

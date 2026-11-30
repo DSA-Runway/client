@@ -126,3 +126,12 @@
 @media (max-width: 899px) {
   .pg-lesson .ls-toc a { padding-top: 9px; padding-bottom: 9px; }
 }
+/* Phone: the runway tightens so up to ten cells fit without scrolling sideways */
+@media (max-width: 700px) {
+  .pg-lesson .ls-strip { min-width: calc(var(--n) * 30px); }
+  .pg-lesson .ls-strip .ls-thresh { display: none; }
+  .pg-lesson .ls-strip .ls-cells { gap: 3px; }
+  .pg-lesson .ls-strip .ls-cell { height: 36px; padding: 0 2px; font-size: 13px; border-width: 1.5px; border-radius: 7px; }
+  .pg-lesson .ls-strip .ls-cell.small { font-size: 11px; }
+  .pg-lesson .ls-strip .ls-centre { left: 0; right: 0; top: 17px; }
+}

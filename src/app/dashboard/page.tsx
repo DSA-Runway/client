@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AuthGate from "@/components/auth/AuthGate";
 import PageHeader from "@/components/layout/PageHeader";
 import { TOPIC_COUNT } from "@/lib/curriculum";
 import { ActivityChart, DifficultyBar } from "./Charts";
@@ -27,6 +28,7 @@ const EARNED = ACHIEVEMENTS.filter(a => a.earned).length;
 
 export default function DashboardPage() {
   return (
+    <AuthGate page="Dashboard" what="your progress, streak and DSR points">
     <DashboardProvider>
       <PageHeader
         crumbs={[{ label: "Home", href: "/" }, { label: "Dashboard" }]}
@@ -102,5 +104,6 @@ export default function DashboardPage() {
 
       </main>
     </DashboardProvider>
+    </AuthGate>
   );
 }

@@ -67,11 +67,6 @@ function buildTimeline(): Frame[] {
 }
 const TIMELINE = buildTimeline();
 
-const THRESHOLD: React.CSSProperties = {
-  width: 30, height: 58, marginTop: 32, flex: "none",
-  background: "repeating-linear-gradient(0deg,#eef0ea 0 5px,transparent 5px 10px)",
-};
-
 function describe(f: Frame) {
   const range = f.low <= f.high ? `low is index ${f.low}, high is index ${f.high}` : "the search space is empty";
   const mid = f.mid >= 0 ? `, mid is index ${f.mid} holding ${NUMS[f.mid]}` : "";
@@ -114,13 +109,13 @@ export default function LiveSearch() {
       </div>
       <div className="ld-search-cols">
         <div className="ld-search-main">
-          {/* Only the runway scrolls sideways on a phone; the message and the buttons stay put. */}
+          {/* On a phone the runway tightens to fit (see landing.css); it never scrolls sideways there. */}
           <div className="ld-stage-scroll" tabIndex={0} role="group" aria-label="The array, drawn as a runway">
             <div className="ld-stage" role="img" aria-label={describe(frame)}>
               <div aria-hidden="true" className="ld-centre-line" />
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start", position: "relative" }}>
-                <div aria-hidden="true" style={THRESHOLD} />
-                <div style={{ flex: 1, display: "grid", gridTemplateColumns: `repeat(${NUMS.length},minmax(0,1fr))`, gap: 8 }}>
+                <div aria-hidden="true" className="ld-thresh" />
+                <div className="ld-cells" style={{ gridTemplateColumns: `repeat(${NUMS.length},minmax(0,1fr))` }}>
                   {NUMS.map((value, k) => {
                     const inRange = k >= frame.low && k <= frame.high;
                     const isMid = k === frame.mid;
@@ -148,7 +143,7 @@ export default function LiveSearch() {
                     );
                   })}
                 </div>
-                <div aria-hidden="true" style={THRESHOLD} />
+                <div aria-hidden="true" className="ld-thresh" />
               </div>
             </div>
           </div>

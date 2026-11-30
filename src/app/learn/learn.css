@@ -189,10 +189,10 @@ textarea.lw-stdin { display: block; margin-top: 8px; min-height: 64px; padding: 
 }
 
 /* ─── Phone: one column; the topic tree folds into a picker row ─────────── */
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .lw-tutor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .lw-side { border-right: 0; border-bottom: 1px solid var(--hair); overflow: visible; }
-  .lw-pick { display: flex; min-height: 48px; }
+  .lw-pick { display: flex; min-height: 52px; padding: 0 16px; font-size: 16px; }
   .lw-tree { display: none; }
   .lw-tree[data-open] { display: block; max-height: 340px; overflow-y: auto; border-top: 1px solid var(--hair); }
   /* Short enough that the composer and the last messages share the screen above the keyboard. */
@@ -203,12 +203,6 @@ textarea.lw-stdin { display: block; margin-top: 8px; min-height: 64px; padding: 
   .lw-editor, .lw-term, textarea.lw-stdin, .inp.lw-newfile { font-size: 16px; }
   .lw-term-note { display: none; }
   .lw-term-bar [role="tablist"] { margin-right: auto; }
-}
-@media (max-width: 520px) {
-  /* The message field takes the first row; the tools sit under it. */
-  .lw-inputbox { flex-wrap: wrap; }
-  .lw-inputbox textarea { order: -1; flex: 1 1 100%; }
-  .lw-mic { margin-left: auto; }
 }
 @media (pointer: coarse) {
   .lw-acts .ic { width: 40px; height: 40px; }

@@ -106,7 +106,7 @@ img, video, canvas, svg { max-width: 100%; }
 .sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
 .lg { min-height: 54px; padding: 0 28px; font-size: 16.5px; }
 
-.sign { display: inline-flex; align-items: center; gap: 8px; background: var(--ambs); color: var(--ambt); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, .35); font-family: var(--font-mono); font-size: 12.5px; }
+.sign { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; background: var(--ambs); color: var(--ambt); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, .35); font-family: var(--font-mono); font-size: 12.5px; }
 
 /* Segmented pills: add .on (or aria-pressed / aria-selected) for the chosen one */
 .seg { min-height: 40px; padding: 0 16px; border: 1px solid var(--bd2); border-radius: 999px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; margin-right: 6px; transition: background-color .2s, color .2s, border-color .2s; }
@@ -171,7 +171,8 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .nav-rail { position: sticky; top: 0; z-index: 50; height: 0; pointer-events: none; }
 .nav-rail > div { padding: 12px 16px 0; }
 .navp { pointer-events: auto; max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 6px 14px; min-height: 60px; padding: 6px 8px 6px 22px; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--glassb); box-shadow: 0 14px 44px -20px rgba(0, 0, 0, .7); }
-.navl { display: flex; gap: 2px; flex: 1 1 auto; justify-content: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+/* "safe": when seven links do not fit, the row starts at Home and scrolls instead of clipping both ends */
+.navl { display: flex; gap: 2px; flex: 1 1 auto; min-width: 0; justify-content: safe center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .navl::-webkit-scrollbar { display: none; }
 .nl { position: relative; padding: 9px 14px; font-weight: 500; font-size: 14.5px; border-radius: 999px; color: var(--mut); transition: color .2s, background-color .2s; }
 .nl:hover { background: var(--sf2); color: var(--ink); }
@@ -186,6 +187,18 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .wordmark { font-family: var(--font-serif); font-weight: 700; font-size: 19px; color: var(--ink); white-space: nowrap; letter-spacing: 0; }
 .wordmark:hover { color: var(--ink); }
 .wordmark > span { color: var(--amb); }
+/* Phone menu: below 860px the links leave the pill for a sheet that drops under it.
+   .nav-menu-btn opens it; .hide-m marks what the pill sheds at that width. */
+.nav-menu-btn { display: none; width: 44px; height: 44px; flex: none; border: 1px solid var(--glassb); border-radius: 50%; background: transparent; color: var(--ink); align-items: center; justify-content: center; transition: border-color .2s; }
+.nav-menu-btn:hover { border-color: var(--amb); }
+.mmenu { pointer-events: auto; position: absolute; left: 16px; right: 16px; margin: 8px 0 0; padding: 10px; border-radius: 24px; background: var(--sf); border: 1px solid var(--glassb); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .75); display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 96px); overflow-y: auto; animation: in .35s var(--ease) both; }
+@supports (height: 1dvh) { .mmenu { max-height: calc(100dvh - 96px); } }
+.ml { display: flex; flex: none; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; font-weight: 500; font-size: 17px; }
+.ml:hover { background: var(--sf2); color: var(--ink); }
+.ml.on, .ml.on:hover { background: var(--sf2); color: var(--ambt); }
+.ml:focus-visible { outline-offset: -2px; }
+.mmenu-cta { display: flex; flex: none; gap: 8px; padding: 10px 4px 4px; }
+.mmenu-cta > * { flex: 1; }
 
 /* ─── Page header band (PageHeader.tsx) ─────────────────────────────────── */
 .band { position: relative; background: #08090b; overflow: hidden; border-bottom: 1px solid var(--stage-line); }
@@ -208,8 +221,10 @@ textarea.inp { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .foot-col { display: flex; flex-direction: column; gap: 2px; }
 .foot-col a { padding: 8px 0; }
 .foot-legal { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 12.5px; padding-top: 18px; padding-bottom: 8px; border-top: 1px solid var(--stage-line); color: var(--mut); }
-.foot-mark { font-family: var(--font-serif); font-weight: 700; font-size: clamp(72px, 17vw, 260px); line-height: .86; text-align: center; white-space: nowrap; margin-bottom: -.14em; color: #17191c; user-select: none; }
-.foot-mark > span { color: #2b2110; }
+/* The closing wordmark: heavy grotesque, as wide as the page, solid at the cap line and fading out towards the baseline */
+.foot-mark { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 17.6vw, 270px); letter-spacing: -.055em; line-height: .9; text-align: center; white-space: nowrap; padding: 28px 0 .17em; user-select: none; }
+.foot-mark > span { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, #f2f3ee 8%, rgba(242, 243, 238, .05) 96%); }
+.foot-mark > span + span { background-image: linear-gradient(180deg, #f59e0b 8%, rgba(245, 158, 11, .05) 96%); }
 
 /* ─── Motion ────────────────────────────────────────────────────────────── */
 /* .in   entrance on mount; stagger with style={{ animationDelay: ".08s" }}
@@ -248,14 +263,18 @@ html[data-js] [data-reveal]:not([data-in]) { opacity: 0; }
 @keyframes bnc { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .5); } 70%, 100% { box-shadow: 0 0 0 22px rgba(245, 158, 11, 0); } }
 
+@media (min-width: 861px) { .mmenu { display: none; } }
+/* Small laptops and tablets: seven links share the pill with the guest buttons */
+@media (min-width: 861px) and (max-width: 1080px) { .nl { padding-left: 10px; padding-right: 10px; } .navp { gap: 6px 8px; } }
+@media (min-width: 861px) and (max-width: 960px) { .nav-login { display: none; } }
+/* Phone: the pill keeps the wordmark, the theme button, the avatar and the menu button */
 @media (max-width: 860px) {
-  .navp { flex-wrap: wrap; border-radius: 24px; padding: 8px 10px 6px 18px; }
-  .navl { order: 3; flex: 1 1 100%; justify-content: flex-start; }
-  .undernav { padding-top: 156px; }
-  html { scroll-padding-top: 140px; }
+  .navl, .hide-m { display: none !important; }
+  .nav-menu-btn { display: flex; }
+  .navp { padding: 6px 8px 6px 18px; }
+  .undernav { padding-top: 104px; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
 }
-/* On a phone the pill keeps to two rows: the hero's own call to action is right below */
-@media (max-width: 520px) { .nav-cta { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
