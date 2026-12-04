@@ -2,14 +2,18 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { awardDaily, localIso, type DsrState } from "@/lib/dsr";
-import { buildHeatmap, type Heat } from "./heatmap";
+import { loadSheetActivity, type SheetActivity } from "@/lib/sheet";
+import { buildHeatmap, currentStreak, type Heat } from "./heatmap";
 
 /** The date picked in the header survives a reload; today is the default and is not stored. */
 const DATE_KEY = "dsr-dash-date";
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Everything that only the browser knows: storage, the local date, and what follows from them. */
-type ClientState = { dsr: DsrState; visitAwarded: boolean; todayIso: string; dateIso: string; heat12: Heat };
+type ClientState = {
+  dsr: DsrState; visitAwarded: boolean; todayIso: string; dateIso: string;
+  activity: SheetActivity; streak: number; heat12: Heat;
+};
 
 type Dashboard = {
   /** null until the browser state has been read (first paint and the server render). */
@@ -19,6 +23,10 @@ type Dashboard = {
   /** The header's date; "" until the browser state has been read. */
   dateIso: string;
   setDate: (iso: string) => void;
+  /** Core-sheet problems ticked per day: what the streak and the heatmap are made of. */
+  activity: SheetActivity | null;
+  /** The current learning streak in days; null until the browser state has been read. */
+  streak: number | null;
   /** The last-12-months heatmap; the streak tile and the heatmap both read it. */
   heat12: Heat | null;
 };
@@ -47,7 +55,11 @@ export default function DashboardProvider({ children }: { children: React.ReactN
         // A stored date in the future (clock change, another time zone) is stale.
         if (stored && ISO_RE.test(stored) && stored <= todayIso) dateIso = stored;
       } catch {}
-      setClient({ dsr: state, visitAwarded: awarded, todayIso, dateIso, heat12: buildHeatmap(today) });
+      const activity = loadSheetActivity();
+      setClient({
+        dsr: state, visitAwarded: awarded, todayIso, dateIso,
+        activity, streak: currentStreak(activity, today).days, heat12: buildHeatmap(today, activity),
+      });
     }, 0);
     return () => clearTimeout(t);
   }, []);
@@ -67,6 +79,8 @@ export default function DashboardProvider({ children }: { children: React.ReactN
     todayIso: client?.todayIso ?? "",
     dateIso: client?.dateIso ?? "",
     setDate,
+    activity: client?.activity ?? null,
+    streak: client?.streak ?? null,
     heat12: client?.heat12 ?? null,
   }), [client, setDate]);
 

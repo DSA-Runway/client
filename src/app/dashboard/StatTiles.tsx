@@ -4,13 +4,13 @@ import Counter from "@/components/Counter";
 import { TOPIC_COUNT } from "@/lib/curriculum";
 import { useDashboard } from "./DashboardState";
 import SampleTag from "./SampleTag";
-import { AVG_SCORE, AVG_SCORE_GAIN, CURRENT_STREAK, TOPICS_DONE, TOPICS_PCT } from "./data";
+import { AVG_SCORE, AVG_SCORE_GAIN, TOPICS_DONE, TOPICS_PCT } from "./data";
 
 /** The four headline numbers, drawn as a hairline grid rather than cards. */
 export default function StatTiles() {
-  const { dsr, visitAwarded, heat12 } = useDashboard();
+  const { dsr, visitAwarded, heat12, streak } = useDashboard();
   const points = dsr?.points ?? 0;
-  const longest = heat12 ? Math.max(heat12.maxStreak, CURRENT_STREAK) : null;
+  const longest = heat12 && streak !== null ? Math.max(heat12.maxStreak, streak) : null;
 
   return (
     <section className="db-stats" aria-label="Your numbers">
@@ -25,10 +25,15 @@ export default function StatTiles() {
         </div>
       </div>
       <div className="db-stat">
-        <div className="lab db-stat-l">Day streak <SampleTag short what="Day streak" /></div>
-        <div className="d db-stat-n"><Counter to={CURRENT_STREAK} /></div>
+        <div className="lab">Day streak</div>
+        <div className="d db-stat-n">
+          {streak !== null ? <Counter to={streak} /> : <span className="mut" aria-label="Loading">—</span>}
+        </div>
+        {/* A day counts when a core-sheet problem is ticked on it */}
         <div className="m db-stat-f" style={{ color: "var(--grn)" }}>
-          {longest === null ? " " : longest > CURRENT_STREAK ? `Best: ${longest} days` : "Personal best!"}
+          {streak === null || longest === null ? " "
+            : longest > streak ? `Best: ${longest} ${longest === 1 ? "day" : "days"}`
+            : streak > 0 ? "Personal best!" : "Tick a sheet problem"}
         </div>
       </div>
       <div className="db-stat">

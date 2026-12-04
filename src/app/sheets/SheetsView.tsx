@@ -4,38 +4,13 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/layout/PageHeader";
 import { loadDsr, REWARD_TIERS } from "@/lib/dsr";
+import { parseDone, readDoneRaw, subscribeSheet, toggleDone, type SheetRow } from "@/lib/sheet";
 import type { SubtopicDifficulty } from "@/lib/subtopics";
-
-export type SheetRow = { id: string; title: string; topic: string; difficulty: SubtopicDifficulty; hasLesson: boolean };
-
-const DONE_KEY = "sheet-core-done-v1";
-const DONE_EVENT = "sheet-core-change";
 
 const PIP: Record<SubtopicDifficulty, string> = { Easy: "pE", Medium: "pM", Hard: "pH" };
 
-// ─── localStorage-backed stores (server snapshot = empty) ────────────────────
-function subscribe(cb: () => void) {
-  window.addEventListener("storage", cb);
-  window.addEventListener(DONE_EVENT, cb);
-  return () => {
-    window.removeEventListener("storage", cb);
-    window.removeEventListener(DONE_EVENT, cb);
-  };
-}
-
-// The last list storage refused to take (private mode, quota): ticks still work for the visit.
-let unsaved: string | null = null;
-const readDone = () => {
-  if (unsaved !== null) return unsaved;
-  try { return localStorage.getItem(DONE_KEY) ?? ""; } catch { return ""; }
-};
+// localStorage-backed stores (server snapshot = empty); the ticks themselves live in lib/sheet.
 const readPoints = () => loadDsr().points;
-
-function writeDone(ids: string[]) {
-  const raw = JSON.stringify(ids);
-  try { localStorage.setItem(DONE_KEY, raw); unsaved = null; } catch { unsaved = raw; }
-  window.dispatchEvent(new Event(DONE_EVENT));
-}
 
 // Sheets that unlock with DSR (the badge tier is not a sheet).
 const LOCKED = REWARD_TIERS.filter(t => t.icon !== "medal");
@@ -46,24 +21,13 @@ type Filter = (typeof FILTERS)[number];
 export default function SheetsView({ rows }: { rows: SheetRow[] }) {
   const [sheet, setSheet] = useState<"core" | number>("core");
   const [filter, setFilter] = useState<Filter>("All");
-  const rawDone = useSyncExternalStore(subscribe, readDone, () => "");
-  const points = useSyncExternalStore(subscribe, readPoints, () => 0);
+  const rawDone = useSyncExternalStore(subscribeSheet, readDoneRaw, () => "");
+  const points = useSyncExternalStore(subscribeSheet, readPoints, () => 0);
 
-  const done = useMemo(() => {
-    try {
-      const v: unknown = JSON.parse(rawDone || "[]");
-      return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-    } catch { return new Set<string>(); }
-  }, [rawDone]);
+  const done = useMemo(() => parseDone(rawDone), [rawDone]);
 
   const solved = rows.filter(r => done.has(r.id)).length;
   const pct = rows.length ? Math.round((solved / rows.length) * 100) : 0;
-
-  const tick = (id: string) => {
-    const next = new Set(done);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    writeDone([...next]);
-  };
 
   const cards = [
     { key: "core" as const, n: "DSARunway Core Sheet", p: "Must-do problems across the curriculum", tag: "Free", open: true, w: pct, meta: `${solved} / ${rows.length} solved` },
@@ -149,7 +113,7 @@ export default function SheetsView({ rows }: { rows: SheetRow[] }) {
                           <tr key={r.id} data-done={on || undefined}>
                             <td className="sh-td-chk">
                               <label className="sh-chk">
-                                <input type="checkbox" checked={on} onChange={() => tick(r.id)} />
+                                <input type="checkbox" checked={on} onChange={() => toggleDone(r.id)} />
                                 <span className="sr-only">Mark {r.title} as done</span>
                               </label>
                             </td>

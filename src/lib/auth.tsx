@@ -1,28 +1,31 @@
 "use client";
 
 /**
- * Auth provider: Supabase, configured at runtime by the backend's public /config.
+ * Auth provider: Google sign-in through Supabase, for @thapar.edu accounts only.
+ * Supabase is configured at runtime by the backend's public /config.
  *
- * - Supabase reachable + signed in → the real user; the access token goes out as
- *   `Authorization: Bearer` via setAuthToken, and on a fresh sign-in the current
- *   anonymous lesson session is claimed for the user.
+ * - Signed in with a Thapar Google account → the real user; the access token goes
+ *   out as `Authorization: Bearer` via setAuthToken, and on a fresh sign-in the
+ *   current anonymous lesson session is claimed for the user.
+ * - Any other session (another domain, or an account that never went through
+ *   Google) is dropped from this device and `error` says why. This check runs in
+ *   the browser, so it is a courtesy, not the lock: Supabase and the backend have
+ *   to refuse those accounts themselves.
  * - Supabase disabled, or no session → signed out ("unauthenticated", no user).
- *   Nobody is handed the demo identity by default: the public pages work signed
- *   out, and the personal ones (dashboard, profile) ask for a sign-in (AuthGate).
- * - Guest mode is a choice: "Continue as guest" (continueAsGuest) remembers it in
- *   this browser, and from then on no session → an "authenticated" demo user with
- *   isGuest = true (the backend treats everyone as a guest anyway). Signing out,
- *   or clearing guest data, forgets the choice.
- * - Backend slow or unreachable (asleep) → signed out (or guest, if chosen) after
- *   a short grace, with `available: null`; it keeps retrying with backoff, so a
- *   stored session or an OAuth return (`?code=`) is still picked up once the
- *   backend wakes.
+ *   The public pages work signed out; the personal ones (dashboard, profile) ask
+ *   for a sign-in (AuthGate). There is no password sign-in and no guest mode.
+ * - Backend slow or unreachable (asleep) → signed out after a short grace, with
+ *   `available: null`; it keeps retrying with backoff, so a stored session or an
+ *   OAuth return is still picked up once the backend wakes.
  */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { backend, clearStoredSession, getStoredSessionId, setAuthToken } from "@/lib/api";
 import { getSupabase, lookupSupabase, withTimeout } from "@/lib/supabase";
+
+/** The only email domain that may sign in. */
+export const ALLOWED_DOMAIN = "thapar.edu";
 
 export type AuthUser = { id: string; name: string; email: string };
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
@@ -31,30 +34,30 @@ export type AuthResult = { error: string | null };
 type AuthState = {
   data: { user: AuthUser } | null;
   status: AuthStatus;
-  isGuest: boolean;
   /** null while the backend config is loading or unreachable; false = sign-in not configured. */
   available: boolean | null;
+  /** Why the last sign-in was turned away (wrong account, or Google came back with an error). */
+  error: string | null;
 };
 
-const GUEST_ID = "guest-user";
-const GUEST_EMAIL = "guest@dsarunway.com";
 const CLAIM_KEY = "dsa-claimed-session";
-/** Set once the visitor picks "Continue as guest"; without it, no session means signed out. */
-const GUEST_KEY = "dsa-guest";
-/** Fired on this window when the guest choice changes, so the provider re-reads it. */
-const GUEST_CHANGED = "dsa:guest";
 const DISPLAY_NAME_KEY = "user_display_name";
 const RETRY_DELAYS_MS = [0, 4_000, 10_000, 20_000, 40_000];
-const GUEST_GRACE_MS = 1_200;
+const SIGNED_OUT_GRACE_MS = 1_200;
 
-function guestChosen() {
-  try { return localStorage.getItem(GUEST_KEY) === "1"; } catch { return false; }
+const WRONG_ACCOUNT = `Only @${ALLOWED_DOMAIN} Google accounts can sign in. Choose your Thapar account and try again.`;
+const OAUTH_FAILED = `Google sign-in did not complete. Only @${ALLOWED_DOMAIN} accounts are accepted: choose your Thapar account and try again.`;
+
+/** A Thapar address, on an account that has signed in through Google. */
+function isAllowed(session: Session) {
+  const { provider, providers } = session.user.app_metadata;
+  const via: unknown[] = Array.isArray(providers) ? providers : [provider];
+  return via.includes("google") && (session.user.email ?? "").toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`);
 }
 
-function guestUser(): AuthUser {
-  let name = "";
-  try { name = localStorage.getItem(DISPLAY_NAME_KEY) || ""; } catch {}
-  return { id: GUEST_ID, name: name || "DSA Learner", email: GUEST_EMAIL };
+/** Supabase sent the visitor back with an error instead of a session (for example, it refused the account). */
+function oauthFailed() {
+  return /[?&#]error(_description)?=/.test(window.location.search + window.location.hash);
 }
 
 function userFromSession(session: Session): AuthUser {
@@ -79,7 +82,7 @@ async function claimCurrentSession(userId: string) {
   }
 }
 
-const INITIAL: AuthState = { data: null, status: "loading", isGuest: false, available: null };
+const INITIAL: AuthState = { data: null, status: "loading", available: null, error: null };
 const AuthContext = createContext<AuthState>(INITIAL);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -90,39 +93,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let currentUserId: string | null = null;
-    let lastAvailable: boolean | null = null;
+    // Outlives the sign-out it causes, so the reason is still on screen afterwards.
+    let denied: string | null = oauthFailed() ? OAUTH_FAILED : null;
 
     const apply = (session: Session | null, available: boolean | null) => {
       if (cancelled) return;
-      lastAvailable = available;
       if (session) {
         const user = userFromSession(session);
         const fresh = currentUserId !== user.id;
         currentUserId = user.id;
+        denied = null;
         setAuthToken(session.access_token);
-        setState({ data: { user }, status: "authenticated", isGuest: false, available: true });
+        setState({ data: { user }, status: "authenticated", available: true, error: null });
         if (fresh) void claimCurrentSession(user.id);
       } else {
         currentUserId = null;
         setAuthToken(null);
-        setState(guestChosen()
-          ? { data: { user: guestUser() }, status: "authenticated", isGuest: true, available }
-          : { data: null, status: "unauthenticated", isGuest: false, available });
+        setState({ data: null, status: "unauthenticated", available, error: denied });
       }
     };
-    // "Continue as guest" or "Clear guest data" while nobody is signed in.
-    const onGuestChange = () => { if (currentUserId === null) apply(null, lastAvailable); };
-    window.addEventListener(GUEST_CHANGED, onGuestChange);
 
     const attach = async (client: SupabaseClient) => {
+      // A session that is not a Thapar Google account never becomes the user: its token
+      // is not sent anywhere and it is removed from this device.
+      const admit = (session: Session | null) => {
+        if (session && !isAllowed(session)) {
+          denied = WRONG_ACCOUNT;
+          // Deferred: Supabase must not be called back from inside its own auth callback.
+          setTimeout(() => { void client.auth.signOut({ scope: "local" }).catch(() => {}); }, 0);
+          session = null;
+        }
+        apply(session, true);
+      };
       let session: Session | null = null;
       try {
         session = (await withTimeout(client.auth.getSession(), 8_000)).data.session;
       } catch {
         session = null;
       }
-      apply(session, true);
-      const { data } = client.auth.onAuthStateChange((_event, s) => apply(s, true));
+      admit(session);
+      const { data } = client.auth.onAuthStateChange((_event, s) => admit(s));
       unsubscribe = () => data.subscription.unsubscribe();
     };
 
@@ -130,7 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // The free backend can take a long time to answer /config when it is asleep. Do not hold
       // every page on its loading state for that: after a short grace, carry on signed out
       // (available: null = still connecting) and upgrade if a session turns up.
-      const grace = n === 0 ? setTimeout(() => apply(null, null), GUEST_GRACE_MS) : undefined;
+      const grace = n === 0 ? setTimeout(() => apply(null, null), SIGNED_OUT_GRACE_MS) : undefined;
       const res = await lookupSupabase();
       clearTimeout(grace);
       if (cancelled) return;
@@ -147,7 +157,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       clearTimeout(retryTimer);
-      window.removeEventListener(GUEST_CHANGED, onGuestChange);
       unsubscribe?.();
     };
   }, []);
@@ -161,61 +170,28 @@ export function useSession() {
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
-const UNAVAILABLE = "Sign-in isn't available right now — continue as guest or try again shortly.";
+const UNAVAILABLE = "Sign-in isn't available right now. Try again shortly.";
 
-async function withClient(fn: (c: SupabaseClient) => Promise<AuthResult>): Promise<AuthResult> {
+/** The one way in. A first sign-in creates the account, so this is sign-up too. */
+export async function signInWithGoogle(redirectTo?: string): Promise<AuthResult> {
   const client = await getSupabase();
   if (!client) return { error: UNAVAILABLE };
   try {
-    return await fn(client);
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      // `hd` asks Google to offer Thapar accounts only. It is a hint, not the rule: see isAllowed.
+      options: { redirectTo, queryParams: { hd: ALLOWED_DOMAIN } },
+    });
+    return { error: error?.message ?? null };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Something went wrong. Please try again." };
   }
 }
 
-export function signInWithGoogle(redirectTo?: string): Promise<AuthResult> {
-  return withClient(async c => {
-    const { error } = await c.auth.signInWithOAuth({ provider: "google", options: redirectTo ? { redirectTo } : undefined });
-    return { error: error?.message ?? null };
-  });
-}
-
-export function signInWithPassword(email: string, password: string): Promise<AuthResult> {
-  return withClient(async c => {
-    const { error } = await c.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
-  });
-}
-
-/** `needsConfirmation` is true when Supabase created the user but returned no session (email confirmation on). */
-export async function signUpWithPassword(email: string, password: string, name: string): Promise<AuthResult & { needsConfirmation: boolean }> {
-  let needsConfirmation = false;
-  const res = await withClient(async c => {
-    const { data, error } = await c.auth.signUp({ email, password, options: { data: { full_name: name } } });
-    if (error) return { error: error.message };
-    needsConfirmation = !data.session;
-    return { error: null };
-  });
-  return { ...res, needsConfirmation };
-}
-
-export function resetPassword(email: string, opts?: { redirectTo?: string }): Promise<AuthResult> {
-  return withClient(async c => {
-    const { error } = await c.auth.resetPasswordForEmail(email, opts?.redirectTo ? { redirectTo: opts.redirectTo } : undefined);
-    return { error: error?.message ?? null };
-  });
-}
-
-/** Browse with the demo identity, kept in this browser only, until signed in or cleared. */
-export function continueAsGuest() {
-  try { localStorage.setItem(GUEST_KEY, "1"); } catch {}
-  window.dispatchEvent(new Event(GUEST_CHANGED));
-}
-
 /**
  * Sign out of Supabase on this device and forget everything personal kept in
  * the browser (display name, the lesson session, the claim marker), so the next
- * person on a shared machine starts clean. Guests: just clears the local state.
+ * person on a shared machine starts clean.
  */
 export async function signOut(): Promise<AuthResult> {
   const client = await getSupabase();
@@ -226,17 +202,11 @@ export async function signOut(): Promise<AuthResult> {
   setAuthToken(null);
   clearStoredSession();
   try { localStorage.removeItem(DISPLAY_NAME_KEY); } catch {}
-  try { localStorage.removeItem(GUEST_KEY); } catch {}
   try { sessionStorage.removeItem(CLAIM_KEY); } catch {}
-  window.dispatchEvent(new Event(GUEST_CHANGED));
   return { error: null };
 }
 
 export function useAuthActions() {
-  const { isGuest, available } = useSession();
-  const out = useCallback(() => signOut(), []);
-  return useMemo(
-    () => ({ signInWithGoogle, signInWithPassword, signUpWithPassword, resetPassword, continueAsGuest, signOut: out, isGuest, available }),
-    [out, isGuest, available],
-  );
+  const { available } = useSession();
+  return useMemo(() => ({ signInWithGoogle, signOut, available }), [available]);
 }

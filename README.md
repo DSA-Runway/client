@@ -14,10 +14,10 @@ This is the web frontend (Next.js). It talks to the [DSA Runway backend](https:/
 | `/lesson/[id]` | **Authored lesson** — 249 hand-written lessons (theory, approaches with steps, code in C++/Java/Python, worked examples, common doubts) with a step player and a link to generate the visual version |
 | `/topics` | Curriculum browser: 6 categories, 30 topics, 261 subtopics; green dot = lesson authored |
 | `/visualizer` | Interactive linked-list / graph (BFS, DFS) / binary-tree traversal / sorting visualizations |
-| `/sheets` | DSA practice sheets with progress; more sheets unlock with DSR points |
-| `/dashboard` | Progress, DSR rewards, achievements, GitHub-style streak heatmap, **your saved visual lessons** |
+| `/sheets` | DSA practice sheets with progress; more sheets unlock with DSR points. Ticks on the core sheet (`src/lib/sheet.ts`) drive the dashboard's streak and learning path |
+| `/dashboard` | Progress, DSR rewards, achievements, **your saved visual lessons**. The streak heatmap counts the days a core-sheet problem was ticked; "Next on your path" scores each topic by its sheet coverage (80%+ → new topic, 50–79% → minor revision, under 50% → revise again) |
 | `/profile` | Display name, sign out |
-| `/login` · `/signup` · `/forgot-password` | Supabase sign-in (Google / email) when the backend has it configured; guest mode otherwise |
+| `/login` | Sign in with Google through Supabase, `@thapar.edu` accounts only (a first sign-in creates the account). No passwords, no guest mode |
 
 ### DSR rewards
 +1 DSR per daily visit · +10 per daily successful code run · +10 per finished lesson. Milestones unlock a Bronze badge, the Pattern Playbook, the Company-wise sheet and a mock-interview pass (`src/lib/dsr.ts`).
@@ -29,7 +29,7 @@ This is the web frontend (Next.js). It talks to the [DSA Runway backend](https:/
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript |
 | Styling | Plain CSS: one design system in `src/app/globals.css` (tokens for the night and day themes plus every shared class) and a small scoped stylesheet per page; fonts via `next/font` (Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono, Playfair Display) |
 | Backend | DSA Runway FastAPI (`src/lib/api.ts` is the typed client) |
-| Auth | Supabase JS, configured at runtime from the backend's `GET /config`; guest mode by default |
+| Auth | Supabase JS (Google OAuth, `@thapar.edu` only: `src/lib/auth.tsx`), configured at runtime from the backend's `GET /config`. The domain check in the browser is a courtesy; Supabase and the backend must enforce it |
 | Code execution | Wandbox compile API |
 | Markdown | react-markdown + remark-gfm (authored lessons) |
 

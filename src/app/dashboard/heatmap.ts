@@ -1,4 +1,5 @@
-import { CURRENT_STREAK } from "./data";
+import { localIso } from "@/lib/dsr";
+import type { SheetActivity } from "@/lib/sheet";
 
 /** Columns in the "last 12 months" view: a full year plus the current week. */
 export const HEAT_WEEKS = 53;
@@ -14,7 +15,8 @@ export type Heat = {
 
 const DAY = 86400000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const LEVELS = [0, 1, 0, 2, 3, 0, 1, 4, 2, 0, 1, 3];
+/** The darkest cell: this many sheet problems in a day, or more. */
+const TOP_LEVEL = 4;
 
 /** Local midnight for a YYYY-MM-DD stamp. */
 export function dateFromIso(iso: string): Date {
@@ -23,19 +25,21 @@ export function dateFromIso(iso: string): Date {
 }
 
 /**
- * Sample activity for one day: a function of the date alone, so every range
- * shows the same day the same way. The current streak is the last
- * CURRENT_STREAK days, with a rest day before it so the run is exactly that long.
+ * The learning streak: the run of days in a row with a core-sheet problem ticked.
+ * It ends today, or yesterday while today is still open (a day is only missed
+ * once it is over). `from` is how many days ago the run's latest day is.
  */
-function activityOn(date: Date, daysAgo: number): number {
-  if (daysAgo === CURRENT_STREAK) return 0;
-  const seed = (date.getDate() * 31 + (date.getMonth() + 1) * 17 + date.getFullYear()) % 12;
-  const level = LEVELS[seed];
-  return daysAgo < CURRENT_STREAK && level === 0 ? 1 + (seed % 3) : level;
+export function currentStreak(activity: SheetActivity, today: Date): { days: number; from: number } {
+  const active = (ago: number) =>
+    (activity[localIso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - ago))] ?? 0) > 0;
+  const from = active(0) ? 0 : 1;
+  let days = 0;
+  while (active(from + days)) days++;
+  return { days, from };
 }
 
-/** The last HEAT_WEEKS weeks up to `today`, or one calendar year (up to `today`). */
-export function buildHeatmap(today: Date, year?: number): Heat {
+/** The last HEAT_WEEKS weeks up to `today`, or one calendar year (up to `today`), of sheet activity. */
+export function buildHeatmap(today: Date, activity: SheetActivity, year?: number): Heat {
   // Whole local days throughout: millisecond arithmetic is off by one across a DST change.
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   let first: Date;
@@ -50,6 +54,7 @@ export function buildHeatmap(today: Date, year?: number): Heat {
   const gridStart = new Date(first.getFullYear(), first.getMonth(), first.getDate() - first.getDay());
   const totalWeeks = Math.ceil((Math.round((last.getTime() - gridStart.getTime()) / DAY) + 1) / 7);
   const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const streak = currentStreak(activity, t0);
 
   const weeks: (HeatDay | null)[][] = [];
   const months: { col: number; label: string }[] = [];
@@ -61,11 +66,11 @@ export function buildHeatmap(today: Date, year?: number): Heat {
       if (date < first || date > last) { col.push(null); continue; }
       if (d === 0 && date.getDate() <= 7) months.push({ col: w, label: MONTHS[date.getMonth()] });
       const daysAgo = Math.round((t0.getTime() - date.getTime()) / DAY);
-      const level = activityOn(date, daysAgo);
-      const inStreak = daysAgo < CURRENT_STREAK;
-      if (level > 0) { activeDays++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
-      const count = `${level === 0 ? "No" : level} ${level === 1 ? "activity" : "activities"}`;
-      col.push({ tip: `${count} · ${fmt.format(date)}${inStreak ? " · current streak" : ""}`, level, inStreak });
+      const ticked = activity[localIso(date)] ?? 0;
+      const inStreak = daysAgo >= streak.from && daysAgo < streak.from + streak.days;
+      if (ticked > 0) { activeDays++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
+      const count = `${ticked === 0 ? "No" : ticked} sheet ${ticked === 1 ? "problem" : "problems"}`;
+      col.push({ tip: `${count} · ${fmt.format(date)}${inStreak ? " · current streak" : ""}`, level: Math.min(TOP_LEVEL, ticked), inStreak });
     }
     weeks.push(col);
   }

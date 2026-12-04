@@ -22,7 +22,6 @@ const COLUMNS = [
       { href: "/", label: "Home" },
       { href: "/team", label: "Team" },
       { href: "/login", label: "Learner Login" },
-      { href: "/signup", label: "Create Account" },
       { href: "/profile", label: "My Profile" },
     ],
   },

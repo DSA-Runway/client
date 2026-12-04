@@ -22,7 +22,7 @@ const noPoints = () => null;
 export default function ProfileView() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const { signOut, isGuest, available } = useAuthActions();
+  const { signOut } = useAuthActions();
   const { name: profileName, updateName } = useProfileName();
   const { isDark, toggleTheme } = useTheme();
   const points = useSyncExternalStore<number | null>(subscribeStorage, readPoints, noPoints);
@@ -59,29 +59,22 @@ export default function ProfileView() {
     savedTimer.current = setTimeout(() => setSaved(false), 2500);
   };
 
-  /* ── Sign out (guests: forget what this browser kept) ── */
-  // Remembers who pressed the button, so the page does not flip to its guest
-  // layout in the moment between the session ending and the login screen arriving.
-  const [leaving, setLeaving] = useState<"guest" | "member" | null>(null);
+  /* ── Sign out ── */
+  const [leaving, setLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const guestView = leaving ? leaving === "guest" : isGuest;
 
   const handleSignOut = async () => {
     if (leaving) return;
-    const wasGuest = isGuest;
-    setLeaving(wasGuest ? "guest" : "member");
+    setLeaving(true);
     setSignOutError(null);
     const { error } = await signOut(); // also clears the stored display name and lesson session
     if (error) {
       setSignOutError(error);
-      setLeaving(null);
+      setLeaving(false);
       return;
     }
-    // The login screen says what happened. A guest has no session whose end the app
-    // would notice, so this one is a full page load: it drops the name still held in memory.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the reload is the point
-    if (wasGuest) window.location.assign("/login?signedout=guest");
-    else router.push("/login?signedout=1");
+    // The login screen says what happened.
+    router.push("/login?signedout=1");
   };
 
   if (status === "loading") {
@@ -102,9 +95,9 @@ export default function ProfileView() {
         <div className="d pf-avatar" aria-hidden="true">{initialsOf(shown)}</div>
         <div className="pf-who">
           <div className="d pf-name">{shown}</div>
-          <div className="m mut pf-mail">{guestView ? "Guest, kept in this browser only" : user?.email}</div>
+          <div className="m mut pf-mail">{user?.email}</div>
         </div>
-        <span className="sign">{guestView ? "Guest" : "DSARunway member"}</span>
+        <span className="sign">DSARunway member</span>
       </section>
 
       <form className="box in pf-card" onSubmit={handleSave} noValidate aria-labelledby="pf-edit" style={delay(0.16)}>
@@ -119,13 +112,11 @@ export default function ProfileView() {
           />
           <div id="pf-name-help" className="pf-help">This name appears on your dashboard and navbar. It is saved in this browser.</div>
         </div>
-        {!guestView && (
-          <div>
-            <label htmlFor="pf-email" className="pf-label">Email</label>
-            <input id="pf-email" name="email" className="inp pf-locked" type="email" value={user?.email ?? ""} readOnly aria-describedby="pf-email-help" />
-            <div id="pf-email-help" className="pf-help">Email is managed by your sign-in provider and cannot be changed here.</div>
-          </div>
-        )}
+        <div>
+          <label htmlFor="pf-email" className="pf-label">Email</label>
+          <input id="pf-email" name="email" className="inp pf-locked" type="email" value={user?.email ?? ""} readOnly aria-describedby="pf-email-help" />
+          <div id="pf-email-help" className="pf-help">Email comes from your Thapar Google account and cannot be changed here.</div>
+        </div>
         <div className="pf-save">
           <button type="submit" className={saved ? "go pf-saved" : "go"}>
             {saved ? (
@@ -177,45 +168,15 @@ export default function ProfileView() {
         <div className="pf-help">Each day you earn 1 DSR for visiting your dashboard, 10 for the first program you run and 10 for the first lesson you finish.</div>
       </section>
 
-      {guestView ? (
-        <>
-          <section className="rule pf-row pf-acct" aria-label="Account">
-            <div className="pf-text">
-              <b>You are browsing as a guest</b>
-              <div className="pf-help">
-                {available === false
-                  ? "Sign-in is not available on this server right now. Your name and lesson session stay in this browser."
-                  : "Sign in to keep your lesson session under your own account."}
-              </div>
-            </div>
-            {available !== false && (
-              <div className="pf-actions">
-                <Link className="go sm" href="/login">Sign in</Link>
-                <Link className="alt sm" href="/signup">Create account</Link>
-              </div>
-            )}
-          </section>
-          <section className="rule pf-row pf-acct" aria-label="Guest data">
-            <div className="pf-text">
-              <b>Clear guest data</b>
-              <div className="pf-help">Forget the display name and lesson session saved in this browser.</div>
-            </div>
-            <button type="button" className="alt sm pf-danger" onClick={() => void handleSignOut()} disabled={leaving !== null} aria-busy={leaving !== null}>
-              {leaving ? <><span className="spin" aria-hidden="true" />Clearing…</> : "Clear data"}
-            </button>
-          </section>
-        </>
-      ) : (
-        <section className="rule pf-row pf-acct" aria-label="Account">
-          <div className="pf-text">
-            <b>Sign out</b>
-            <div className="pf-help">End this session on this device.</div>
-          </div>
-          <button type="button" className="alt sm pf-danger" onClick={() => void handleSignOut()} disabled={leaving !== null} aria-busy={leaving !== null}>
-            {leaving ? <><span className="spin" aria-hidden="true" />Signing out…</> : "Sign out"}
-          </button>
-        </section>
-      )}
+      <section className="rule pf-row pf-acct" aria-label="Account">
+        <div className="pf-text">
+          <b>Sign out</b>
+          <div className="pf-help">End this session on this device.</div>
+        </div>
+        <button type="button" className="alt sm pf-danger" onClick={() => void handleSignOut()} disabled={leaving} aria-busy={leaving}>
+          {leaving ? <><span className="spin" aria-hidden="true" />Signing out…</> : "Sign out"}
+        </button>
+      </section>
       <div role="alert" className="pf-err">{signOutError}</div>
     </div>
   );

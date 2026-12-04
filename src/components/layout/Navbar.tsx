@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
 ];
 
 /** Routes that render their own full-screen layout, without the shared shell. */
-export const BARE_ROUTES = ["/login", "/signup", "/forgot-password"];
+export const BARE_ROUTES = ["/login"];
 export const isBareRoute = (pathname: string) => BARE_ROUTES.some(r => pathname === r || pathname.startsWith(`${r}/`));
 
 const SUN = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19";
@@ -73,7 +73,7 @@ export default function Navbar() {
   if (isBareRoute(pathname)) return null;
 
   const displayName = name || session?.user?.name || "DSA Learner";
-  // Signed out: Log in + Start learning. The avatar is for an account, or a visitor who chose guest mode.
+  // Signed out: Log in + Start learning. The avatar is for an account.
   // While the session is still loading the pill shows neither, except on the landing page, which speaks to visitors.
   const guestCta = status === "unauthenticated" || (status === "loading" && pathname === "/");
   const signedIn = status === "authenticated";
