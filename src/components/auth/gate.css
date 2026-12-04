@@ -6,5 +6,4 @@
 .gate-note { display: flex; align-items: baseline; gap: 8px; }
 .gate-note .spin { flex: none; }
 .gate-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 10px; }
-.gate-guest { min-height: 48px; padding: 0 8px; background: none; border: 0; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.gate-guest:hover { color: var(--ambt); }
+.gate-card .gate-err { padding: 10px 14px; border-radius: 12px; background: var(--reds); border: 2px solid var(--red); color: var(--red); font-weight: 600; }

@@ -1,29 +1,34 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useDashboard } from "./DashboardState";
-import SampleTag from "./SampleTag";
-import { CURRENT_STREAK } from "./data";
 import { buildHeatmap, dateFromIso } from "./heatmap";
 
 /** Cell fills, least to most active. Amber here is a magnitude ramp over one hue. */
 const LEVELS = ["var(--empty)", "rgba(245,158,11,.3)", "rgba(245,158,11,.55)", "rgba(245,158,11,.8)", "var(--amb)"];
 const COL = 17; // 14px cell + 3px gap
 
-/** "Learning streak": a year of daily activity, with the current streak ringed. */
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+
+/**
+ * "Learning streak": a year of core-sheet activity, with the current streak ringed.
+ * A day is active when a problem on the core sheet was ticked on it.
+ */
 export default function StreakHeatmap() {
-  const { heat12, todayIso } = useDashboard();
+  const { heat12, todayIso, activity, streak } = useDashboard();
   const [mode, setMode] = useState("12m");
 
   const yearHeat = useMemo(
-    () => (mode === "12m" || !todayIso ? null : buildHeatmap(dateFromIso(todayIso), Number(mode))),
-    [mode, todayIso],
+    () => (mode === "12m" || !todayIso || !activity ? null : buildHeatmap(dateFromIso(todayIso), activity, Number(mode))),
+    [mode, todayIso, activity],
   );
   const heat = mode === "12m" ? heat12 : yearHeat;
   const thisYear = todayIso ? Number(todayIso.slice(0, 4)) : null;
 
-  const longest = heat12 ? Math.max(heat12.maxStreak, CURRENT_STREAK) : CURRENT_STREAK;
-  const away = longest - CURRENT_STREAK;
+  const now = streak ?? 0;
+  const longest = heat12 ? Math.max(heat12.maxStreak, now) : now;
+  const away = longest - now;
   const range = mode === "12m" ? "the last 12 months" : mode;
 
   return (
@@ -31,8 +36,7 @@ export default function StreakHeatmap() {
       <div className="rule db-head" style={{ alignItems: "center", gap: "10px 24px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "6px 14px" }}>
           <h2 className="d db-h2">Learning streak</h2>
-          <span className="sign">{CURRENT_STREAK} days</span>
-          <SampleTag what="Streak activity" />
+          <span className="sign">{streak === null ? "—" : days(now)}</span>
         </div>
         <div className="m mut" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 18px", fontSize: 13 }}>
           <span>Total active days: <b style={{ color: "var(--ink)" }}>{heat ? heat.activeDays : "—"}</b></span>
@@ -49,7 +53,7 @@ export default function StreakHeatmap() {
         {heat ? (
           <div
             role="img"
-            aria-label={`Daily activity for ${range}: ${heat.activeDays} active days, longest run ${heat.maxStreak} days, current streak ${CURRENT_STREAK} days.`}
+            aria-label={`Core sheet activity for ${range}: ${days(heat.activeDays)} active, longest run ${days(heat.maxStreak)}, current streak ${days(now)}.`}
             style={{ minWidth: Math.max(900, heat.weeks.length * COL) }}
           >
             <div className="m db-hm-months" aria-hidden="true">
@@ -75,9 +79,10 @@ export default function StreakHeatmap() {
 
       <div className="mut db-hm-foot">
         <span>
-          {away > 0
-            ? `Keep going! You're ${away} ${away === 1 ? "day" : "days"} away from your longest streak.`
-            : "Keep going! Today matches your longest streak."}
+          {streak === null ? " "
+            : now === 0 ? <>No streak yet. Tick a problem on the <Link href="/sheets">core sheet</Link> today to start one.</>
+            : away > 0 ? <>Keep going! You&apos;re {days(away)} away from your longest streak. A day counts when you tick a <Link href="/sheets">core sheet</Link> problem.</>
+            : <>Keep going! This is your longest streak. A day counts when you tick a <Link href="/sheets">core sheet</Link> problem.</>}
         </span>
         <span className="m db-hm-key" aria-hidden="true">
           Less

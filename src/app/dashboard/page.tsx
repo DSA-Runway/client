@@ -3,6 +3,7 @@ import Link from "next/link";
 import AuthGate from "@/components/auth/AuthGate";
 import PageHeader from "@/components/layout/PageHeader";
 import { TOPIC_COUNT } from "@/lib/curriculum";
+import Achievements from "./Achievements";
 import { ActivityChart, DifficultyBar } from "./Charts";
 import DashboardProvider from "./DashboardState";
 import { DateControl, ProfileName } from "./HeaderControls";
@@ -12,7 +13,7 @@ import Rewards from "./Rewards";
 import SampleTag from "./SampleTag";
 import StatTiles from "./StatTiles";
 import StreakHeatmap from "./StreakHeatmap";
-import { ACHIEVEMENTS, PROGRESS, TOPICS_DONE, TOPICS_PCT } from "./data";
+import { PROGRESS, TOPICS_DONE, TOPICS_PCT } from "./data";
 import "./dashboard.css";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -23,8 +24,6 @@ const QUICK_ACTIONS = [
   { href: "/topics", label: "All topics" },
   { href: "/sheets", label: "Sheets" },
 ];
-
-const EARNED = ACHIEVEMENTS.filter(a => a.earned).length;
 
 export default function DashboardPage() {
   return (
@@ -83,22 +82,7 @@ export default function DashboardPage() {
           </aside>
         </div>
 
-        <section data-reveal>
-          <div className="rule db-head" style={{ marginBottom: 16 }}>
-            <div className="db-title"><h2 className="d db-h2">Achievements</h2><SampleTag what="Achievements" /></div>
-            <span className="sign">{EARNED} / {ACHIEVEMENTS.length} earned</span>
-          </div>
-          <ul className="db-ach">
-            {ACHIEVEMENTS.map(a => (
-              <li key={a.title} data-earned={a.earned || undefined}>
-                <div className="lab">{a.earned ? "✓ Earned" : "Not yet"}</div>
-                <div className="d">{a.title}</div>
-                <div className="mut" style={{ fontSize: 14, marginTop: 4 }}>{a.how}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Achievements />
         <Rewards />
         <StreakHeatmap />
 
